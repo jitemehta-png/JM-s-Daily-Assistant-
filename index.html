@@ -349,34 +349,43 @@
 
           <!-- Completion Rate Bar -->
           <div class="space-y-1">
-            <div class="flex items-center justify-between text-[11px] font-semibold">
-              <span>Completion Rate</span>
-              <span id="completion-rate-label" class="theme-accent-text font-extrabold">0%</span>
+            <div class="flex items-center justify-between text-[10.5px] font-semibold">
+              <span style="color: var(--text-secondary);">Completion Rate</span>
+              <span id="completion-rate-label" class="theme-accent-text font-bold">0%</span>
             </div>
-            <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--border-subtle);">
-              <div id="completion-rate-bar" class="h-full theme-accent-bg rounded-full transition-all duration-300" style="width: 0%;"></div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-surface-elevated);">
+              <div id="completion-rate-bar" class="h-full rounded-full theme-accent-bg transition-all duration-300" style="width: 0%;"></div>
             </div>
           </div>
 
-          <!-- 4 Uniform KPI Cards -->
+          <!-- 4 Uniform KPI Cards (Clickable to view matching tasks) -->
           <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
-            <div class="rounded-xl border p-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+            <button type="button" data-kpi-filter="Total" class="kpi-card-btn rounded-xl border p-2 transition-all hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
               <div id="kpi-total" class="text-[15px] font-extrabold">0</div>
               <div class="text-[9.5px] font-semibold opacity-70">Total</div>
-            </div>
-            <div class="rounded-xl border p-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+            </button>
+            <button type="button" data-kpi-filter="Open" class="kpi-card-btn rounded-xl border p-2 transition-all hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
               <div id="kpi-open" class="text-[15px] font-extrabold theme-accent-text">0</div>
               <div class="text-[9.5px] font-semibold opacity-70">Open</div>
-            </div>
-            <div class="rounded-xl border p-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+            </button>
+            <button type="button" data-kpi-filter="Done" class="kpi-card-btn rounded-xl border p-2 transition-all hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
               <div id="kpi-done" class="text-[15px] font-extrabold text-emerald-600">0</div>
               <div class="text-[9.5px] font-semibold opacity-70">Done</div>
-            </div>
-            <div class="rounded-xl border p-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+            </button>
+            <button type="button" data-kpi-filter="High" class="kpi-card-btn rounded-xl border p-2 transition-all hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
               <div id="kpi-high" class="text-[15px] font-extrabold text-rose-600">0</div>
               <div class="text-[9.5px] font-semibold opacity-70">High</div>
-            </div>
+            </button>
           </div>
+        </div>
+
+        <!-- Drill-Down Task List inside Reports -->
+        <div id="report-drilldown-card" class="hidden theme-card border rounded-2xl p-3 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 id="report-drilldown-title" class="text-[11.5px] font-bold">Tasks</h3>
+            <button type="button" id="close-report-drilldown" class="text-[10px] font-semibold theme-accent-text hover:underline">Close</button>
+          </div>
+          <div id="report-drilldown-list" class="space-y-1.5 max-h-56 overflow-y-auto text-[11px]"></div>
         </div>
 
         <!-- Needs Attention Spotlight -->
@@ -395,19 +404,19 @@
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="export-ics-all-btn" class="h-9 rounded-xl border px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85 transition-all" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
             <i data-lucide="calendar-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
+        <!-- Actions Grid (Outlook, Email Select, Backup) -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="export-ics-all-btn" class="h-9 rounded-xl border px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85 transition-all" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
             <span>Outlook (.ics)</span>
           </button>
           <button type="button" id="open-email-select-btn" class="h-9 rounded-xl theme-accent-bg text-white px-3 text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-90 transition-all">
             <i data-lucide="mail" class="w-3.5 h-3.5"></i>
             <span>Email Select</span>
           </button>
-          <button type="button" id="export-json-btn" class="h-9 rounded-xl border px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85 transition-all" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+          <button type="button" id="export-json-btn" class="col-span-2 h-9 rounded-xl border px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85 transition-all" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
             <i data-lucide="download" class="w-3.5 h-3.5 opacity-70"></i>
             <span>Backup JSON</span>
-          </button>
-          <button type="button" id="clear-all-btn" class="h-9 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 px-3 text-[11px] font-bold flex items-center justify-center gap-1.5 hover:bg-rose-100 transition-all">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            <span>Clear All</span>
           </button>
         </div>
       </section>
@@ -517,18 +526,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Clear All Confirmation -->
-  <div id="clear-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
-    <div class="w-full max-w-[340px] rounded-2xl border shadow-2xl p-4 space-y-3 text-center" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
-      <h3 class="text-[14px] font-extrabold text-rose-600">Clear All Tasks?</h3>
-      <p class="text-[11px]" style="color: var(--text-secondary);">This permanently deletes all saved tasks in this browser. Export a backup first if needed.</p>
-      <div class="grid grid-cols-2 gap-2">
-        <button type="button" id="cancel-clear-btn" class="h-9 rounded-xl border text-[11.5px] font-semibold" style="border-color: var(--border-strong);">Cancel</button>
-        <button type="button" id="confirm-clear-btn" class="h-9 rounded-xl bg-rose-600 text-white text-[11.5px] font-bold">Yes, Clear All</button>
-      </div>
-    </div>
-  </div>
-
   <script>
     // ==================== STATE & STORAGE ====================
     const TASKS_KEY = 'fieldpulse_tasks_v1';
@@ -540,7 +537,7 @@
     let prefs = { name: 'Jitender', theme: 'terracotta', layout: 'editorial', alerts: false, setupDone: false };
     let toastTimer = null;
     let extractedMemoTasks = [];
-
+    let activeReportFilter = null;
     function loadState() {
       try {
         tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '[]');
@@ -768,26 +765,74 @@
       const high = tasks.filter(t => !t.done && t.priority === 'High').length;
       const rate = total ? Math.round((done / total) * 100) : 0;
 
-      document.getElementById('kpi-total').textContent = total;
-      document.getElementById('kpi-open').textContent = open;
-      document.getElementById('kpi-done').textContent = done;
-      document.getElementById('kpi-high').textContent = high;
-      document.getElementById('completion-rate-label').textContent = `${rate}%`;
-      document.getElementById('completion-rate-bar').style.width = `${rate}%`;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('kpi-total', total);
+      setTxt('kpi-open', open);
+      setTxt('kpi-done', done);
+      setTxt('kpi-high', high);
+      setTxt('completion-rate-label', `${rate}%`);
+      const rateBar = document.getElementById('completion-rate-bar');
+      if (rateBar) rateBar.style.width = `${rate}%`;
 
       const attention = tasks.filter(t => !t.done && t.priority === 'High');
-      document.getElementById('attention-count').textContent = `${attention.length} item${attention.length === 1 ? '' : 's'}`;
+      setTxt('attention-count', `${attention.length} item${attention.length === 1 ? '' : 's'}`);
       const attList = document.getElementById('attention-list');
-      if (!attention.length) {
-        attList.innerHTML = `<p class="opacity-70">All clear! No urgent open tasks.</p>`;
-      } else {
-        attList.innerHTML = attention.slice(0, 5).map(t => `
-          <div class="px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
-            <span class="truncate font-medium">${t.text}</span>
-            <span class="text-[9.5px] font-bold text-rose-600 shrink-0">${t.scope}</span>
-          </div>
-        `).join('');
+      if (attList) {
+        if (!attention.length) {
+          attList.innerHTML = `<p class="opacity-70">All clear! No urgent open tasks.</p>`;
+        } else {
+          attList.innerHTML = attention.slice(0, 5).map(t => `
+            <div class="px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+              <span class="truncate font-medium">${t.text}</span>
+              <span class="text-[9.5px] font-bold text-rose-600 shrink-0">${t.scope}</span>
+            </div>
+          `).join('');
+        }
       }
+
+      if (activeReportFilter) {
+        renderReportDrilldown(activeReportFilter);
+      }
+    }
+
+    function renderReportDrilldown(type) {
+      activeReportFilter = type;
+      const card = document.getElementById('report-drilldown-card');
+      const title = document.getElementById('report-drilldown-title');
+      const list = document.getElementById('report-drilldown-list');
+      if (!card || !title || !list) return;
+
+      let filtered = [];
+      if (type === 'Total') filtered = tasks;
+      else if (type === 'Open') filtered = tasks.filter(t => !t.done);
+      else if (type === 'Done') filtered = tasks.filter(t => t.done);
+      else if (type === 'High') filtered = tasks.filter(t => !t.done && t.priority === 'High');
+
+      title.textContent = `${type} Tasks (${filtered.length})`;
+      if (!filtered.length) {
+        list.innerHTML = `<p class="opacity-70 py-2">No ${type.toLowerCase()} tasks found.</p>`;
+      } else {
+        list.innerHTML = filtered.map(t => {
+          const prioClass = t.priority === 'High' ? 'text-rose-600' : t.priority === 'Low' ? 'opacity-60' : 'text-amber-600';
+          const dueText = t.due ? new Date(t.due).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+          return `
+            <div class="px-2.5 py-2 rounded-xl border flex items-start justify-between gap-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+              <div class="min-w-0">
+                <p class="font-semibold leading-snug break-words ${t.done ? 'line-through opacity-60' : ''}">${t.text}</p>
+                <p class="text-[9.5px] opacity-75">${t.scope} &bull; ${t.category}${dueText ? ' &bull; ' + dueText : ''}</p>
+              </div>
+              <span class="text-[9.5px] font-bold shrink-0 ${prioClass}">${t.done ? 'Done' : t.priority}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.querySelectorAll('.kpi-card-btn').forEach(btn => {
+        const isSelected = btn.dataset.kpiFilter === type;
+        btn.style.borderColor = isSelected ? 'var(--accent)' : 'var(--border-subtle)';
+      });
+
+      card.classList.remove('hidden');
     }
 
     function updateWordSuggestions() {
@@ -1077,17 +1122,16 @@
         document.getElementById('email-select-modal').classList.add('hidden');
       });
 
-      // Clear All Confirmation
-      document.getElementById('clear-all-btn')?.addEventListener('click', () => {
-        document.getElementById('clear-confirm-modal').classList.remove('hidden');
+      // Clickable KPI Cards in Reports
+      document.querySelectorAll('.kpi-card-btn').forEach(btn => {
+        btn.addEventListener('click', () => renderReportDrilldown(btn.dataset.kpiFilter));
       });
-      document.getElementById('cancel-clear-btn')?.addEventListener('click', () => {
-        document.getElementById('clear-confirm-modal').classList.add('hidden');
-      });
-      document.getElementById('confirm-clear-btn')?.addEventListener('click', () => {
-        tasks = []; saveTasks(); renderAll();
-        document.getElementById('clear-confirm-modal').classList.add('hidden');
-        showToast('All tasks cleared');
+      document.getElementById('close-report-drilldown')?.addEventListener('click', () => {
+        activeReportFilter = null;
+        document.getElementById('report-drilldown-card')?.classList.add('hidden');
+        document.querySelectorAll('.kpi-card-btn').forEach(b => {
+          b.style.borderColor = 'var(--border-subtle)';
+        });
       });
     }
 
