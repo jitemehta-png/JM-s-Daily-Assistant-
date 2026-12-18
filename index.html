@@ -251,14 +251,21 @@
               spellcheck="true"
               autocorrect="on"
               autocapitalize="sentences"
-              placeholder="e.g., Call client tomorrow 10am urgent..."
+              placeholder="e.g., Call client tomorrow 10am urgent... (Press Enter to add)"
               class="w-full rounded-xl border px-3 py-2 text-[12px] leading-snug resize-none focus:outline-none focus:ring-2"
               style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
             ></textarea>
 
             <!-- Live Word-Completion Suggestion Bar -->
             <div id="word-suggestions" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+
+            <!-- Pending Attachments Preview (Photo / Voice Note) -->
+            <div id="pending-attachments" class="hidden flex flex-wrap items-center gap-2 pt-0.5"></div>
           </div>
+          <!-- Hidden File Inputs for Picture, Voice Note & General File Attachments -->
+          <input id="attach-photo-input" type="file" accept="image/*" class="hidden" />
+          <input id="attach-audio-input" type="file" accept="audio/*" class="hidden" />
+          <input id="attach-file-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,image/*,audio/*" class="hidden" />
 
           <!-- Uniform 2-Column Metadata Grid -->
           <div class="grid grid-cols-2 gap-2">
@@ -306,7 +313,19 @@
             </button>
             <button type="button" id="add-task-btn" class="col-span-2 h-8 rounded-lg theme-accent-bg text-white flex items-center justify-center gap-1.5 text-[11px] font-bold shadow-sm transition-all hover:opacity-90">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Add Task</span>
+          <!-- Quick Capture Attachment Row (Photo, Voice Note & File) -->
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" id="attach-photo-btn" class="h-7 rounded-lg border border-dashed flex items-center justify-center gap-1 text-[9.5px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-secondary);">
+              <i data-lucide="image-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span>Picture</span>
+            </button>
+            <button type="button" id="attach-audio-btn" class="h-7 rounded-lg border border-dashed flex items-center justify-center gap-1 text-[9.5px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-secondary);">
+              <i data-lucide="mic" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span>Voice Note</span>
+            </button>
+            <button type="button" id="attach-file-btn" class="h-7 rounded-lg border border-dashed flex items-center justify-center gap-1 text-[9.5px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-secondary);">
+              <i data-lucide="paperclip" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span>Attachment</span>
             </button>
           </div>
 
@@ -419,10 +438,9 @@
     </main>
 
     <!-- Brand & Legal Footer -->
-    <footer class="px-3 pt-2.5 pb-20 text-center text-[9.5px] leading-relaxed border-t space-y-1" style="border-color: var(--border-subtle); color: var(--text-secondary);">
-      <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border mb-0.5" style="border-color: var(--border-subtle); background-color: var(--bg-surface-elevated);">
-        <span class="w-4 h-4 rounded theme-accent-bg text-white text-[8px] font-extrabold inline-flex items-center justify-center">JM</span>
-        <span class="text-[9.5px] font-bold tracking-wide" style="color: var(--text-primary);">JM Brand &bull; Personal Assistant</span>
+    <footer class="px-3 pt-2.5 pb-20 text-center text-[9.5px] leading-relaxed border-t space-y-1 relative z-10" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+      <div class="inline-flex items-center justify-center w-6 h-6 rounded-lg theme-accent-bg text-white text-[9px] font-extrabold mb-0.5 shadow-sm">
+        JM
       </div>
       <p class="font-semibold" style="color: var(--text-primary);">&copy; 2026 Jitender Mehta. All rights reserved.</p>
       <p>Contact: <a href="mailto:jncmehta@gmail.com" class="theme-accent-text hover:underline font-medium">jncmehta@gmail.com</a></p>
@@ -537,6 +555,69 @@
     let activeReportFilter = null;
     let memoRecognition = null;
     let isMemoRecording = false;
+    let pendingPhotoData = '';
+    let pendingAudioData = '';
+    let pendingAudioName = '';
+    let pendingFileData = '';
+    let pendingFileName = '';
+
+    function toLocalDateTimeInput(d) {
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function ensureFutureDateTime(dateObj) {
+      const now = new Date();
+      // Keep at least 1 minute ahead of current time
+      const minFuture = new Date(now.getTime() + 60 * 1000);
+      if (dateObj <= minFuture) {
+        const rolled = new Date(dateObj);
+        rolled.setDate(rolled.getDate() + 1);
+        return { date: rolled, rolledForward: true };
+      }
+      return { date: dateObj, rolledForward: false };
+    }
+
+    function renderPendingAttachments() {
+      const box = document.getElementById('pending-attachments');
+      if (!box) return;
+      const items = [];
+      if (pendingPhotoData) {
+        items.push(`
+          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+            <img src="${pendingPhotoData}" alt="Attached preview" class="w-6 h-6 rounded object-cover" />
+            <span>Picture ready</span>
+            <button type="button" id="remove-pending-photo" class="text-rose-500 font-bold ml-1">&times;</button>
+          </div>
+        `);
+      }
+      if (pendingAudioData) {
+        items.push(`
+          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+            <i data-lucide="volume-2" class="w-3.5 h-3.5 theme-accent-text"></i>
+            <span class="max-w-[140px] truncate">${escapeHtml(pendingAudioName || 'Voice note')}</span>
+            <button type="button" id="remove-pending-audio" class="text-rose-500 font-bold ml-1">&times;</button>
+          </div>
+        `);
+      }
+      if (pendingFileData) {
+        items.push(`
+          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 theme-accent-text"></i>
+            <span class="max-w-[140px] truncate">${escapeHtml(pendingFileName || 'Attachment')}</span>
+            <button type="button" id="remove-pending-file" class="text-rose-500 font-bold ml-1">&times;</button>
+          </div>
+        `);
+      }
+      if (!items.length) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+      box.classList.remove('hidden');
+      box.innerHTML = items.join('');
+      if (window.lucide) lucide.createIcons();
+    }
 
     function loadState() {
       try {
@@ -628,8 +709,9 @@
       const lower = (text || '').toLowerCase();
       let d = new Date(now);
       let matched = false;
+      let explicitTomorrow = false;
 
-      if (/\btomorrow\b/.test(lower)) { d.setDate(d.getDate() + 1); matched = true; }
+      if (/\btomorrow\b/.test(lower)) { d.setDate(d.getDate() + 1); matched = true; explicitTomorrow = true; }
       else if (/\btoday\b|\btonight\b/.test(lower)) { matched = true; }
 
       const timeMatch = lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
@@ -646,8 +728,13 @@
       else if (matched) { d.setHours(10, 0, 0, 0); }
 
       if (!matched) return '';
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+
+      // Prevent scheduling in a past time slot
+      if (!explicitTomorrow) {
+        const checked = ensureFutureDateTime(d);
+        d = checked.date;
+      }
+      return toLocalDateTimeInput(d);
     }
 
     function smartSplitTranscript(raw) {
@@ -748,6 +835,15 @@
             ? 'bg-slate-100 text-slate-600'
             : 'bg-amber-100 text-amber-700';
         const dueText = t.due ? new Date(t.due).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const photoHtml = t.photoData
+          ? `<div class="pt-1"><img src="${t.photoData}" alt="Task attachment" class="max-h-36 rounded-lg border object-cover" style="border-color: var(--border-subtle);" /></div>`
+          : '';
+        const audioHtml = t.audioData
+          ? `<div class="pt-1"><audio controls src="${t.audioData}" class="w-full h-8"></audio></div>`
+          : '';
+        const fileHtml = t.fileData
+          ? `<div class="pt-1"><a href="${t.fileData}" download="${escapeHtml(t.fileName || 'attachment')}" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold theme-accent-text hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);"><i data-lucide="file-down" class="w-3.5 h-3.5"></i><span class="max-w-[180px] truncate">${escapeHtml(t.fileName || 'Download attachment')}</span></a></div>`
+          : '';
 
         return `
           <div class="theme-card border rounded-2xl p-3 flex items-start gap-2.5 shadow-sm transition-all ${t.done ? 'opacity-65' : ''}">
@@ -762,6 +858,9 @@
                 <span class="px-1.5 py-0.5 rounded-md border" style="border-color: var(--border-subtle); color: var(--text-secondary);">${escapeHtml(t.category)}</span>
                 ${dueText ? `<span class="theme-accent-text flex items-center gap-0.5"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(dueText)}</span>` : ''}
               </div>
+              ${photoHtml}
+              ${audioHtml}
+              ${fileHtml}
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-ics="${t.id}" title="Add to Outlook" class="p-1.5 rounded-lg hover:bg-black/5">
@@ -971,26 +1070,140 @@
       // Add Task
       const addTask = () => {
         const input = document.getElementById('task-input');
+        const dueInput = document.getElementById('task-due');
         const text = input.value.trim();
-        if (!text) { showToast('Please enter a task first'); return; }
+        if (!text && !pendingPhotoData && !pendingAudioData && !pendingFileData) {
+          showToast('Please enter a task or attach a file');
+          return;
+        }
+
+        let dueVal = dueInput.value || parseNaturalDateTime(text);
+        if (dueVal) {
+          const picked = new Date(dueVal);
+          if (picked <= new Date()) {
+            const bumped = ensureFutureDateTime(picked);
+            dueVal = toLocalDateTimeInput(bumped.date);
+            showToast('Past slot detected — moved to next available time');
+          }
+        }
+
         tasks.unshift({
           id: 't_' + Date.now(),
-          text,
+          text: text || (pendingPhotoData ? 'Photo note' : pendingAudioData ? 'Voice note' : 'File attachment'),
           scope: document.getElementById('task-type').value,
           priority: document.getElementById('task-priority').value,
           category: document.getElementById('task-category').value,
-          due: document.getElementById('task-due').value || parseNaturalDateTime(text),
+          due: dueVal,
+          photoData: pendingPhotoData || '',
+          audioData: pendingAudioData || '',
+          audioName: pendingAudioName || '',
+          fileData: pendingFileData || '',
+          fileName: pendingFileName || '',
           done: false,
           createdAt: new Date().toISOString()
         });
         saveTasks();
         input.value = '';
-        document.getElementById('task-due').value = '';
+        dueInput.value = '';
+        pendingPhotoData = '';
+        pendingAudioData = '';
+        pendingAudioName = '';
+        pendingFileData = '';
+        pendingFileName = '';
+        renderPendingAttachments();
         document.getElementById('word-suggestions').classList.add('hidden');
         renderAll();
         showToast('Task added');
       };
       document.getElementById('add-task-btn')?.addEventListener('click', addTask);
+
+      // Press Enter in capture box to add task (Shift+Enter for new line)
+      document.getElementById('task-input')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          addTask();
+        }
+      });
+
+      // Prevent selecting a past date/time manually
+      const dueEl = document.getElementById('task-due');
+      if (dueEl) {
+        dueEl.min = toLocalDateTimeInput(new Date());
+        dueEl.addEventListener('change', () => {
+          if (!dueEl.value) return;
+          if (new Date(dueEl.value) <= new Date()) {
+            const bumped = ensureFutureDateTime(new Date(dueEl.value));
+            dueEl.value = toLocalDateTimeInput(bumped.date);
+            showToast('Cannot set a past time slot — moved forward');
+          }
+        });
+      }
+
+      // Attach Picture & Voice Note
+      document.getElementById('attach-photo-btn')?.addEventListener('click', () => {
+        document.getElementById('attach-photo-input')?.click();
+      });
+      document.getElementById('attach-photo-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingPhotoData = reader.result;
+          renderPendingAttachments();
+          showToast('Picture attached');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('attach-audio-btn')?.addEventListener('click', () => {
+        document.getElementById('attach-audio-input')?.click();
+      });
+      document.getElementById('attach-audio-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingAudioData = reader.result;
+          pendingAudioName = file.name;
+          renderPendingAttachments();
+          showToast('Voice note attached');
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('attach-file-btn')?.addEventListener('click', () => {
+        document.getElementById('attach-file-input')?.click();
+      });
+      document.getElementById('attach-file-input')?.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingFileData = reader.result;
+          pendingFileName = file.name;
+          renderPendingAttachments();
+          showToast(`Attached: ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('pending-attachments')?.addEventListener('click', (e) => {
+        if (e.target.id === 'remove-pending-photo') {
+          pendingPhotoData = '';
+          renderPendingAttachments();
+        } else if (e.target.id === 'remove-pending-audio') {
+          pendingAudioData = '';
+          pendingAudioName = '';
+          renderPendingAttachments();
+        } else if (e.target.id === 'remove-pending-file') {
+          pendingFileData = '';
+          pendingFileName = '';
+          renderPendingAttachments();
+        }
+      });
 
       // Word suggestions click
       document.getElementById('word-suggestions')?.addEventListener('click', (e) => {
