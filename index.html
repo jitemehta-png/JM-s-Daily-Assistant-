@@ -1,113 +1,832 @@
-<!-- ... existing code ... -->
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
-    <div class="w-full px-3 py-1.5 flex items-center justify-between gap-2">
-      <!-- Brand -->
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-7 h-7 rounded-lg theme-accent-bg flex items-center justify-center text-white shadow-sm shrink-0 font-extrabold text-[11px] tracking-tighter">
-          JM
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JM's Personal Assistant</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    :root {
+      --bg-page: #f4f1ec;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #faf8f5;
+      --text-primary: #1f1b16;
+      --text-secondary: #6b6257;
+      --border-subtle: #e7e1d8;
+      --border-strong: #d5ccc0;
+      --accent: #c85a32;
+      --accent-soft: #f9ebe5;
+      --accent-dark: #a64622;
+    }
+
+    /* Color Themes */
+    body[data-theme="terracotta"] {
+      --bg-page: #f4f1ec;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #faf8f5;
+      --text-primary: #1f1b16;
+      --text-secondary: #6b6257;
+      --border-subtle: #e7e1d8;
+      --border-strong: #d5ccc0;
+      --accent: #c85a32;
+      --accent-soft: #f9ebe5;
+      --accent-dark: #a64622;
+    }
+
+    body[data-theme="ocean"] {
+      --bg-page: #eef3f8;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f5f9fc;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --border-subtle: #dbe4ee;
+      --border-strong: #c2d0e0;
+      --accent: #0284c7;
+      --accent-soft: #e0f2fe;
+      --accent-dark: #0369a1;
+    }
+
+    body[data-theme="forest"] {
+      --bg-page: #eff4f0;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f5f9f6;
+      --text-primary: #142419;
+      --text-secondary: #4b6052;
+      --border-subtle: #d6e2d9;
+      --border-strong: #bccdbb;
+      --accent: #15803d;
+      --accent-soft: #dcfce7;
+      --accent-dark: #166534;
+    }
+
+    body[data-theme="midnight"] {
+      --bg-page: #0f172a;
+      --bg-surface: #1e293b;
+      --bg-surface-elevated: #0f172a;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-subtle: #334155;
+      --border-strong: #475569;
+      --accent: #f97316;
+      --accent-soft: rgba(249, 115, 22, 0.16);
+      --accent-dark: #ea580c;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .theme-accent-bg { background-color: var(--accent); }
+    .theme-accent-text { color: var(--accent); }
+    .theme-accent-soft { background-color: var(--accent-soft); }
+    .theme-card {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+    }
+
+    /* Layout Styles */
+    body[data-layout="bento"] .theme-card {
+      border-radius: 1.25rem;
+      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
+    }
+    body[data-layout="minimal"] .theme-card {
+      border-radius: 0.65rem;
+      box-shadow: none;
+      border-color: var(--border-strong);
+    }
+
+    .app-shell {
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background-color: var(--bg-page);
+      border-left: 1px solid var(--border-subtle);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body data-theme="terracotta" data-layout="editorial">
+  <!-- Main Mobile App Shell -->
+  <div class="app-shell shadow-xl relative">
+
+    <!-- Top Navigation Header with JM Brand Logo & Clean Options Dropdown -->
+    <header class="sticky top-0 z-30 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent); border-color: var(--border-subtle);">
+      <div class="w-full px-3 py-2 flex items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl theme-accent-bg flex items-center justify-center text-white shadow-sm shrink-0 font-extrabold text-[12px] tracking-tighter">
+            JM
+          </div>
+          <div class="truncate">
+            <h1 id="header-brand-title" class="text-[13.5px] font-extrabold tracking-tight leading-tight truncate">JM's Personal Assistant</h1>
+            <p class="text-[9.5px] font-medium truncate" style="color: var(--text-secondary);">by JM &bull; <span id="header-clock"></span></p>
+          </div>
         </div>
-        <div class="truncate">
-          <h1 id="header-brand-title" class="text-[13px] font-bold tracking-tight leading-tight truncate">JM's Personal Assistant</h1>
-          <p class="text-[9.5px] font-medium truncate" style="color: var(--text-secondary);">by JM &bull; Task Tracker</p>
+
+        <!-- Unified Options Dropdown -->
+        <div class="relative flex items-center shrink-0">
+          <button
+            type="button"
+            id="options-menu-btn"
+            aria-expanded="false"
+            class="h-8 flex items-center gap-1.5 px-2.5 rounded-xl border text-[11px] font-semibold transition-all hover:opacity-90"
+            style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
+          >
+            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 theme-accent-text"></i>
+            <span>Options</span>
+            <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+          </button>
+
+          <!-- Dropdown Menu -->
+          <div
+            id="options-dropdown-menu"
+            class="hidden absolute right-0 top-10 w-52 rounded-2xl border shadow-2xl p-1.5 z-50 space-y-1 text-[11.5px]"
+            style="background-color: var(--bg-surface); border-color: var(--border-strong);"
+          >
+            <div class="px-2.5 py-1.5">
+              <label for="theme-select-dropdown" class="block text-[9.5px] font-bold uppercase tracking-wider mb-1 opacity-70" style="color: var(--text-secondary);">Color Theme</label>
+              <select
+                id="theme-select-dropdown"
+                class="w-full h-8 rounded-lg border px-2 text-[11px] font-semibold focus:outline-none"
+                style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
+              >
+                <option value="terracotta">Terracotta</option>
+                <option value="ocean">Ocean Blue</option>
+                <option value="forest">Forest Green</option>
+                <option value="midnight">Midnight Dark</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              id="open-setup-btn"
+              class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl font-medium hover:bg-black/5 text-left transition-colors"
+            >
+              <i data-lucide="palette" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span>Customize Name &amp; Theme</span>
+            </button>
+
+            <button
+              type="button"
+              id="layout-cycle-btn"
+              class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl font-medium hover:bg-black/5 text-left transition-colors"
+            >
+              <span class="flex items-center gap-2.5">
+                <i data-lucide="layout-template" class="w-3.5 h-3.5 theme-accent-text"></i>
+                <span>Style</span>
+              </span>
+              <span id="active-layout-name" class="text-[10px] font-bold opacity-70">Editorial</span>
+            </button>
+
+            <button
+              type="button"
+              id="notification-toggle-btn"
+              aria-pressed="false"
+              class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl font-medium hover:bg-black/5 text-left transition-colors"
+            >
+              <span class="flex items-center gap-2.5">
+                <i id="notification-toggle-icon" data-lucide="bell-off" class="w-3.5 h-3.5 opacity-70"></i>
+                <span id="notification-toggle-label">Alerts Off</span>
+              </span>
+            </button>
+          </div>
         </div>
       </div>
+    </header>
 
-      <!-- Header Actions: Clean Options Dropdown -->
-      <div class="relative flex items-center gap-1.5 shrink-0">
-        <button
-          type="button"
-          id="options-menu-btn"
-          aria-expanded="false"
-          class="h-7 flex items-center gap-1 px-2.5 rounded-lg border text-[10.5px] font-semibold transition-all"
-          style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
-        >
-          <i data-lucide="sliders-horizontal" class="w-3 h-3 theme-accent-text"></i>
-          <span>Options</span>
-          <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
+    <!-- Main Content Area -->
+    <main class="flex-1 px-3 pt-3 pb-24 space-y-3">
+
+      <!-- Silent Toast Banner -->
+      <div id="toast-banner" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[400px] px-3.5 py-2.5 rounded-xl border shadow-lg text-[11.5px] font-semibold flex items-center gap-2 transition-all"
+           style="background-color: var(--bg-surface); border-color: var(--accent); color: var(--text-primary);">
+        <span class="w-2 h-2 rounded-full theme-accent-bg shrink-0"></span>
+        <span id="toast-message" class="truncate flex-1"></span>
+      </div>
+
+      <!-- TAB 1: TASKS -->
+      <section id="tab-tasks" class="space-y-3">
+        <!-- Greeting Card -->
+        <div class="flex items-center justify-between px-1">
+          <div>
+            <p id="greeting-text" class="text-[13px] font-bold tracking-tight">Good morning, Jitender</p>
+            <p class="text-[10.5px]" style="color: var(--text-secondary);">Quickly capture tasks by text, voice, or memo.</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold theme-accent-soft theme-accent-text border" style="border-color: var(--border-subtle);">
+            <span id="open-count-pill">0</span> open
+          </span>
+        </div>
+
+        <!-- Quick Capture Card -->
+        <div class="theme-card border rounded-2xl p-3 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 theme-accent-text"></i>
+              Quick Capture
+            </span>
+            <span id="capture-timestamp" class="text-[9.5px] font-medium" style="color: var(--text-secondary);"></span>
+          </div>
+
+          <!-- Task Input with Autocorrect -->
+          <div class="space-y-1.5">
+            <textarea
+              id="task-input"
+              rows="2"
+              spellcheck="true"
+              autocorrect="on"
+              autocapitalize="sentences"
+              placeholder="e.g., Call client tomorrow 10am urgent..."
+              class="w-full rounded-xl border px-3 py-2 text-[12px] leading-snug resize-none focus:outline-none focus:ring-2"
+              style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
+            ></textarea>
+
+            <!-- Live Word-Completion Suggestion Bar -->
+            <div id="word-suggestions" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+          </div>
+
+          <!-- Uniform 2-Column Metadata Grid -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="task-type" class="block h-4 text-[10px] font-semibold mb-0.5" style="color: var(--text-secondary);">Scope</label>
+              <select id="task-type" class="w-full h-8 rounded-lg border px-2 text-[11px] font-medium focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+                <option value="Professional">Professional</option>
+                <option value="Personal">Personal</option>
+              </select>
+            </div>
+            <div>
+              <label for="task-priority" class="block h-4 text-[10px] font-semibold mb-0.5" style="color: var(--text-secondary);">Priority</label>
+              <select id="task-priority" class="w-full h-8 rounded-lg border px-2 text-[11px] font-medium focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+                <option value="Medium">Medium</option>
+                <option value="High">High</option>
+                <option value="Low">Low</option>
+              </select>
+            </div>
+            <div>
+              <label for="task-category" class="block h-4 text-[10px] font-semibold mb-0.5" style="color: var(--text-secondary);">Category</label>
+              <select id="task-category" class="w-full h-8 rounded-lg border px-2 text-[11px] font-medium focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+                <option value="Follow-up">Follow-up</option>
+                <option value="Meeting">Meeting</option>
+                <option value="Operations">Operations</option>
+                <option value="Finance">Finance</option>
+                <option value="Errand">Errand</option>
+                <option value="General">General</option>
+              </select>
+            </div>
+            <div>
+              <label for="task-due" class="block h-4 text-[10px] font-semibold mb-0.5" style="color: var(--text-secondary);">Due Date &amp; Time</label>
+              <input id="task-due" type="datetime-local" class="w-full h-8 rounded-lg border px-2 text-[10.5px] font-medium focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
+            </div>
+          </div>
+
+          <!-- Uniform 4-Column Quick Action Bar -->
+          <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+            <button type="button" id="voice-btn" class="h-8 rounded-lg border flex items-center justify-center gap-1 text-[10px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+              <i data-lucide="mic" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span>Voice</span>
+            </button>
+            <button type="button" id="voice-memo-btn" class="h-8 rounded-lg border flex items-center justify-center gap-1 text-[10px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+              <i data-lucide="audio-lines" class="w-3.5 h-3.5 theme-accent-text"></i>
+              <span>Memo</span>
+            </button>
+            <button type="button" id="add-task-btn" class="col-span-2 h-8 rounded-lg theme-accent-bg text-white flex items-center justify-center gap-1.5 text-[11px] font-bold shadow-sm transition-all hover:opacity-90">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Task</span>
+            </button>
+          </div>
+
+          <div id="voice-status" class="hidden text-[10px] font-semibold theme-accent-text flex items-center gap-1.5 pt-0.5">
+            <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+            <span id="voice-status-text">Listening (silent mode)...</span>
+          </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1">
+            <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 opacity-50"></i>
+            <input id="search-input" type="text" placeholder="Search tasks..." class="w-full h-8 rounded-xl border pl-8 pr-2.5 text-[11px] focus:outline-none" style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);" />
+          </div>
+          <select id="filter-scope" class="h-8 rounded-xl border px-2 text-[10.5px] font-semibold focus:outline-none" style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);">
+            <option value="All">All</option>
+            <option value="Open">Open</option>
+            <option value="Done">Done</option>
+            <option value="Professional">Work</option>
+            <option value="Personal">Personal</option>
+          </select>
+        </div>
+
+        <!-- Task List -->
+        <div id="task-list" class="space-y-2"></div>
+      </section>
+
+      <!-- TAB 2: REPORTS & ANALYTICS -->
+      <section id="tab-reports" class="hidden space-y-3">
+        <!-- Executive Summary Card -->
+        <div class="theme-card border rounded-2xl p-3.5 space-y-2.5 shadow-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-[13px] font-extrabold tracking-tight">Reports &amp; Analytics</h2>
+              <p class="text-[10px]" style="color: var(--text-secondary);">Live overview of your progress</p>
+            </div>
+            <div class="w-7 h-7 rounded-lg theme-accent-bg text-white text-[10px] font-extrabold flex items-center justify-center">JM</div>
+          </div>
+
+          <!-- Completion Rate Bar -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between text-[11px] font-semibold">
+              <span>Completion Rate</span>
+              <span id="completion-rate-label" class="theme-accent-text font-extrabold">0%</span>
+            </div>
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--border-subtle);">
+              <div id="completion-rate-bar" class="h-full theme-accent-bg rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+
+          <!-- 4 Uniform KPI Cards -->
+          <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
+            <div class="rounded-xl border p-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+              <div id="kpi-total" class="text-[15px] font-extrabold">0</div>
+              <div class="text-[9.5px] font-semibold opacity-70">Total</div>
+            </div>
+            <div class="rounded-xl border p-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+              <div id="kpi-open" class="text-[15px] font-extrabold theme-accent-text">0</div>
+              <div class="text-[9.5px] font-semibold opacity-70">Open</div>
+            </div>
+            <div class="rounded-xl border p-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+              <div id="kpi-done" class="text-[15px] font-extrabold text-emerald-600">0</div>
+              <div class="text-[9.5px] font-semibold opacity-70">Done</div>
+            </div>
+            <div class="rounded-xl border p-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+              <div id="kpi-high" class="text-[15px] font-extrabold text-rose-600">0</div>
+              <div class="text-[9.5px] font-semibold opacity-70">High</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Needs Attention Spotlight -->
+        <div class="theme-card border rounded-2xl p-3 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between">
+            <h3 class="text-[11.5px] font-bold flex items-center gap-1.5">
+              <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-500"></i>
+              Needs Attention
+            </h3>
+            <span id="attention-count" class="text-[10px] font-semibold opacity-70">0 items</span>
+          </div>
+          <div id="attention-list" class="space-y-1.5 text-[11px]"></div>
+        </div>
+
+        <!-- Actions Grid (Outlook, Email Select, Clear All) -->
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="export-ics-all-btn" class="h-9 rounded-xl border px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85 transition-all" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
+            <span>Outlook (.ics)</span>
+          </button>
+          <button type="button" id="open-email-select-btn" class="h-9 rounded-xl theme-accent-bg text-white px-3 text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-90 transition-all">
+            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
+            <span>Email Select</span>
+          </button>
+          <button type="button" id="export-json-btn" class="h-9 rounded-xl border px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85 transition-all" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+            <i data-lucide="download" class="w-3.5 h-3.5 opacity-70"></i>
+            <span>Backup JSON</span>
+          </button>
+          <button type="button" id="clear-all-btn" class="h-9 rounded-xl border border-rose-300 bg-rose-50 text-rose-700 px-3 text-[11px] font-bold flex items-center justify-center gap-1.5 hover:bg-rose-100 transition-all">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            <span>Clear All</span>
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Brand & Legal Footer -->
+    <footer class="px-3 pt-2.5 pb-20 text-center text-[9.5px] leading-relaxed border-t space-y-1" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+      <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border mb-0.5" style="border-color: var(--border-subtle); background-color: var(--bg-surface-elevated);">
+        <span class="w-4 h-4 rounded theme-accent-bg text-white text-[8px] font-extrabold inline-flex items-center justify-center">JM</span>
+        <span class="text-[9.5px] font-bold tracking-wide" style="color: var(--text-primary);">JM Brand &bull; Personal Assistant</span>
+      </div>
+      <p class="font-semibold" style="color: var(--text-primary);">&copy; 2026 Jitender Mehta. All rights reserved.</p>
+      <p>Contact: <a href="mailto:jncmehta@gmail.com" class="theme-accent-text hover:underline font-medium">jncmehta@gmail.com</a></p>
+      <p class="opacity-80">Data is stored locally in your browser. Please export backups regularly.</p>
+    </footer>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 border-t backdrop-blur-md px-3 py-2 flex items-center justify-around"
+         style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-subtle);">
+      <button type="button" data-tab="tasks" class="nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-[11.5px] font-bold theme-accent-soft theme-accent-text">
+        <i data-lucide="check-square" class="w-4 h-4"></i>
+        <span>Tasks</span>
+      </button>
+      <button type="button" data-tab="reports" class="nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-[11.5px] font-semibold opacity-70">
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+        <span>Reports</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL: First-Time Setup / Customize -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="w-full max-w-[380px] rounded-2xl border shadow-2xl p-4 space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-lg theme-accent-bg text-white text-[10px] font-extrabold inline-flex items-center justify-center">JM</span>
+          <h3 class="text-[13.5px] font-extrabold">Personalize Assistant</h3>
+        </div>
+        <button type="button" id="close-setup-modal" class="p-1 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2.5 text-[11.5px]">
+        <div>
+          <label for="setup-name" class="block font-semibold mb-1" style="color: var(--text-secondary);">Your Name</label>
+          <input id="setup-name" type="text" placeholder="e.g., Jitender" class="w-full h-9 rounded-xl border px-3 text-[12px]" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Color Theme</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-pick-theme="terracotta" class="setup-theme-btn h-8 rounded-lg border text-[11px] font-semibold">Terracotta</button>
+            <button type="button" data-pick-theme="ocean" class="setup-theme-btn h-8 rounded-lg border text-[11px] font-semibold">Ocean Blue</button>
+            <button type="button" data-pick-theme="forest" class="setup-theme-btn h-8 rounded-lg border text-[11px] font-semibold">Forest Green</button>
+            <button type="button" data-pick-theme="midnight" class="setup-theme-btn h-8 rounded-lg border text-[11px] font-semibold">Midnight Dark</button>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Style / Look</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-pick-layout="editorial" class="setup-layout-btn h-8 rounded-lg border text-[10.5px] font-semibold">Editorial</button>
+            <button type="button" data-pick-layout="bento" class="setup-layout-btn h-8 rounded-lg border text-[10.5px] font-semibold">Bento</button>
+            <button type="button" data-pick-layout="minimal" class="setup-layout-btn h-8 rounded-lg border text-[10.5px] font-semibold">Minimal</button>
+          </div>
+        </div>
+      </div>
+      <button type="button" id="save-setup-btn" class="w-full h-9 rounded-xl theme-accent-bg text-white text-[12px] font-bold shadow-sm hover:opacity-90">Save Preferences</button>
+    </div>
+  </div>
+
+  <!-- MODAL: Voice Memo Smart Split -->
+  <div id="voice-memo-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+    <div class="w-full max-w-[390px] rounded-2xl border shadow-2xl p-4 space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[13.5px] font-extrabold flex items-center gap-1.5">
+          <i data-lucide="audio-lines" class="w-4 h-4 theme-accent-text"></i>
+          Voice Memo — Smart Split
+        </h3>
+        <button type="button" id="close-memo-modal" class="p-1 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p class="text-[10.5px]" style="color: var(--text-secondary);">Dictate or paste notes. Say "also", "and then", or "next" to automatically separate multiple tasks.</p>
+      <textarea id="memo-transcript" rows="4" placeholder="e.g., Call supplier tomorrow 10am and then send invoice to accounts. Also buy milk tonight." class="w-full rounded-xl border p-2.5 text-[11.5px] resize-none focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"></textarea>
+      <div class="flex items-center gap-2">
+        <button type="button" id="memo-record-btn" class="flex-1 h-8 rounded-lg border text-[11px] font-semibold flex items-center justify-center gap-1.5" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+          <i data-lucide="mic" class="w-3.5 h-3.5 theme-accent-text"></i>
+          <span id="memo-record-label">Start Recording</span>
         </button>
+        <button type="button" id="memo-extract-btn" class="flex-1 h-8 rounded-lg theme-accent-bg text-white text-[11px] font-bold">Extract Tasks</button>
+      </div>
+      <div id="memo-extracted-list" class="max-h-40 overflow-y-auto space-y-1.5"></div>
+      <button type="button" id="memo-add-selected-btn" class="hidden w-full h-9 rounded-xl theme-accent-bg text-white text-[11.5px] font-bold">Add Selected Tasks</button>
+    </div>
+  </div>
 
-        <!-- Dropdown Menu -->
-        <div
-          id="options-dropdown-menu"
-          class="hidden absolute right-0 top-9 w-48 rounded-xl border shadow-xl p-1.5 z-50 space-y-1 text-[11px]"
-          style="background-color: var(--bg-surface); border-color: var(--border-strong);"
-        >
-          <button
-            type="button"
-            id="open-setup-btn"
-            class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg font-medium hover:bg-slate-500/10 text-left transition-colors"
-          >
-            <i data-lucide="palette" class="w-3.5 h-3.5 theme-accent-text"></i>
-            <span>Customize Name &amp; Theme</span>
-          </button>
+  <!-- MODAL: Selectable Email via Outlook -->
+  <div id="email-select-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+    <div class="w-full max-w-[390px] rounded-2xl border shadow-2xl p-4 space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+      <div class="flex items-center justify-between">
+        <h3 class="text-[13.5px] font-extrabold">Email via Outlook</h3>
+        <button type="button" id="close-email-modal" class="p-1 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
+        <button type="button" id="email-sel-all" class="px-2 py-1 rounded-lg border" style="border-color: var(--border-strong);">All</button>
+        <button type="button" id="email-sel-open" class="px-2 py-1 rounded-lg border" style="border-color: var(--border-strong);">Open Only</button>
+        <button type="button" id="email-sel-high" class="px-2 py-1 rounded-lg border" style="border-color: var(--border-strong);">High Priority</button>
+        <button type="button" id="email-sel-clear" class="px-2 py-1 rounded-lg border" style="border-color: var(--border-strong);">Clear</button>
+      </div>
+      <div id="email-task-checklist" class="max-h-52 overflow-y-auto space-y-1.5 text-[11px]"></div>
+      <button type="button" id="send-selected-email-btn" class="w-full h-9 rounded-xl theme-accent-bg text-white text-[11.5px] font-bold">Open Outlook Draft</button>
+    </div>
+  </div>
 
-          <button
-            type="button"
-            id="layout-cycle-btn"
-            class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg font-medium hover:bg-slate-500/10 text-left transition-colors"
-          >
-            <span class="flex items-center gap-2">
-              <i data-lucide="layout-template" class="w-3.5 h-3.5 theme-accent-text"></i>
-              <span>Style</span>
-            </span>
-            <span id="active-layout-name" class="text-[10px] font-semibold opacity-70">Editorial</span>
-          </button>
-
-          <button
-            type="button"
-            id="notification-toggle-btn"
-            aria-pressed="false"
-            class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg font-medium hover:bg-slate-500/10 text-left transition-colors"
-          >
-            <span class="flex items-center gap-2">
-              <i id="notification-toggle-icon" data-lucide="bell-off" class="w-3.5 h-3.5 opacity-70"></i>
-              <span id="notification-toggle-label">Alerts Off</span>
-            </span>
-          </button>
-        </div>
+  <!-- MODAL: Clear All Confirmation -->
+  <div id="clear-confirm-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
+    <div class="w-full max-w-[340px] rounded-2xl border shadow-2xl p-4 space-y-3 text-center" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+      <h3 class="text-[14px] font-extrabold text-rose-600">Clear All Tasks?</h3>
+      <p class="text-[11px]" style="color: var(--text-secondary);">This permanently deletes all saved tasks in this browser. Export a backup first if needed.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" id="cancel-clear-btn" class="h-9 rounded-xl border text-[11.5px] font-semibold" style="border-color: var(--border-strong);">Cancel</button>
+        <button type="button" id="confirm-clear-btn" class="h-9 rounded-xl bg-rose-600 text-white text-[11.5px] font-bold">Yes, Clear All</button>
       </div>
     </div>
-  </header>
+  </div>
 
-  <!-- Main Content Area -->
-<!-- ... existing code ... -->
-  <!-- Brand & Legal Footer -->
-  <footer class="px-3 py-2.5 text-center text-[9.5px] leading-relaxed border-t space-y-1" style="border-color: var(--border-subtle); color: var(--text-secondary);">
-    <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full border mb-0.5" style="border-color: var(--border-subtle); background-color: var(--bg-surface-elevated);">
-      <span class="w-4 h-4 rounded theme-accent-bg text-white text-[8px] font-extrabold inline-flex items-center justify-center">JM</span>
-      <span class="text-[9.5px] font-bold tracking-wide" style="color: var(--text-primary);">JM Brand &bull; Personal Assistant</span>
-    </div>
-    <p class="font-semibold" style="color: var(--text-primary);">&copy; 2026 Jitender Mehta. All rights reserved.</p>
-    <p>Contact: <a href="mailto:jncmehta@gmail.com" class="theme-accent-text hover:underline font-medium">jncmehta@gmail.com</a></p>
-    <p class="opacity-80">Data is stored locally in your browser. Please export backups regularly.</p>
-  </footer>
+  <script>
+    // ==================== STATE & STORAGE ====================
+    const TASKS_KEY = 'fieldpulse_tasks_v1';
+    const PREFS_KEY = 'jm_assistant_prefs_v1';
+    const LAYOUTS = ['editorial', 'bento', 'minimal'];
+    const WORD_BANK = ['tomorrow', 'today', 'tonight', 'urgent', 'meeting', 'follow-up', 'invoice', 'report', 'client', 'review', 'schedule', 'morning', 'afternoon', 'evening', 'call', 'email', 'payment', 'groceries', 'doctor', 'deadline'];
 
-  <!-- Bottom Navigation Bar (Always visible for Mobile App View) -->
-<!-- ... existing code ... -->
+    let tasks = [];
+    let prefs = { name: 'Jitender', theme: 'terracotta', layout: 'editorial', alerts: false, setupDone: false };
+    let toastTimer = null;
+    let extractedMemoTasks = [];
+
+    function loadState() {
+      try {
+        tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '[]');
+        if (!Array.isArray(tasks)) tasks = [];
+      } catch { tasks = []; }
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+        prefs = { ...prefs, ...saved };
+      } catch {}
+
+      applyPrefs();
+    }
+
+    function saveTasks() {
+      try { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); } catch {}
+    }
+
+    function savePrefs() {
+      try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {}
+    }
+
+    function applyPrefs() {
+      document.body.setAttribute('data-theme', prefs.theme);
+      document.body.setAttribute('data-layout', prefs.layout);
+      const layoutLabel = document.getElementById('active-layout-name');
+      if (layoutLabel) layoutLabel.textContent = prefs.layout.charAt(0).toUpperCase() + prefs.layout.slice(1);
+
+      const hour = new Date().getHours();
+      const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+      const gEl = document.getElementById('greeting-text');
+      if (gEl) gEl.textContent = `${greet}, ${prefs.name || 'Friend'}`;
+
+      const alertLabel = document.getElementById('notification-toggle-label');
+      const alertIcon = document.getElementById('notification-toggle-icon');
+      const alertBtn = document.getElementById('notification-toggle-btn');
+      if (alertLabel) alertLabel.textContent = prefs.alerts ? 'Alerts On' : 'Alerts Off';
+      if (alertIcon) alertIcon.setAttribute('data-lucide', prefs.alerts ? 'bell' : 'bell-off');
+      if (alertBtn) alertBtn.setAttribute('aria-pressed', String(prefs.alerts));
+
+      const themeSelect = document.getElementById('theme-select-dropdown');
+      if (themeSelect) themeSelect.value = prefs.theme;
+
+      lucide.createIcons();
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      const text = document.getElementById('toast-message');
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 2600);
+    }
+
+    function renderAll() {
+      renderTasks();
+      renderReports();
+      lucide.createIcons();
+    }
+
+    function detectSmartScope(text) {
+      return /\b(milk|groceries|home|family|doctor|gym|medicine|bills|buy|errand|personal|mom|dad|wife|kids)\b/i.test(text)
+        ? 'Personal'
+        : 'Professional';
+    }
+
+    function detectSmartPriority(text) {
+      if (/\b(urgent|asap|immediately|critical|important|deadline|high)\b/i.test(text)) return 'High';
+      if (/\b(later|someday|optional|low|whenever)\b/i.test(text)) return 'Low';
+      return 'Medium';
+    }
+
+    function parseNaturalDateTime(text) {
+      const now = new Date();
+      const lower = (text || '').toLowerCase();
+      let d = new Date(now);
+      let matched = false;
+
+      if (/\btomorrow\b/.test(lower)) { d.setDate(d.getDate() + 1); matched = true; }
+      else if (/\btoday\b|\btonight\b/.test(lower)) { matched = true; }
+
+      const timeMatch = lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
+      if (timeMatch && (timeMatch[3] || timeMatch[2])) {
+        let h = parseInt(timeMatch[1], 10);
+        const m = parseInt(timeMatch[2] || '0', 10);
+        if (timeMatch[3] === 'pm' && h < 12) h += 12;
+        if (timeMatch[3] === 'am' && h === 12) h = 0;
+        d.setHours(h, m, 0, 0);
+        matched = true;
+      } else if (/\bmorning\b/.test(lower)) { d.setHours(9, 0, 0, 0); matched = true; }
+      else if (/\bafternoon\b/.test(lower)) { d.setHours(14, 0, 0, 0); matched = true; }
+      else if (/\bevening\b|\btonight\b/.test(lower)) { d.setHours(19, 0, 0, 0); matched = true; }
+      else if (matched) { d.setHours(10, 0, 0, 0); }
+
+      if (!matched) return '';
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function smartSplitTranscript(raw) {
+      return (raw || '')
+        .split(/(?:\n+|;+|\.\s+|\b(?:and then|also|next|after that|plus)\b)/i)
+        .map(s => s.replace(/^[,.\s-]+|[,.\s-]+$/g, '').trim())
+        .filter(s => s.length > 2);
+    }
+
+    function downloadICS(items, filename) {
+      if (!items.length) { showToast('No tasks to export'); return; }
+      const pad = n => String(n).padStart(2, '0');
+      const toICSDate = (iso) => {
+        const d = iso ? new Date(iso) : new Date(Date.now() + 3600 * 1000);
+        return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
+      };
+      const events = items.map(t => [
+        'BEGIN:VEVENT',
+        `UID:${t.id}@jm-assistant`,
+        `DTSTAMP:${toICSDate(new Date().toISOString())}`,
+        `DTSTART:${toICSDate(t.due)}`,
+        `SUMMARY:${t.text.replace(/\n/g, ' ')}`,
+        `DESCRIPTION:Scope: ${t.scope} | Priority: ${t.priority} | Category: ${t.category}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT15M',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Task Reminder',
+        'END:VALARM',
+        'END:VEVENT'
+      ].join('\r\n')).join('\r\n');
+
+      const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//JM Personal Assistant//EN\r\n${events}\r\nEND:VCALENDAR`;
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      showToast(`Exported ${items.length} event${items.length > 1 ? 's' : ''} to Outlook (.ics)`);
+    }
+
+    function handleURLTaskCapture() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rawTask = (params.get('task') || '').trim();
+        if (!rawTask) return;
+        tasks.unshift({
+          id: 't_' + Date.now(),
+          text: rawTask,
+          scope: params.get('type') || detectSmartScope(rawTask),
+          priority: params.get('priority') || detectSmartPriority(rawTask),
+          category: params.get('category') || 'General',
+          due: params.get('due') || parseNaturalDateTime(rawTask),
+          done: false,
+          createdAt: new Date().toISOString()
+        });
+        saveTasks();
+        window.history.replaceState({}, document.title, window.location.pathname);
+        showToast('Task captured from Siri / URL');
+      } catch (e) {
+        console.warn('URL capture skipped:', e);
+      }
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('task-list');
+      const search = (document.getElementById('search-input')?.value || '').toLowerCase();
+      const filter = document.getElementById('filter-scope')?.value || 'All';
+
+      const openCount = tasks.filter(t => !t.done).length;
+      const pill = document.getElementById('open-count-pill');
+      if (pill) pill.textContent = String(openCount);
+
+      const filtered = tasks.filter(t => {
+        if (search && !t.text.toLowerCase().includes(search)) return false;
+        if (filter === 'Open' && t.done) return false;
+        if (filter === 'Done' && !t.done) return false;
+        if (filter === 'Professional' && t.scope !== 'Professional') return false;
+        if (filter === 'Personal' && t.scope !== 'Personal') return false;
+        return true;
+      });
+
+      if (!filtered.length) {
+        list.innerHTML = `<div class="theme-card border rounded-2xl p-6 text-center text-[11.5px]" style="color: var(--text-secondary);">No tasks found. Capture your first task above!</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(t => {
+        const prioBadge = t.priority === 'High'
+          ? 'bg-rose-100 text-rose-700'
+          : t.priority === 'Low'
+            ? 'bg-slate-100 text-slate-600'
+            : 'bg-amber-100 text-amber-700';
+        const dueText = t.due ? new Date(t.due).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+        return `
+          <div class="theme-card border rounded-2xl p-3 flex items-start gap-2.5 shadow-sm transition-all ${t.done ? 'opacity-65' : ''}">
+            <button type="button" data-toggle="${t.id}" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${t.done ? 'theme-accent-bg border-transparent text-white' : ''}" style="border-color: var(--border-strong);">
+              ${t.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
+            </button>
+            <div class="flex-1 min-w-0 space-y-1">
+              <p class="text-[12px] font-semibold leading-snug break-words ${t.done ? 'line-through' : ''}">${t.text}</p>
+              <div class="flex flex-wrap items-center gap-1.5 text-[9.5px] font-semibold">
+                <span class="px-1.5 py-0.5 rounded-md ${prioBadge}">${t.priority}</span>
+                <span class="px-1.5 py-0.5 rounded-md border" style="border-color: var(--border-subtle); color: var(--text-secondary);">${t.scope}</span>
+                <span class="px-1.5 py-0.5 rounded-md border" style="border-color: var(--border-subtle); color: var(--text-secondary);">${t.category}</span>
+                ${dueText ? `<span class="theme-accent-text flex items-center gap-0.5"><i data-lucide="clock" class="w-3 h-3"></i>${dueText}</span>` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-ics="${t.id}" title="Add to Outlook" class="p-1.5 rounded-lg hover:bg-black/5">
+                <i data-lucide="calendar-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
+              </button>
+              <button type="button" data-del="${t.id}" title="Delete" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderReports() {
+      const total = tasks.length;
+      const done = tasks.filter(t => t.done).length;
+      const open = total - done;
+      const high = tasks.filter(t => !t.done && t.priority === 'High').length;
+      const rate = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('kpi-total').textContent = total;
+      document.getElementById('kpi-open').textContent = open;
+      document.getElementById('kpi-done').textContent = done;
+      document.getElementById('kpi-high').textContent = high;
+      document.getElementById('completion-rate-label').textContent = `${rate}%`;
+      document.getElementById('completion-rate-bar').style.width = `${rate}%`;
+
+      const attention = tasks.filter(t => !t.done && t.priority === 'High');
+      document.getElementById('attention-count').textContent = `${attention.length} item${attention.length === 1 ? '' : 's'}`;
+      const attList = document.getElementById('attention-list');
+      if (!attention.length) {
+        attList.innerHTML = `<p class="opacity-70">All clear! No urgent open tasks.</p>`;
+      } else {
+        attList.innerHTML = attention.slice(0, 5).map(t => `
+          <div class="px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+            <span class="truncate font-medium">${t.text}</span>
+            <span class="text-[9.5px] font-bold text-rose-600 shrink-0">${t.scope}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    function updateWordSuggestions() {
+      const input = document.getElementById('task-input');
+      const box = document.getElementById('word-suggestions');
+      const parts = input.value.split(/\s+/);
+      const last = (parts[parts.length - 1] || '').toLowerCase();
+      if (last.length < 2) { box.classList.add('hidden'); return; }
+
+      const matches = WORD_BANK.filter(w => w.startsWith(last) && w !== last).slice(0, 5);
+      if (!matches.length) { box.classList.add('hidden'); return; }
+
+      box.classList.remove('hidden');
+      box.innerHTML = matches.map(w => `
+        <button type="button" data-word="${w}" class="px-2 py-0.5 rounded-full border text-[10px] font-semibold shrink-0 theme-accent-soft theme-accent-text" style="border-color: var(--border-subtle);">${w}</button>
+      `).join('');
+    }
+
     function startLiveClock() {
       const update = () => {
         const now = new Date();
-        const fullStr = now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-        const clockEl = document.getElementById('header-clock');
-        if (clockEl) clockEl.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const capEl = document.getElementById('capture-timestamp');
-        if (capEl) capEl.textContent = fullStr;
+        const c = document.getElementById('header-clock');
+        if (c) c.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const cap = document.getElementById('capture-timestamp');
+        if (cap) cap.textContent = now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
       };
       update();
       setInterval(update, 10000);
     }
 
-    // ==================== NAVIGATION ====================
-<!-- ... existing code ... -->
+    // ==================== EVENTS ====================
     function bindEvents() {
-      // Options dropdown toggle
+      // Options Dropdown
       const optionsBtn = document.getElementById('options-menu-btn');
       const optionsMenu = document.getElementById('options-dropdown-menu');
       optionsBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
-        const isHidden = optionsMenu.classList.toggle('hidden');
-        optionsBtn.setAttribute('aria-expanded', String(!isHidden));
+        const hidden = optionsMenu.classList.toggle('hidden');
+        optionsBtn.setAttribute('aria-expanded', String(!hidden));
       });
       document.addEventListener('click', (e) => {
         if (optionsMenu && !optionsMenu.contains(e.target) && e.target !== optionsBtn) {
@@ -116,14 +835,273 @@
         }
       });
 
-      // Layout cycle button
-      document.getElementById('layout-cycle-btn')?.addEventListener('click', () => {
-<!-- ... existing code ... -->
-      // First-time setup & customization modal
-      document.getElementById('open-setup-btn')?.addEventListener('click', () => {
-        optionsMenu?.classList.add('hidden');
-        optionsBtn?.setAttribute('aria-expanded', 'false');
-        openSetupModal(false);
+      // Color Theme Dropdown inside Options
+      document.getElementById('theme-select-dropdown')?.addEventListener('change', (e) => {
+        prefs.theme = e.target.value;
+        savePrefs();
+        applyPrefs();
+        showToast(`Theme changed to ${e.target.options[e.target.selectedIndex].text}`);
       });
-      document.getElementById('close-setup-modal')?.addEventListener('click', () => closeSetupModal(true));
-<!-- ... existing code ... -->
+
+      // Style cycle
+      document.getElementById('layout-cycle-btn')?.addEventListener('click', () => {
+        const idx = LAYOUTS.indexOf(prefs.layout);
+        prefs.layout = LAYOUTS[(idx + 1) % LAYOUTS.length];
+        savePrefs();
+        applyPrefs();
+        showToast(`Style switched to ${prefs.layout}`);
+      });
+
+      // Alerts toggle
+      document.getElementById('notification-toggle-btn')?.addEventListener('click', () => {
+        prefs.alerts = !prefs.alerts;
+        savePrefs();
+        applyPrefs();
+        showToast(prefs.alerts ? 'Silent alerts enabled' : 'Alerts muted');
+      });
+
+      // Setup Modal
+      const openSetup = () => {
+        optionsMenu?.classList.add('hidden');
+        document.getElementById('setup-name').value = prefs.name || '';
+        document.getElementById('setup-modal').classList.remove('hidden');
+      };
+      document.getElementById('open-setup-btn')?.addEventListener('click', openSetup);
+      document.getElementById('close-setup-modal')?.addEventListener('click', () => {
+        prefs.setupDone = true; savePrefs();
+        document.getElementById('setup-modal').classList.add('hidden');
+      });
+      document.querySelectorAll('.setup-theme-btn').forEach(btn => {
+        btn.addEventListener('click', () => { prefs.theme = btn.dataset.pickTheme; applyPrefs(); });
+      });
+      document.querySelectorAll('.setup-layout-btn').forEach(btn => {
+        btn.addEventListener('click', () => { prefs.layout = btn.dataset.pickLayout; applyPrefs(); });
+      });
+      document.getElementById('save-setup-btn')?.addEventListener('click', () => {
+        prefs.name = document.getElementById('setup-name').value.trim() || 'Jitender';
+        prefs.setupDone = true;
+        savePrefs();
+        applyPrefs();
+        document.getElementById('setup-modal').classList.add('hidden');
+        showToast('Preferences saved');
+      });
+
+      // Tabs
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const tab = btn.dataset.tab;
+          document.getElementById('tab-tasks').classList.toggle('hidden', tab !== 'tasks');
+          document.getElementById('tab-reports').classList.toggle('hidden', tab !== 'reports');
+          document.querySelectorAll('.nav-tab-btn').forEach(b => {
+            const active = b.dataset.tab === tab;
+            b.classList.toggle('theme-accent-soft', active);
+            b.classList.toggle('theme-accent-text', active);
+            b.classList.toggle('font-bold', active);
+            b.classList.toggle('opacity-70', !active);
+          });
+          if (tab === 'reports') renderReports();
+        });
+      });
+
+      // Add Task
+      const addTask = () => {
+        const input = document.getElementById('task-input');
+        const text = input.value.trim();
+        if (!text) { showToast('Please enter a task first'); return; }
+        tasks.unshift({
+          id: 't_' + Date.now(),
+          text,
+          scope: document.getElementById('task-type').value,
+          priority: document.getElementById('task-priority').value,
+          category: document.getElementById('task-category').value,
+          due: document.getElementById('task-due').value || parseNaturalDateTime(text),
+          done: false,
+          createdAt: new Date().toISOString()
+        });
+        saveTasks();
+        input.value = '';
+        document.getElementById('task-due').value = '';
+        document.getElementById('word-suggestions').classList.add('hidden');
+        renderAll();
+        showToast('Task added');
+      };
+      document.getElementById('add-task-btn')?.addEventListener('click', addTask);
+
+      // Word suggestions click
+      document.getElementById('word-suggestions')?.addEventListener('click', (e) => {
+        const word = e.target.dataset?.word;
+        if (!word) return;
+        const input = document.getElementById('task-input');
+        const parts = input.value.split(/\s+/);
+        parts[parts.length - 1] = word;
+        input.value = parts.join(' ') + ' ';
+        input.focus();
+        updateWordSuggestions();
+      });
+      document.getElementById('task-input')?.addEventListener('input', updateWordSuggestions);
+
+      // Search & Filter
+      document.getElementById('search-input')?.addEventListener('input', renderTasks);
+      document.getElementById('filter-scope')?.addEventListener('change', renderTasks);
+
+      // Task list actions (delegated)
+      document.getElementById('task-list')?.addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('[data-toggle]');
+        const delBtn = e.target.closest('[data-del]');
+        const icsBtn = e.target.closest('[data-ics]');
+        if (toggleBtn) {
+          const t = tasks.find(x => x.id === toggleBtn.dataset.toggle);
+          if (t) { t.done = !t.done; saveTasks(); renderAll(); }
+        } else if (delBtn) {
+          tasks = tasks.filter(x => x.id !== delBtn.dataset.del);
+          saveTasks(); renderAll(); showToast('Task deleted');
+        } else if (icsBtn) {
+          const t = tasks.find(x => x.id === icsBtn.dataset.ics);
+          if (t) downloadICS([t], 'jm-task.ics');
+        }
+      });
+
+      // Silent Voice Capture
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      document.getElementById('voice-btn')?.addEventListener('click', () => {
+        if (!SpeechRec) { showToast('Voice input not supported in this browser'); return; }
+        const rec = new SpeechRec();
+        rec.lang = 'en-IN';
+        const status = document.getElementById('voice-status');
+        status.classList.remove('hidden');
+        showToast('Voice recording started (silent)');
+        rec.onresult = (ev) => {
+          const spoken = ev.results[0][0].transcript;
+          const items = smartSplitTranscript(spoken);
+          items.forEach(item => {
+            tasks.unshift({
+              id: 't_' + Date.now() + Math.random().toString(36).slice(2, 5),
+              text: item,
+              scope: detectSmartScope(item),
+              priority: detectSmartPriority(item),
+              category: 'General',
+              due: parseNaturalDateTime(item),
+              done: false,
+              createdAt: new Date().toISOString()
+            });
+          });
+          saveTasks(); renderAll();
+          showToast(`Added ${items.length} task${items.length > 1 ? 's' : ''} from voice`);
+        };
+        rec.onend = () => status.classList.add('hidden');
+        rec.onerror = () => { status.classList.add('hidden'); showToast('Voice capture stopped'); };
+        rec.start();
+      });
+
+      // Voice Memo Modal
+      document.getElementById('voice-memo-btn')?.addEventListener('click', () => {
+        document.getElementById('voice-memo-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-memo-modal')?.addEventListener('click', () => {
+        document.getElementById('voice-memo-modal').classList.add('hidden');
+      });
+      document.getElementById('memo-extract-btn')?.addEventListener('click', () => {
+        const raw = document.getElementById('memo-transcript').value.trim();
+        extractedMemoTasks = smartSplitTranscript(raw);
+        const list = document.getElementById('memo-extracted-list');
+        const addBtn = document.getElementById('memo-add-selected-btn');
+        if (!extractedMemoTasks.length) {
+          list.innerHTML = `<p class="text-[11px] opacity-70">No tasks detected yet.</p>`;
+          addBtn.classList.add('hidden');
+          return;
+        }
+        list.innerHTML = extractedMemoTasks.map((t, i) => `
+          <label class="flex items-center gap-2 p-2 rounded-lg border text-[11px]" style="border-color: var(--border-subtle);">
+            <input type="checkbox" checked data-memo-idx="${i}" class="rounded" />
+            <span>${t}</span>
+          </label>
+        `).join('');
+        addBtn.classList.remove('hidden');
+      });
+      document.getElementById('memo-add-selected-btn')?.addEventListener('click', () => {
+        document.querySelectorAll('[data-memo-idx]:checked').forEach(cb => {
+          const text = extractedMemoTasks[parseInt(cb.dataset.memoIdx, 10)];
+          if (text) tasks.unshift({
+            id: 't_' + Date.now() + Math.random().toString(36).slice(2, 5),
+            text, scope: detectSmartScope(text), priority: detectSmartPriority(text),
+            category: 'General', due: parseNaturalDateTime(text), done: false, createdAt: new Date().toISOString()
+          });
+        });
+        saveTasks(); renderAll();
+        document.getElementById('voice-memo-modal').classList.add('hidden');
+        document.getElementById('memo-transcript').value = '';
+        showToast('Memo tasks added');
+      });
+
+      // Reports actions
+      document.getElementById('export-ics-all-btn')?.addEventListener('click', () => {
+        downloadICS(tasks.filter(t => !t.done), 'jm-open-tasks.ics');
+      });
+      document.getElementById('export-json-btn')?.addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'jm-tasks-backup.json';
+        a.click();
+        showToast('JSON backup exported');
+      });
+
+      // Email Select Modal
+      const renderEmailChecklist = (predicate = () => true) => {
+        const box = document.getElementById('email-task-checklist');
+        if (!tasks.length) { box.innerHTML = `<p class="opacity-70">No tasks available.</p>`; return; }
+        box.innerHTML = tasks.map(t => `
+          <label class="flex items-center gap-2 p-2 rounded-lg border" style="border-color: var(--border-subtle);">
+            <input type="checkbox" data-email-id="${t.id}" ${predicate(t) ? 'checked' : ''} />
+            <span class="truncate">${t.text}</span>
+          </label>
+        `).join('');
+      };
+      document.getElementById('open-email-select-btn')?.addEventListener('click', () => {
+        renderEmailChecklist(t => !t.done);
+        document.getElementById('email-select-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-email-modal')?.addEventListener('click', () => {
+        document.getElementById('email-select-modal').classList.add('hidden');
+      });
+      document.getElementById('email-sel-all')?.addEventListener('click', () => renderEmailChecklist(() => true));
+      document.getElementById('email-sel-open')?.addEventListener('click', () => renderEmailChecklist(t => !t.done));
+      document.getElementById('email-sel-high')?.addEventListener('click', () => renderEmailChecklist(t => !t.done && t.priority === 'High'));
+      document.getElementById('email-sel-clear')?.addEventListener('click', () => renderEmailChecklist(() => false));
+      document.getElementById('send-selected-email-btn')?.addEventListener('click', () => {
+        const ids = Array.from(document.querySelectorAll('[data-email-id]:checked')).map(c => c.dataset.emailId);
+        const chosen = tasks.filter(t => ids.includes(t.id));
+        if (!chosen.length) { showToast('Select at least one task'); return; }
+        const body = chosen.map((t, i) => `${i + 1}. [${t.priority}] ${t.text}${t.due ? ' (Due: ' + t.due.replace('T', ' ') + ')' : ''}`).join('\n');
+        window.location.href = `mailto:?subject=${encodeURIComponent("JM's Personal Assistant — Task Summary")}&body=${encodeURIComponent(body)}`;
+        document.getElementById('email-select-modal').classList.add('hidden');
+      });
+
+      // Clear All Confirmation
+      document.getElementById('clear-all-btn')?.addEventListener('click', () => {
+        document.getElementById('clear-confirm-modal').classList.remove('hidden');
+      });
+      document.getElementById('cancel-clear-btn')?.addEventListener('click', () => {
+        document.getElementById('clear-confirm-modal').classList.add('hidden');
+      });
+      document.getElementById('confirm-clear-btn')?.addEventListener('click', () => {
+        tasks = []; saveTasks(); renderAll();
+        document.getElementById('clear-confirm-modal').classList.add('hidden');
+        showToast('All tasks cleared');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      handleURLTaskCapture();
+      startLiveClock();
+      bindEvents();
+      renderAll();
+      if (!prefs.setupDone) {
+        document.getElementById('setup-name').value = prefs.name || '';
+        document.getElementById('setup-modal').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
