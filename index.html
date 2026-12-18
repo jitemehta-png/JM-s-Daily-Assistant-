@@ -473,71 +473,25 @@
         </button>
       </div>
       <div class="flex items-center justify-between gap-2 text-[10.5px]">
-        <div class="flex items-center gap-1.5">
-          <button type="button" data-pen-color="#0f172a" class="pen-color-btn w-6 h-6 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-indigo-500"></button>
-          <button type="button" data-pen-color="#1d4ed8" class="pen-color-btn w-6 h-6 rounded-full bg-blue-700"></button>
-          <button type="button" data-pen-color="#dc2626" class="pen-color-btn w-6 h-6 rounded-full bg-red-600"></button>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button type="button" data-pen-color="#0f172a" title="Black" class="pen-color-btn w-5 h-5 rounded-full bg-slate-900 ring-2 ring-offset-1 ring-indigo-500"></button>
+          <button type="button" data-pen-color="#1d4ed8" title="Blue" class="pen-color-btn w-5 h-5 rounded-full bg-blue-700"></button>
+          <button type="button" data-pen-color="#dc2626" title="Red" class="pen-color-btn w-5 h-5 rounded-full bg-red-600"></button>
+          <button type="button" data-pen-color="#059669" title="Green" class="pen-color-btn w-5 h-5 rounded-full bg-emerald-600"></button>
+          <button type="button" data-pen-color="#7c3aed" title="Purple" class="pen-color-btn w-5 h-5 rounded-full bg-violet-600"></button>
+          <button type="button" data-pen-color="#ea580c" title="Orange" class="pen-color-btn w-5 h-5 rounded-full bg-orange-600"></button>
+          <input id="scribble-custom-color" type="color" value="#0f172a" title="Custom color" class="w-5 h-5 rounded-full border-0 p-0 cursor-pointer bg-transparent" />
         </div>
-        <select id="scribble-size" class="h-7 rounded-lg border px-2 text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
-          <option value="2">Fine Pen</option>
-          <option value="3.5" selected>Medium Pen</option>
-          <option value="6">Bold Marker</option>
-        </select>
-      </div>
-      <canvas id="scribble-canvas" class="w-full h-60 rounded-xl border bg-white touch-none" style="border-color: var(--border-strong);"></canvas>
-      <div class="flex items-center justify-between gap-2">
-        <button type="button" id="clear-scribble-btn" class="h-8 px-3 rounded-xl border text-[11px] font-semibold" style="border-color: var(--border-strong);">Clear</button>
-        <div class="flex items-center gap-1.5">
-          <button type="button" id="save-scribble-note-btn" class="h-8 px-3 rounded-xl border text-[11px] font-bold" style="border-color: var(--border-strong);">Save as Note</button>
-          <button type="button" id="save-scribble-task-btn" class="h-8 px-3 rounded-xl theme-accent-bg text-white text-[11px] font-bold">Add to Task</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: INTELLIGENT NOTE-TO-TASK CONVERTER -->
-  <div id="convert-note-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-[410px] theme-card border rounded-2xl shadow-2xl p-3.5 space-y-2.5">
-      <div class="flex items-center justify-between">
-        <p class="text-[12px] font-extrabold">Convert Note to Task</p>
-        <button type="button" id="close-convert-btn" class="w-7 h-7 rounded-lg border flex items-center justify-center" style="border-color: var(--border-strong);">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <p class="text-[10.5px]" style="color: var(--text-secondary);">Select the lines you want to turn into tasks (auto-detects scope, priority &amp; next future slot).</p>
-      <div id="convert-candidates-list" class="max-h-48 overflow-y-auto space-y-1.5 no-scrollbar"></div>
-      <label class="flex items-center gap-2 text-[11px] font-semibold pt-1">
-        <input id="keep-original-note-chk" type="checkbox" checked class="rounded" />
-        <span>Keep original note on Daily Note Sheet</span>
-      </label>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" id="cancel-convert-btn" class="h-8 px-3 rounded-xl border text-[11px] font-semibold" style="border-color: var(--border-strong);">Cancel</button>
-        <button type="button" id="confirm-convert-btn" class="h-8 px-3.5 rounded-xl theme-accent-bg text-white text-[11px] font-bold">Create Selected Tasks</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: ONE-TIME SETUP -->
-  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-[380px] theme-card border rounded-2xl shadow-2xl p-4 space-y-3">
-      <div>
-        <p class="text-[14px] font-extrabold">Personalize Your Assistant</p>
-        <p class="text-[11px]" style="color: var(--text-secondary);">Saved on this device so you won't be asked again.</p>
-      </div>
-      <div class="space-y-2">
-        <div>
-          <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--text-secondary);">Your Name</label>
-          <input id="setup-name-input" type="text" value="Jitender" class="w-full h-9 rounded-xl border px-3 text-[12px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
-        </div>
-        <div>
-          <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--text-secondary);">Color Theme</label>
-          <select id="setup-theme-select" class="w-full h-9 rounded-xl border px-2.5 text-[12px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
-            <option value="indigo">Indigo Focus</option>
-            <option value="ocean">Ocean Blue</option>
-            <option value="emerald">Emerald Calm</option>
-            <option value="rose">Rose Energy</option>
-            <option value="amber">Amber Warm</option>
-            <option value="slate">Slate Minimal</option>
+        <div class="flex items-center gap-1 shrink-0">
+          <button type="button" id="scribble-eraser-btn" title="Toggle Eraser" class="h-7 px-2 rounded-lg border text-[10px] font-bold flex items-center gap-1" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+            <i data-lucide="eraser" class="w-3 h-3"></i>
+            <span>Eraser</span>
+          </button>
+          <select id="scribble-size" class="h-7 rounded-lg border px-1.5 text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+            <option value="2">Fine</option>
+            <option value="3.5" selected>Medium</option>
+            <option value="6">Bold</option>
+            <option value="14">Wide</option>
           </select>
         </div>
       </div>
@@ -566,6 +520,7 @@
       let scribbleDrawing = false;
       let scribbleHasInk = false;
       let scribbleColor = '#0f172a';
+      let scribbleEraser = false;
       let lastPt = null;
       let toastTimer = null;
 
@@ -1040,42 +995,46 @@
         };
         const start = e => {
           scribbleDrawing = true;
-          scribbleHasInk = true;
+          if (!scribbleEraser) scribbleHasInk = true;
+          ctx.globalCompositeOperation = scribbleEraser ? 'destination-out' : 'source-over';
           ctx.strokeStyle = scribbleColor;
-          ctx.lineWidth = Number(document.getElementById('scribble-size')?.value || 3.5);
+          const baseSize = Number(document.getElementById('scribble-size')?.value || 3.5);
+          ctx.lineWidth = scribbleEraser ? Math.max(baseSize * 2.5, 14) : baseSize;
           lastPt = getPos(e);
           ctx.beginPath();
           ctx.moveTo(lastPt.x, lastPt.y);
           e.preventDefault();
         };
-        const move = e => {
-          if (!scribbleDrawing || !lastPt) return;
-          const p = getPos(e);
-          const midX = (lastPt.x + p.x) / 2;
-          const midY = (lastPt.y + p.y) / 2;
-          ctx.quadraticCurveTo(lastPt.x, lastPt.y, midX, midY);
-          ctx.stroke();
-          lastPt = p;
-          e.preventDefault();
+        const setEraserState = active => {
+          scribbleEraser = active;
+          const erBtn = document.getElementById('scribble-eraser-btn');
+          if (erBtn) {
+            erBtn.classList.toggle('theme-accent-bg', active);
+            erBtn.classList.toggle('text-white', active);
+          }
         };
-        const stop = () => { scribbleDrawing = false; lastPt = null; };
 
-        canvas.addEventListener('mousedown', start);
-        canvas.addEventListener('mousemove', move);
-        window.addEventListener('mouseup', stop);
-        canvas.addEventListener('touchstart', start, { passive: false });
-        canvas.addEventListener('touchmove', move, { passive: false });
-        canvas.addEventListener('touchend', stop);
+        document.getElementById('scribble-eraser-btn')?.addEventListener('click', () => setEraserState(!scribbleEraser));
 
         document.querySelectorAll('.pen-color-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             scribbleColor = btn.dataset.penColor;
+            const customEl = document.getElementById('scribble-custom-color');
+            if (customEl) customEl.value = scribbleColor;
+            setEraserState(false);
             document.querySelectorAll('.pen-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-indigo-500'));
             btn.classList.add('ring-2', 'ring-offset-1', 'ring-indigo-500');
           });
         });
 
+        document.getElementById('scribble-custom-color')?.addEventListener('input', e => {
+          scribbleColor = e.target.value;
+          setEraserState(false);
+          document.querySelectorAll('.pen-color-btn').forEach(b => b.classList.remove('ring-2', 'ring-offset-1', 'ring-indigo-500'));
+        });
+
         const open = () => {
+          setEraserState(false);
           document.getElementById('scribble-modal')?.classList.remove('hidden');
           requestAnimationFrame(() => { resize(); scribbleHasInk = false; });
         };
