@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -494,6 +495,59 @@
             <option value="14">Wide</option>
           </select>
         </div>
+      </div>
+      <canvas id="scribble-canvas" class="w-full h-56 rounded-xl border bg-white touch-none cursor-crosshair" style="border-color: var(--border-strong);"></canvas>
+      <div class="flex items-center gap-1.5">
+        <button type="button" id="clear-scribble-btn" class="h-8 px-3 rounded-xl border text-[11px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">Clear</button>
+        <button type="button" id="save-scribble-note-btn" class="h-8 flex-1 rounded-xl border text-[11px] font-bold theme-accent-soft theme-accent-text" style="border-color: var(--border-subtle);">Save to Note</button>
+        <button type="button" id="save-scribble-task-btn" class="h-8 flex-1 rounded-xl theme-accent-bg text-white text-[11px] font-bold">Attach to Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONVERT NOTE TO TASK -->
+  <div id="convert-note-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-[410px] theme-card border rounded-2xl shadow-2xl p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <p class="text-[12px] font-extrabold">Convert Note to Task</p>
+        <button type="button" id="close-convert-btn" class="w-7 h-7 rounded-lg border flex items-center justify-center" style="border-color: var(--border-strong);">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[10.5px]" style="color: var(--text-secondary);">Select the lines you want to turn into tasks:</p>
+      <div id="convert-candidates-list" class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar"></div>
+      <label class="flex items-center gap-2 text-[11px] font-semibold pt-1">
+        <input type="checkbox" id="keep-original-note-chk" checked />
+        <span>Keep original note on Daily Note Sheet</span>
+      </label>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="cancel-convert-btn" class="h-8 px-3 rounded-xl border text-[11px] font-semibold" style="border-color: var(--border-strong);">Cancel</button>
+        <button type="button" id="confirm-convert-btn" class="h-8 px-4 rounded-xl theme-accent-bg text-white text-[11px] font-bold">Create Tasks</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ONE-TIME SETUP -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-[380px] theme-card border rounded-2xl shadow-2xl p-4 space-y-3">
+      <div>
+        <p class="text-[14px] font-extrabold">Welcome to JM's Personal Assistant</p>
+        <p class="text-[11px]" style="color: var(--text-secondary);">Set your name and preferred color theme once for this device.</p>
+      </div>
+      <div>
+        <label for="setup-name-input" class="block text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--text-secondary);">Your Name</label>
+        <input id="setup-name-input" type="text" value="Jitender" class="w-full h-9 rounded-xl border px-3 text-[12px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
+      </div>
+      <div>
+        <label for="setup-theme-select" class="block text-[10px] font-bold uppercase tracking-wider mb-1" style="color: var(--text-secondary);">Color Theme</label>
+        <select id="setup-theme-select" class="w-full h-9 rounded-xl border px-2.5 text-[12px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+          <option value="indigo">Indigo Focus</option>
+          <option value="ocean">Ocean Blue</option>
+          <option value="emerald">Emerald Calm</option>
+          <option value="rose">Rose Energy</option>
+          <option value="amber">Amber Warm</option>
+          <option value="slate">Slate Minimal</option>
+        </select>
       </div>
       <button type="button" id="save-setup-btn" class="w-full h-9 rounded-xl theme-accent-bg text-white text-[12px] font-bold">Save &amp; Start</button>
     </div>
@@ -1005,6 +1059,30 @@
           ctx.moveTo(lastPt.x, lastPt.y);
           e.preventDefault();
         };
+        const move = e => {
+          if (!scribbleDrawing || !lastPt) return;
+          const pt = getPos(e);
+          const mid = { x: (lastPt.x + pt.x) / 2, y: (lastPt.y + pt.y) / 2 };
+          ctx.quadraticCurveTo(lastPt.x, lastPt.y, mid.x, mid.y);
+          ctx.stroke();
+          lastPt = pt;
+          e.preventDefault();
+        };
+        const end = () => {
+          if (!scribbleDrawing) return;
+          scribbleDrawing = false;
+          ctx.closePath();
+          ctx.globalCompositeOperation = 'source-over';
+          lastPt = null;
+        };
+
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', end);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        window.addEventListener('touchend', end);
+
         const setEraserState = active => {
           scribbleEraser = active;
           const erBtn = document.getElementById('scribble-eraser-btn');
