@@ -1415,5 +1415,70 @@
       });
     })();
   </script>
+
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import {
+    getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+  import {
+    getFirestore, doc, setDoc, onSnapshot
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "PASTE_YOUR_API_KEY",
+    authDomain: "PASTE_YOUR_PROJECT.firebaseapp.com",
+    projectId: "PASTE_YOUR_PROJECT_ID",
+    storageBucket: "PASTE_YOUR_PROJECT.firebasestorage.app",
+    messagingSenderId: "PASTE_YOUR_SENDER_ID",
+    appId: "PASTE_YOUR_APP_ID"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  let currentUser = null;
+  let unsubscribeSync = null;
+
+  // Expose simple controls for your Options menu / header button
+  window.jmCloudSignIn = () => signInWithPopup(auth, provider);
+  window.jmCloudSignOut = () => signOut(auth);
+
+  // Push local Tasks & Notes up to Firestore whenever they change
+  window.jmPushToCloud = async () => {
+    if (!currentUser) return;
+    const payload = {
+      tasks: localStorage.getItem("fieldpulse_tasks_v1") || "[]",
+      notes: localStorage.getItem("jm_notes_v1") || "[]",
+      updatedAt: Date.now()
+    };
+    await setDoc(doc(db, "users", currentUser.uid, "appData", "state"), payload, { merge: true });
+  };
+
+  // Real-time listener: pull changes from any other device immediately
+  onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (unsubscribeSync) { unsubscribeSync(); unsubscribeSync = null; }
+    if (!user) return;
+
+    const ref = doc(db, "users", user.uid, "appData", "state");
+    unsubscribeSync = onSnapshot(ref, (snap) => {
+      if (!snap.exists()) {
+        // First login on this account: seed Firestore with existing local data
+        window.jmPushToCloud();
+        return;
+      }
+      const data = snap.data();
+      if (data.tasks) localStorage.setItem("fieldpulse_tasks_v1", data.tasks);
+      if (data.notes) localStorage.setItem("jm_notes_v1", data.notes);
+      // Trigger UI re-render if your app exposes render functions
+      if (typeof window.renderTasks === "function") window.renderTasks();
+      if (typeof window.renderNotes === "function") window.renderNotes();
+      if (typeof window.renderReports === "function") window.renderReports();
+    });
+  });
+</script>
 </body>
 </html>
