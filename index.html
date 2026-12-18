@@ -16,7 +16,7 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
             brand: {
@@ -32,10 +32,10 @@
     };
   </script>
 
-  <!-- Inter Font & Lucide Icons -->
+  <!-- Plus Jakarta Sans Font & Lucide Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
@@ -257,6 +257,59 @@
       color: var(--accent) !important;
     }
 
+    /* Layout Style Variants */
+    [data-layout="editorial"] #tab-tracker > div,
+    [data-layout="editorial"] #tab-reports > .grid > div {
+      border-radius: 1.5rem !important;
+      box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.12) !important;
+    }
+
+    [data-layout="bento-glass"] #tab-tracker > div,
+    [data-layout="bento-glass"] #tab-reports > .grid > div,
+    [data-layout="bento-glass"] header {
+      background-color: color-mix(in srgb, var(--bg-surface) 74%, transparent) !important;
+      backdrop-filter: blur(18px) saturate(140%) !important;
+      -webkit-backdrop-filter: blur(18px) saturate(140%) !important;
+      border-color: color-mix(in srgb, var(--border-strong) 55%, transparent) !important;
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
+    }
+
+    [data-layout="minimal-ink"] #tab-tracker > div,
+    [data-layout="minimal-ink"] #tab-reports > .grid > div {
+      border-radius: 0.75rem !important;
+      box-shadow: none !important;
+      border-width: 1.5px !important;
+    }
+    [data-layout="minimal-ink"] .theme-accent-bg {
+      border-radius: 0.5rem !important;
+      box-shadow: none !important;
+    }
+
+    /* Mobile App Frame on Desktop Viewports */
+    @media (min-width: 640px) {
+      body {
+        background-image: radial-gradient(color-mix(in srgb, var(--border-strong) 45%, transparent) 1px, transparent 1px);
+        background-size: 20px 20px;
+      }
+      #app-shell {
+        max-width: 430px;
+        margin: 1rem auto;
+        min-height: calc(100vh - 2rem);
+        border-radius: 2rem;
+        border: 1px solid var(--border-strong);
+        background-color: var(--bg-page);
+        box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.22);
+        overflow: hidden;
+      }
+      #app-bottom-nav {
+        position: sticky !important;
+        bottom: 0;
+        left: auto !important;
+        right: auto !important;
+        width: 100%;
+      }
+    }
+
     /* Custom subtle scrollbar & animations */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     /* ... existing code ... -->
@@ -267,247 +320,228 @@
   <!-- Toast Notification Container -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-2 sm:px-0"></div>
 
+  <!-- Mobile App Shell -->
+  <div id="app-shell" class="w-full min-h-screen flex flex-col relative">
+
   <!-- Top Navigation Header -->
   <header class="sticky top-0 z-30 backdrop-blur-md bg-white/85 dark:bg-slate-900/85 border-b border-slate-200 dark:border-slate-800">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+    <div class="w-full px-3 py-1.5 flex items-center justify-between gap-2">
       <!-- Brand -->
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="w-10 h-10 rounded-xl theme-accent-bg flex items-center justify-center text-white shadow-md shrink-0">
-          <i data-lucide="sparkles" class="w-5 h-5"></i>
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-7 h-7 rounded-lg theme-accent-bg flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
         </div>
         <div class="truncate">
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate">JM's Personal Assistant</h1>
-          <p class="text-[11px] font-medium truncate" style="color: var(--text-secondary);">Voice, Text &amp; Visual Task Tracker</p>
+          <h1 class="text-[13px] font-bold tracking-tight leading-tight truncate">JM's Personal Assistant</h1>
+          <p class="text-[9.5px] font-medium truncate" style="color: var(--text-secondary);">Voice, Text &amp; Visual Task Tracker</p>
         </div>
       </div>
 
-      <!-- Desktop Nav Tabs -->
-      <nav class="hidden md:flex items-center bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
-        <button data-tab="tracker" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
-          <i data-lucide="list-checks" class="w-4 h-4"></i> Tracker
-        </button>
-        <button data-tab="reports" class="nav-tab px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
-          <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Reports
-        </button>
-      </nav>
-
       <!-- Header Actions -->
-      <div class="flex items-center gap-2 shrink-0">
-        <div id="live-clock-pill" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle); color: var(--text-secondary);">
-          <i data-lucide="clock" class="w-3.5 h-3.5 theme-accent-text"></i>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <div id="live-clock-pill" class="hidden sm:flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold border" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle); color: var(--text-secondary);">
+          <i data-lucide="clock" class="w-3 h-3 theme-accent-text"></i>
           <span id="header-clock">--:--</span>
         </div>
 
-        <!-- Color Theme Selector Dropdown -->
-        <div class="relative" id="theme-selector-wrapper">
-          <button
-            type="button"
-            id="theme-menu-btn"
-            aria-haspopup="true"
-            aria-expanded="false"
-            title="Select Color Theme"
-            class="flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold transition-all"
-            style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
-          >
-            <span id="active-theme-dot" class="w-3 h-3 rounded-full border border-white/40 shrink-0" style="background-color: #c96442;"></span>
-            <span class="hidden sm:inline" id="active-theme-name">Paper &amp; Terracotta</span>
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 opacity-70"></i>
-          </button>
+        <!-- Creative Layout Switcher -->
+        <button
+          type="button"
+          id="layout-cycle-btn"
+          title="Switch Visual Style (Editorial / Bento Glass / Minimal Ink)"
+          class="h-7 flex items-center gap-1 px-2 rounded-lg border text-[10px] font-semibold transition-all"
+          style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
+        >
+          <i data-lucide="layout-template" class="w-3 h-3 theme-accent-text"></i>
+          <span class="hidden sm:inline" id="active-layout-name">Editorial</span>
+        </button>
 
-          <div
-            id="theme-dropdown-menu"
-            class="hidden absolute right-0 mt-2 w-56 rounded-2xl border shadow-2xl p-1.5 z-50"
-          >
-            <div class="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-wider" style="color: var(--text-secondary);">
-              Color Theme
-            </div>
-            <div id="theme-options-list" class="space-y-0.5"></div>
-          </div>
-        </div>
+        <!-- Notifications Enable / Disable Toggle -->
+        <button
+          type="button"
+          id="notification-toggle-btn"
+          aria-pressed="false"
+          title="Enable or disable task due notifications"
+          class="h-7 flex items-center gap-1 px-2 rounded-lg border text-[10px] font-semibold transition-all"
+          style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
+        >
+          <i id="notification-toggle-icon" data-lucide="bell-off" class="w-3 h-3 opacity-70"></i>
+          <span class="hidden sm:inline" id="notification-toggle-label">Alerts Off</span>
+        </button>
       </div>
     </div>
   </header>
 
   <!-- Main Content Area -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-24 md:pb-10 space-y-6">
+  <main class="flex-1 w-full px-2.5 py-2 pb-16 space-y-2">
 
     <!-- ==================== TAB 1: TRACKER ==================== -->
-    <section id="tab-tracker" class="space-y-6">
+    <section id="tab-tracker" class="space-y-2">
 
       <!-- Daily Greeting & Focus Progress Bar -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 px-3 py-2 shadow-sm flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <h2 id="daily-greeting-title" class="text-base sm:text-lg font-bold tracking-tight truncate">Good morning, JM</h2>
-          <p id="daily-greeting-subtitle" class="text-xs mt-0.5" style="color: var(--text-secondary);">Checking your focus items for today...</p>
+          <h2 id="daily-greeting-title" class="text-[13px] font-bold tracking-tight truncate">Good morning, JM</h2>
+          <p id="daily-greeting-subtitle" class="text-[10px] truncate" style="color: var(--text-secondary);">Checking your focus items...</p>
         </div>
-        <div class="w-full sm:w-56 shrink-0 space-y-1.5">
-          <div class="flex items-center justify-between text-[11px] font-semibold">
-            <span style="color: var(--text-secondary);">Completion Progress</span>
-            <span id="daily-progress-label" class="theme-accent-text">0 / 0 (0%)</span>
+        <div class="w-28 shrink-0 space-y-1">
+          <div class="flex items-center justify-between text-[9.5px] font-semibold">
+            <span style="color: var(--text-secondary);">Done</span>
+            <span id="daily-progress-label" class="theme-accent-text">0 / 0</span>
           </div>
-          <div class="w-full h-2 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
+          <div class="w-full h-1.5 rounded-full bg-slate-200/70 dark:bg-slate-800 overflow-hidden">
             <div id="daily-progress-bar" class="h-full rounded-full theme-accent-bg transition-all duration-300" style="width: 0%;"></div>
           </div>
         </div>
       </div>
 
       <!-- Quick Capture Card -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
-        <div class="px-4 sm:px-6 py-3.5 border-b border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-900">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <h2 class="text-sm font-semibold tracking-tight">Quick Capture</h2>
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="px-3 py-1.5 border-b border-slate-100 dark:border-slate-800/80 flex items-center justify-between gap-2 bg-slate-50/50 dark:bg-slate-900">
+          <div class="flex items-center gap-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+            <h2 class="text-[10.5px] font-bold tracking-wide uppercase">Quick Capture</h2>
           </div>
-          <div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-            <span id="capture-timestamp" class="font-medium">--</span>
-          </div>
+          <span id="capture-timestamp" class="text-[10px] font-medium text-slate-500 dark:text-slate-400">--</span>
         </div>
 
-        <form id="task-form" class="p-4 sm:p-6 space-y-4">
-          <!-- Input Row: Text + Voice + Camera -->
-          <div class="flex flex-col sm:flex-row gap-3">
-            <div class="relative flex-1">
+        <form id="task-form" class="p-2.5 space-y-2">
+          <!-- Input Row: Text + Action Buttons -->
+          <div class="space-y-1.5">
+            <div class="relative w-full">
               <textarea
                 id="task-input"
                 rows="2"
-                placeholder="e.g., Inspect HVAC panel tomorrow at 10am, or tap mic to dictate..."
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all resize-none"
+                placeholder="Write or dictate a task..."
+                class="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-[11.5px] leading-snug focus:outline-none focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition-all resize-none"
                 required
               ></textarea>
-              <span id="voice-status" class="hidden absolute bottom-2 right-3 text-[11px] font-medium text-red-500 flex items-center gap-1">
+              <span id="voice-status" class="hidden absolute bottom-1.5 right-2 text-[9.5px] font-semibold text-red-500 flex items-center gap-1">
                 Listening...
               </span>
             </div>
 
-            <!-- Voice & Camera Action Buttons -->
-            <div class="flex sm:flex-col gap-2 shrink-0">
+            <!-- Voice, Meeting, Scribble & Photo Action Buttons (Uniform 4-Column Row) -->
+            <div class="grid grid-cols-4 gap-1 w-full">
               <button
                 type="button"
                 id="voice-btn"
-                class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-sm font-medium transition-all"
+                class="h-7 flex items-center justify-center gap-1 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10.5px] font-semibold transition-all"
                 title="Voice-to-Text Capture (auto-saves 2s after you finish)"
               >
-                <i data-lucide="mic" class="w-4 h-4"></i>
-                <span class="sm:inline">Voice</span>
+                <i data-lucide="mic" class="w-3 h-3 shrink-0"></i>
+                <span class="truncate">Voice</span>
               </button>
 
               <button
                 type="button"
                 id="meeting-voice-btn"
-                class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/25 text-sm font-medium transition-all"
+                class="h-7 flex items-center justify-center gap-1 px-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/25 text-[10.5px] font-semibold transition-all"
                 title="Record Meeting Notes, Summarize & Extract Action Items"
               >
-                <i data-lucide="radio" class="w-4 h-4"></i>
-                <span class="sm:inline">Meeting</span>
+                <i data-lucide="radio" class="w-3 h-3 shrink-0"></i>
+                <span class="truncate">Meeting</span>
               </button>
 
               <button
                 type="button"
                 id="scribble-btn"
-                class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-sm font-medium transition-all"
+                class="h-7 flex items-center justify-center gap-1 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10.5px] font-semibold transition-all"
                 title="Apple Pencil / Scribble Capture"
               >
-                <i data-lucide="pen-tool" class="w-4 h-4"></i>
-                <span class="sm:inline">Scribble</span>
+                <i data-lucide="pen-tool" class="w-3 h-3 shrink-0"></i>
+                <span class="truncate">Scribble</span>
               </button>
 
               <label
                 for="camera-input"
-                class="flex-1 sm:flex-none cursor-pointer flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-sm font-medium transition-all"
+                class="h-7 cursor-pointer flex items-center justify-center gap-1 px-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[10.5px] font-semibold transition-all"
                 title="Take Photo or Upload Image"
               >
-                <i data-lucide="camera" class="w-4 h-4"></i>
-                <span class="sm:inline">Photo</span>
+                <i data-lucide="camera" class="w-3 h-3 shrink-0"></i>
+                <span class="truncate">Photo</span>
               </label>
               <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden" />
             </div>
           </div>
 
-          <!-- Apple Pencil / Scribble Direct Note Helper -->
-          <div class="flex items-center justify-between gap-2 text-[11px]" style="color: var(--text-secondary);">
-            <span class="inline-flex items-center gap-1.5">
-              <i data-lucide="pencil-line" class="w-3.5 h-3.5 theme-accent-text"></i>
-              Tip: Write with Apple Pencil, tap <strong class="font-semibold">Voice</strong> (auto-creates after 2s pause or say <em>"close [task]"</em>), or tap <strong class="font-semibold">Meeting</strong> for summary &amp; action items.
-            </span>
-          </div>
-
           <!-- Voice 2-Second Auto-Save Countdown Bar -->
-          <div id="voice-countdown-bar" class="hidden flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
-            <div class="flex items-center gap-2 font-medium text-emerald-700 dark:text-emerald-300">
-              <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
+          <div id="voice-countdown-bar" class="hidden flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/25 text-[11px]">
+            <div class="flex items-center gap-1.5 font-medium text-emerald-700 dark:text-emerald-300">
+              <i data-lucide="timer" class="w-3.5 h-3.5 shrink-0"></i>
               <span id="voice-countdown-text">Auto-creating task in 2 seconds...</span>
             </div>
-            <button type="button" id="cancel-voice-autosave-btn" class="px-2.5 py-1 rounded-lg bg-white/80 dark:bg-slate-900/80 border border-emerald-500/30 text-[11px] font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-500/10">
+            <button type="button" id="cancel-voice-autosave-btn" class="px-2 py-0.5 rounded bg-white/80 dark:bg-slate-900/80 border border-emerald-500/30 text-[10px] font-semibold text-rose-600 dark:text-rose-400">
               Cancel
             </button>
           </div>
 
           <!-- Live Detected Schedule Pill -->
-          <div id="detected-schedule-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="w-6 h-6 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+          <div id="detected-schedule-bar" class="hidden flex flex-wrap items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-[11px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="w-5 h-5 rounded bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="calendar-clock" class="w-3 h-3"></i>
               </span>
               <div class="truncate">
-                <span class="text-slate-500 dark:text-slate-400">Detected Schedule:</span>
+                <span class="text-slate-500 dark:text-slate-400">Due:</span>
                 <span id="detected-schedule-text" class="font-semibold text-indigo-700 dark:text-indigo-300 ml-1">--</span>
-                <span id="detected-phrase-badge" class="ml-1.5 px-1.5 py-0.5 rounded bg-indigo-500/15 text-[10px] font-mono text-indigo-600 dark:text-indigo-300"></span>
+                <span id="detected-phrase-badge" class="ml-1 px-1 py-0.5 rounded bg-indigo-500/15 text-[9px] font-mono text-indigo-600 dark:text-indigo-300"></span>
               </div>
             </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 cursor-pointer select-none">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="inline-flex items-center gap-1 text-[10px] text-slate-600 dark:text-slate-300 cursor-pointer select-none">
                 <input type="checkbox" id="strip-date-phrase" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
-                <span>Clean title</span>
+                <span>Clean</span>
               </label>
-              <button type="button" id="clear-detected-schedule" class="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors" title="Clear detected schedule">
-                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              <button type="button" id="clear-detected-schedule" class="p-0.5 rounded text-slate-400 hover:text-rose-500" title="Clear detected schedule">
+                <i data-lucide="x" class="w-3 h-3"></i>
               </button>
             </div>
           </div>
 
           <!-- Image Thumbnail Preview -->
-          <div id="image-preview-wrapper" class="hidden flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
-            <div class="flex items-center gap-3 min-w-0">
-              <img id="image-preview" src="" alt="Preview" class="w-12 h-12 rounded-lg object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
+          <div id="image-preview-wrapper" class="hidden flex items-center justify-between gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center gap-2 min-w-0">
+              <img id="image-preview" src="" alt="Preview" class="w-9 h-9 rounded-md object-cover border border-slate-200 dark:border-slate-700 shrink-0" />
               <div class="min-w-0">
-                <p class="text-xs font-medium truncate">Photo Attached</p>
-                <p id="image-meta" class="text-[11px] text-slate-500 dark:text-slate-400 truncate">--</p>
+                <p class="text-[11px] font-semibold truncate">Photo Attached</p>
+                <p id="image-meta" class="text-[9.5px] text-slate-500 dark:text-slate-400 truncate">--</p>
               </div>
             </div>
-            <button type="button" id="remove-image-btn" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors" title="Remove photo">
-              <i data-lucide="x" class="w-4 h-4"></i>
+            <button type="button" id="remove-image-btn" class="p-1 rounded text-slate-400 hover:text-rose-500" title="Remove photo">
+              <i data-lucide="x" class="w-3.5 h-3.5"></i>
             </button>
           </div>
 
-          <!-- Metadata Grid: Location, Priority, Category, Type, Due Date -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 pt-1">
-            <!-- Location -->
-            <div class="space-y-1 lg:col-span-2">
-              <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <!-- Metadata Grid: Fixed, Compact & Uniform h-8 Inputs -->
+          <div class="grid grid-cols-2 gap-1.5">
+            <!-- Location (Full Width) -->
+            <div class="space-y-0.5 col-span-2">
+              <label for="task-location" class="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center justify-between h-4">
                 <span>Location</span>
-                <button type="button" id="fetch-location-btn" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 normal-case font-medium">
-                  <i data-lucide="crosshair" class="w-3 h-3"></i> Auto-fetch
+                <button type="button" id="fetch-location-btn" class="text-indigo-600 dark:text-indigo-400 hover:underline flex items-center gap-1 normal-case font-semibold">
+                  <i data-lucide="crosshair" class="w-2.5 h-2.5"></i> Auto-fetch
                 </button>
               </label>
               <div class="relative">
-                <i data-lucide="map-pin" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <i data-lucide="map-pin" class="w-3 h-3 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input
                   type="text"
                   id="task-location"
-                  placeholder="City / Site / GPS"
-                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  placeholder="Location"
+                  class="w-full h-8 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 pl-7 pr-2.5 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                 />
               </div>
-              <p id="location-coords" class="text-[10px] text-slate-400 truncate h-3"></p>
+              <p id="location-coords" class="text-[9px] text-slate-400 truncate empty:hidden"></p>
             </div>
 
             <!-- Priority -->
-            <div class="space-y-1 lg:col-span-2">
-              <div class="flex items-center justify-between gap-2">
-                <label for="task-priority" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Priority</label>
-                <span id="priority-auto-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap">Default: Low</span>
+            <div class="space-y-0.5">
+              <div class="flex items-center justify-between gap-1 h-4">
+                <label for="task-priority" class="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Priority</label>
+                <span id="priority-auto-badge" class="text-[8.5px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 whitespace-nowrap truncate max-w-[92px]">Default: Low</span>
               </div>
-              <select id="task-priority" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <select id="task-priority" class="w-full h-8 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 <option value="High">High Priority</option>
                 <option value="Medium">Medium Priority</option>
                 <option value="Low" selected>Low Priority</option>
@@ -515,9 +549,11 @@
             </div>
 
             <!-- Category -->
-            <div class="space-y-1 lg:col-span-2">
-              <label for="task-category" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Category</label>
-              <select id="task-category" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+            <div class="space-y-0.5">
+              <div class="flex items-center justify-between gap-1 h-4">
+                <label for="task-category" class="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Category</label>
+              </div>
+              <select id="task-category" class="w-full h-8 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 <option value="Action Item">Action Item</option>
                 <option value="Meeting">Meeting</option>
                 <option value="Site Note">Site Note</option>
@@ -526,99 +562,99 @@
               </select>
             </div>
 
-            <!-- Work / Personal Scope -->
-            <div class="space-y-1 lg:col-span-3">
-              <div class="flex items-center justify-between gap-2">
-                <label for="task-scope" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Type</label>
-                <span id="scope-auto-badge" class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 whitespace-nowrap">Default: Professional</span>
+            <!-- Work / Personal Scope (Full Width) -->
+            <div class="space-y-0.5 col-span-2">
+              <div class="flex items-center justify-between gap-2 h-4">
+                <label for="task-scope" class="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Type</label>
+                <span id="scope-auto-badge" class="text-[8.5px] font-semibold px-1.5 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 whitespace-nowrap">Default: Professional</span>
               </div>
-              <select id="task-scope" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
+              <select id="task-scope" class="w-full h-8 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500/50">
                 <option value="Professional" selected>Professional</option>
                 <option value="Personal">Personal</option>
               </select>
             </div>
 
-            <!-- Due Date & Time -->
-            <div class="space-y-1 lg:col-span-3">
-              <label for="task-due-date" class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Scheduled Due Date &amp; Time</label>
+            <!-- Due Date & Time (Full Width Split Evenly) -->
+            <div class="space-y-0.5 col-span-2">
+              <label for="task-due-date" class="text-[9.5px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center h-4">Due Date &amp; Time</label>
               <div class="grid grid-cols-2 gap-1.5">
                 <input
                   type="date"
                   id="task-due-date"
-                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  class="w-full h-8 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                 />
                 <input
                   type="time"
                   id="task-due-time"
-                  class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                  class="w-full h-8 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 px-2 text-[11px] focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
                 />
               </div>
             </div>
           </div>
 
           <!-- Submit Row -->
-          <div class="flex items-center justify-end pt-1">
+          <div class="pt-0.5">
             <button
               type="submit"
-              class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl theme-accent-bg text-white text-sm font-semibold shadow-sm transition-all"
+              class="w-full h-8 inline-flex items-center justify-center gap-1.5 px-4 rounded-lg theme-accent-bg text-white text-[11.5px] font-bold shadow-sm transition-all"
             >
-              <i data-lucide="plus" class="w-4 h-4"></i> Add Task
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Add Task
             </button>
           </div>
         </form>
       </div>
 
       <!-- Collapsible Task List Toggle Bar (Hidden by Default) -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+      <div class="bg-white dark:bg-slate-900 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
         <button
           type="button"
           id="toggle-task-list-btn"
           aria-expanded="false"
           aria-controls="task-list-panel"
-          class="w-full px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors text-left"
+          class="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors text-left"
         >
-          <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-              <i data-lucide="list-checks" class="w-4 h-4"></i>
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+              <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
             </div>
             <div class="min-w-0">
-              <p id="toggle-task-list-label" class="text-sm font-semibold tracking-tight">Show All Tasks (0)</p>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Click to expand search, filters, and full tracker</p>
+              <p id="toggle-task-list-label" class="text-xs font-semibold tracking-tight truncate">Show All Tasks (0)</p>
+              <p class="text-[10px] text-slate-500 dark:text-slate-400 truncate">Search, filters &amp; tracker</p>
             </div>
           </div>
 
           <div class="flex items-center gap-2 shrink-0">
-            <div id="toggle-summary-badges" class="flex items-center gap-1.5 flex-wrap"></div>
-            <span class="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-300">
+            <div id="toggle-summary-badges" class="flex items-center gap-1 flex-wrap justify-end"></div>
+            <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-300">
               <i id="toggle-task-list-chevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform duration-200"></i>
             </span>
           </div>
         </button>
 
         <!-- Collapsible Content -->
-        <div id="task-list-panel" class="hidden border-t border-slate-100 dark:border-slate-800/80 p-4 sm:p-6 space-y-4">
+        <div id="task-list-panel" class="hidden border-t border-slate-100 dark:border-slate-800/80 p-3 sm:p-4 space-y-3">
           <!-- Search & Quick Filters Bar -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div class="relative flex-1 max-w-md">
-              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
               <input
                 type="text"
                 id="search-input"
                 placeholder="Search tasks, locations, categories..."
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 pl-10 pr-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+                class="w-full rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 pl-8 pr-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
               />
             </div>
 
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="filter-chips">
-              <button data-filter="all" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">All</button>
-              <button data-filter="professional" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Professional</button>
-              <button data-filter="personal" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Personal</button>
-              <button data-filter="today" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Today</button>
-              <button data-filter="tomorrow" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Tomorrow</button>
-              <button data-filter="upcoming" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Upcoming</button>
-              <button data-filter="overdue" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Overdue</button>
-              <button data-filter="completed" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">Completed</button>
-              <button data-filter="high" class="filter-chip px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all">High Priority</button>
+            <div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0" id="filter-chips">
+              <button data-filter="all" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">All</button>
+              <button data-filter="professional" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">Professional</button>
+              <button data-filter="personal" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">Personal</button>
+              <button data-filter="today" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">Today</button>
+              <button data-filter="tomorrow" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">Tomorrow</button>
+              <button data-filter="upcoming" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">Upcoming</button>
+              <button data-filter="overdue" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">Overdue</button>
+              <button data-filter="completed" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">Completed</button>
+              <button data-filter="high" class="filter-chip px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap transition-all">High Priority</button>
             </div>
           </div>
 
@@ -659,26 +695,46 @@
     </section>
 
     <!-- ==================== TAB 2: REPORTS ==================== -->
-    <section id="tab-reports" class="hidden space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <section id="tab-reports" class="hidden space-y-3">
+      <div class="space-y-2.5">
         <div>
-          <h2 class="text-xl font-bold tracking-tight">Reports &amp; Analytics</h2>
-          <p class="text-sm text-slate-500 dark:text-slate-400">Real-time executive summary of your captured tasks.</p>
+          <h2 class="text-base font-bold tracking-tight">Reports &amp; Analytics</h2>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Real-time summary of your captured tasks.</p>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="export-json-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium transition-colors" title="Download full JSON backup">
-            <i data-lucide="database-backup" class="w-4 h-4 text-sky-500"></i> Backup JSON
+        <div class="grid grid-cols-2 gap-1.5">
+          <button id="export-json-btn" class="h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold transition-colors" title="Download full JSON backup">
+            <i data-lucide="database-backup" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i> <span class="truncate">Backup JSON</span>
           </button>
-          <label for="import-json-input" class="cursor-pointer inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium transition-colors" title="Restore tasks from JSON backup">
-            <i data-lucide="upload" class="w-4 h-4 text-amber-500"></i> Restore JSON
+          <label for="import-json-input" class="h-8 cursor-pointer inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold transition-colors" title="Restore tasks from JSON backup">
+            <i data-lucide="upload" class="w-3.5 h-3.5 text-amber-500 shrink-0"></i> <span class="truncate">Restore JSON</span>
           </label>
           <input id="import-json-input" type="file" accept="application/json,.json" class="hidden" />
-          <button id="export-csv-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-medium transition-colors">
-            <i data-lucide="download" class="w-4 h-4 text-emerald-500"></i> Export CSV
+          <button id="export-csv-btn" class="h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-semibold transition-colors">
+            <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-500 shrink-0"></i> <span class="truncate">Export CSV</span>
           </button>
-          <button id="open-exec-report-btn" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl theme-accent-bg text-white text-sm font-semibold shadow-sm transition-colors">
-            <i data-lucide="file-text" class="w-4 h-4"></i> Generate Executive Report
+          <button id="open-exec-report-btn" class="h-8 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg theme-accent-bg text-white text-[11px] font-semibold shadow-sm transition-colors">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0"></i> <span class="truncate">Exec Report</span>
           </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 gap-2">
+        <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+          <p class="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">Total Tasks</p>
+          <p id="kpi-total" class="text-2xl font-bold mt-1 tracking-tight">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+          <p class="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">Open</p>
+          <p id="kpi-open" class="text-2xl font-bold mt-1 tracking-tight text-amber-500">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+          <p class="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">Completed</p>
+          <p id="kpi-done" class="text-2xl font-bold mt-1 tracking-tight text-emerald-500">0</p>
+        </div>
+        <div class="bg-white dark:bg-slate-900 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+          <p class="text-[10.5px] font-medium text-slate-500 dark:text-slate-400">High Priority</p>
+          <p id="kpi-high" class="text-2xl font-bold mt-1 tracking-tight text-rose-500">0</p>
         </div>
       </div>
 
@@ -729,24 +785,28 @@
 
   </main>
 
-  <!-- Subtle Brand Footer -->
-  <footer class="hidden md:block py-4 text-center text-[11px] border-t" style="border-color: var(--border-subtle); color: var(--text-secondary);">
-    JM's Personal Assistant &bull; Voice, Text &amp; Visual Task Tracker
+  <!-- Brand & Legal Footer -->
+  <footer class="px-3 py-2.5 text-center text-[9.5px] leading-relaxed border-t space-y-0.5" style="border-color: var(--border-subtle); color: var(--text-secondary);">
+    <p class="font-semibold" style="color: var(--text-primary);">&copy; 2026 Jitender Mehta. All rights reserved.</p>
+    <p>Contact: <a href="mailto:jncmehta@gmail.com" class="theme-accent-text hover:underline font-medium">jncmehta@gmail.com</a></p>
+    <p class="opacity-80">Data is stored locally in your browser. Please export backups regularly.</p>
   </footer>
 
-  <!-- Mobile Bottom Navigation Bar -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pb-safe">
-    <div class="grid grid-cols-2 h-16">
+  <!-- Bottom Navigation Bar (Always visible for Mobile App View) -->
+  <nav id="app-bottom-nav" class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-2 pb-safe">
+    <div class="grid grid-cols-2 h-14">
       <button data-tab="tracker" class="mobile-nav-tab flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors">
-        <i data-lucide="list-checks" class="w-5 h-5"></i>
+        <i data-lucide="list-checks" class="w-4 h-4"></i>
         <span>Tracker</span>
       </button>
       <button data-tab="reports" class="mobile-nav-tab flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors">
-        <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
         <span>Reports</span>
       </button>
     </div>
   </nav>
+
+  </div><!-- /#app-shell -->
 
   <!-- Image Lightbox Modal -->
   <div id="image-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -853,6 +913,38 @@
     </div>
   </div>
 
+  <!-- Select Tasks to Email via Outlook Modal -->
+  <div id="outlook-email-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full max-h-[88vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-slate-200 dark:border-slate-800">
+        <div class="flex items-center gap-2">
+          <i data-lucide="mail" class="w-4 h-4 text-indigo-500"></i>
+          <h3 class="text-sm font-bold">Select Tasks to Email via Outlook</h3>
+        </div>
+        <button type="button" id="close-outlook-email-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <button type="button" data-email-preset="all" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">All</button>
+        <button type="button" data-email-preset="open" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">Open Only</button>
+        <button type="button" data-email-preset="high" class="px-2.5 py-1 rounded-lg bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 font-semibold">High Priority</button>
+        <button type="button" data-email-preset="none" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-semibold">Clear</button>
+        <span id="outlook-email-count" class="ml-auto text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">0 selected</span>
+      </div>
+
+      <div id="outlook-email-list" class="p-4 overflow-y-auto space-y-2 flex-1"></div>
+
+      <div class="flex items-center justify-end gap-2 px-4 py-3 border-t border-slate-200 dark:border-slate-800">
+        <button type="button" id="cancel-outlook-email-btn" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Cancel</button>
+        <button type="button" id="send-outlook-email-btn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl theme-accent-bg text-white text-xs font-semibold">
+          <i data-lucide="send" class="w-3.5 h-3.5"></i> Open Outlook Draft
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Meeting Voice Recorder & Action Items Modal -->
   <div id="meeting-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="max-w-2xl w-full max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden">
@@ -880,8 +972,8 @@
         </div>
 
         <div class="space-y-1">
-          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Live Transcript (or paste meeting notes)</label>
-          <textarea id="meeting-transcript" rows="4" placeholder="Speak or paste meeting notes here. E.g., 'Action item: send budget sheet tomorrow. Follow up with vendor on Friday. We need to inspect site B.'" class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 p-3 text-xs resize-none"></textarea>
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Live Transcript</label>
+          <textarea id="meeting-transcript" rows="4" placeholder="Record or paste meeting notes..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-700 p-3 text-xs resize-none"></textarea>
           <div class="flex justify-end">
             <button type="button" id="meeting-analyze-btn" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
               Generate Summary &amp; Extract Actions
@@ -913,20 +1005,29 @@
     // ==================== STATE & STORAGE ====================
     const STORAGE_KEY = 'fieldpulse_tasks_v1';
     const THEME_KEY = 'jm_assistant_theme_v1';
+    const LAYOUT_KEY = 'jm_assistant_layout_v1';
+    const NOTIF_ENABLED_KEY = 'jm_assistant_notif_enabled_v1';
+    const NOTIF_SENT_KEY = 'jm_assistant_notif_sent_v1';
+
+    const LAYOUTS = [
+      { id: 'editorial', name: 'Editorial' },
+      { id: 'bento-glass', name: 'Bento Glass' },
+      { id: 'minimal-ink', name: 'Minimal Ink' }
+    ];
 
     const THEMES = [
-      { id: 'midnight-slate', name: 'Midnight Slate', mode: 'dark', dot: '#6366f1', metaColor: '#0f172a' },
-      { id: 'crisp-light', name: 'Crisp Light', mode: 'light', dot: '#2563eb', metaColor: '#f4f6fb' },
-      { id: 'emerald-executive', name: 'Emerald Executive', mode: 'dark', dot: '#10b981', metaColor: '#071410' },
-      { id: 'oceanic-teal', name: 'Oceanic Teal', mode: 'dark', dot: '#06b6d4', metaColor: '#04131c' },
-      { id: 'warm-sandstone', name: 'Warm Sandstone', mode: 'light', dot: '#b45309', metaColor: '#f5efe6' },
-      { id: 'royal-amethyst', name: 'Royal Amethyst', mode: 'dark', dot: '#a855f7', metaColor: '#0f071a' },
-      { id: 'crimson-obsidian', name: 'Crimson Obsidian', mode: 'dark', dot: '#f43f5e', metaColor: '#12080a' },
-      { id: 'nordic-frost', name: 'Nordic Frost', mode: 'light', dot: '#0284c7', metaColor: '#eef4f8' },
-      { id: 'sunset-copper', name: 'Sunset Copper', mode: 'dark', dot: '#f97316', metaColor: '#140c08' },
-      { id: 'graphite-green', name: 'Graphite Green', mode: 'dark', dot: '#22c55e', metaColor: '#111315' },
-      { id: 'soft-sage', name: 'Soft Sage', mode: 'light', dot: '#374151', metaColor: '#eff2f1' },
-      { id: 'paper-terracotta', name: 'Paper & Terracotta', mode: 'light', dot: '#c96442', metaColor: '#f7f4ef' }
+      { id: 'paper-terracotta', name: 'Paper & Terracotta', dot: '#c96442', meta: '#f7f4ef', isDark: false },
+      { id: 'soft-sage', name: 'Soft Sage (Grey)', dot: '#374151', meta: '#eff2f1', isDark: false },
+      { id: 'warm-sandstone', name: 'Warm Sandstone', dot: '#b45309', meta: '#f5efe6', isDark: false },
+      { id: 'crisp-light', name: 'Crisp Light', dot: '#2563eb', meta: '#f4f6fb', isDark: false },
+      { id: 'nordic-frost', name: 'Nordic Frost', dot: '#0284c7', meta: '#eef4f8', isDark: false },
+      { id: 'midnight-slate', name: 'Midnight Slate', dot: '#6366f1', meta: '#020617', isDark: true },
+      { id: 'royal-amethyst', name: 'Royal Amethyst', dot: '#a855f7', meta: '#0f071a', isDark: true },
+      { id: 'sunset-copper', name: 'Sunset Copper', dot: '#f97316', meta: '#140c08', isDark: true },
+      { id: 'graphite-green', name: 'Graphite Green', dot: '#22c55e', meta: '#111315', isDark: true },
+      { id: 'emerald-executive', name: 'Emerald Executive', dot: '#10b981', meta: '#071410', isDark: true },
+      { id: 'oceanic-teal', name: 'Oceanic Teal', dot: '#06b6d4', meta: '#04131c', isDark: true },
+      { id: 'crimson-obsidian', name: 'Crimson Obsidian', dot: '#f43f5e', meta: '#12080a', isDark: true }
     ];
 
     let tasks = [];
@@ -945,6 +1046,9 @@
     let isMeetingRecording = false;
     let lastDeletedTask = null;
     let lastDeletedIndex = -1;
+    let notificationsEnabled = false;
+    let notifiedTaskIds = new Set();
+    let notificationCheckTimer = null;
     function toLocalDateStr(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -963,68 +1067,13 @@
       return `${toLocalDateStr(d)} ${toLocalTimeStr(d)}`;
     }
 
-    const SAMPLE_TASKS = [
-      {
-        id: 'sample-1',
-        title: 'Inspect lobby HVAC panel & confirm contractor handover schedule',
-        scope: 'Professional',
-        category: 'Site Note',
-        priority: 'High',
-        status: 'open',
-        location: 'Noida Sector 62 Site Office',
-        coords: '28.6279, 77.3649',
-        capturedAt: new Date(Date.now() - 1000 * 60 * 95).toISOString(),
-        dueDate: makeRelativeDue(1, 10, 0),
-        image: null,
-        isSample: true
-      },
-      {
-        id: 'sample-2',
-        title: 'Follow up with finance team on Q4 vendor invoice approval',
-        scope: 'Professional',
-        category: 'Follow-up',
-        priority: 'Medium',
-        status: 'open',
-        location: 'Corporate HQ, Meeting Room B',
-        coords: '',
-        capturedAt: new Date(Date.now() - 1000 * 60 * 240).toISOString(),
-        dueDate: makeRelativeDue(0, 17, 30),
-        image: null,
-        isSample: true
-      },
-      {
-        id: 'sample-3',
-        title: 'Submit quarterly safety compliance checklist',
-        scope: 'Professional',
-        category: 'Action Item',
-        priority: 'High',
-        status: 'open',
-        location: 'Noida Site Office',
-        coords: '',
-        capturedAt: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
-        dueDate: makeRelativeDue(-1, 14, 0),
-        image: null,
-        isSample: true
-      },
-      {
-        id: 'sample-4',
-        title: 'Weekly leadership sync notes pushed to OneNote master page',
-        scope: 'Professional',
-        category: 'Meeting',
-        priority: 'Low',
-        status: 'completed',
-        location: 'Remote / Microsoft Teams',
-        coords: '',
-        capturedAt: new Date(Date.now() - 1000 * 60 * 60 * 22).toISOString(),
-        dueDate: makeRelativeDue(0, 11, 0),
-        image: null,
-        isSample: true
-      }
-    ];
+    const SAMPLE_TASKS = [];
 
     // ==================== INITIALIZATION ====================
     document.addEventListener('DOMContentLoaded', () => {
       initTheme();
+      initLayout();
+      initNotifications();
       loadData();
       setDefaultDueDate();
       startLiveClock();
@@ -1032,37 +1081,111 @@
       initVoiceRecognition();
       bindEvents();
       renderAll();
+      handleURLTaskCapture();
+      checkDueTaskNotifications();
       lucide.createIcons();
     });
+
+    // ==================== SIRI / SHORTCUTS URL AUTO-CAPTURE ====================
+    function handleURLTaskCapture() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const rawTask = (params.get('task') || params.get('add') || params.get('title') || '').trim();
+        if (!rawTask) return;
+
+        const parsed = parseNaturalDateTime(rawTask);
+        const dueParam = (params.get('due') || '').trim();
+        const dueFromParam = dueParam ? parseNaturalDateTime(dueParam) : null;
+        const finalSchedule = dueFromParam || parsed;
+
+        const title = parsed && parsed.matchedPhrases.length
+          ? stripMatchedPhrases(rawTask, parsed.matchedPhrases)
+          : rawTask;
+
+        const typeParam = (params.get('type') || params.get('scope') || '').trim().toLowerCase();
+        const autoPersonal = PERSONAL_REGEX.test(rawTask);
+        const scope = typeParam === 'personal' ? 'Personal'
+          : typeParam === 'professional' ? 'Professional'
+          : (autoPersonal ? 'Personal' : 'Professional');
+
+        const prioParam = (params.get('priority') || '').trim().toLowerCase();
+        const smartPrio = detectSmartPriority(rawTask, finalSchedule ? finalSchedule.dateStr : '');
+        const priority = prioParam === 'high' ? 'High'
+          : prioParam === 'medium' ? 'Medium'
+          : prioParam === 'low' ? 'Low'
+          : smartPrio.priority;
+
+        const categoryParam = (params.get('category') || '').trim();
+        const category = categoryParam || (scope === 'Personal' ? 'Personal' : 'Action Item');
+
+        const newTask = {
+          id: 'task-' + Date.now(),
+          title,
+          scope,
+          category,
+          priority,
+          status: 'open',
+          location: (params.get('location') || '').trim() || 'Siri Shortcut',
+          coords: '',
+          capturedAt: new Date().toISOString(),
+          dueDate: finalSchedule ? `${finalSchedule.dateStr} ${finalSchedule.timeStr}` : '',
+          image: null,
+          isSample: false
+        };
+
+        tasks.unshift(newTask);
+        saveTasks();
+        renderAll();
+        showToast(`Added via Siri: "${title.slice(0, 32)}"`, 'success');
+
+        // Clean URL so refreshing doesn't duplicate the task
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      } catch (e) {
+        // Ignore malformed URL params
+      }
+    }
 
     function initTheme() {
       const saved = localStorage.getItem(THEME_KEY) || 'paper-terracotta';
       applyTheme(saved, false);
-      renderThemeOptions();
     }
 
     function applyTheme(themeId, persist = true) {
       const theme = THEMES.find(t => t.id === themeId) || THEMES[0];
-      const root = document.documentElement;
-      root.setAttribute('data-theme', theme.id);
-      if (theme.mode === 'dark') {
-        root.classList.add('dark');
-      } else {
-        root.classList.remove('dark');
-      }
+      document.documentElement.setAttribute('data-theme', theme.id);
+      document.documentElement.classList.toggle('dark', !!theme.isDark);
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', theme.metaColor);
+      if (metaTheme) metaTheme.setAttribute('content', theme.meta);
 
       const dot = document.getElementById('active-theme-dot');
-      const label = document.getElementById('active-theme-name');
       if (dot) dot.style.backgroundColor = theme.dot;
-      if (label) label.textContent = theme.name;
 
+      const nameEl = document.getElementById('active-theme-name');
+      if (nameEl) nameEl.textContent = theme.name;
+
+      renderThemeOptions();
       if (persist) {
         localStorage.setItem(THEME_KEY, theme.id);
-        renderThemeOptions();
-        showToast(`Theme switched to ${theme.name}`, 'info');
+        showToast(`Theme: ${theme.name}`, 'info');
+      }
+    }
+
+    function initLayout() {
+      const saved = localStorage.getItem(LAYOUT_KEY) || 'editorial';
+      applyLayout(saved, false);
+    }
+
+    function applyLayout(layoutId, persist = true) {
+      const layout = LAYOUTS.find(l => l.id === layoutId) || LAYOUTS[0];
+      document.documentElement.setAttribute('data-layout', layout.id);
+      const label = document.getElementById('active-layout-name');
+      if (label) label.textContent = layout.name;
+      if (persist) {
+        localStorage.setItem(LAYOUT_KEY, layout.id);
+        showToast(`Style: ${layout.name}`, 'info');
       }
     }
 
@@ -1518,11 +1641,16 @@
         });
       }
 
-      // Collapsible Task List toggle
-      document.getElementById('toggle-task-list-btn').addEventListener('click', () => {
-        isTaskListOpen = !isTaskListOpen;
-        updateTaskListVisibility();
+      // Cycle creative visual layout styles
+      document.getElementById('layout-cycle-btn')?.addEventListener('click', () => {
+        const current = document.documentElement.getAttribute('data-layout') || 'editorial';
+        const idx = LAYOUTS.findIndex(l => l.id === current);
+        const next = LAYOUTS[(idx + 1) % LAYOUTS.length];
+        applyLayout(next.id, true);
       });
+
+      // Notifications Enable / Disable toggle
+      document.getElementById('notification-toggle-btn')?.addEventListener('click', toggleNotifications);
 
       // Smart priority listeners
       document.getElementById('task-input').addEventListener('input', () => {
@@ -1657,6 +1785,7 @@
         document.getElementById('location-coords').textContent = '';
 
         renderAll();
+        checkDueTaskNotifications();
         showToast("Task added to JM's Personal Assistant", 'success');
       });
 
@@ -1698,6 +1827,18 @@
 
       // Reports & Export buttons
       document.getElementById('export-csv-btn')?.addEventListener('click', exportCSV);
+      document.getElementById('export-ics-all-btn')?.addEventListener('click', exportAllOpenTasksICS);
+      document.getElementById('open-email-select-btn')?.addEventListener('click', openOutlookEmailModal);
+      document.getElementById('close-outlook-email-modal')?.addEventListener('click', () => {
+        document.getElementById('outlook-email-modal').classList.add('hidden');
+      });
+      document.getElementById('cancel-outlook-email-btn')?.addEventListener('click', () => {
+        document.getElementById('outlook-email-modal').classList.add('hidden');
+      });
+      document.getElementById('send-outlook-email-btn')?.addEventListener('click', sendSelectedTasksViaOutlook);
+      document.querySelectorAll('[data-email-preset]').forEach(btn => {
+        btn.addEventListener('click', () => applyOutlookEmailPreset(btn.dataset.emailPreset));
+      });
       document.getElementById('export-json-btn')?.addEventListener('click', exportJSONBackup);
       document.getElementById('import-json-input')?.addEventListener('change', importJSONBackup);
       document.getElementById('open-exec-report-btn')?.addEventListener('click', openExecutiveReport);
@@ -2142,6 +2283,12 @@
           <div class="text-[11px] text-slate-500">Captured: ${formatShortDate(t.capturedAt || t.timestamp)}</div>
           ${t.image ? `<img src="${t.image}" class="w-full max-h-56 object-contain rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-950" alt="Task attachment" />` : ''}
           <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="downloadTaskICS('${t.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 hover:bg-blue-500/20 border border-blue-500/20 text-xs font-semibold">
+              <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i> Add to Outlook
+            </button>
+            <button type="button" onclick="emailSingleTaskViaOutlook('${t.id}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-500/20 border border-indigo-500/20 text-xs font-semibold">
+              <i data-lucide="mail" class="w-3.5 h-3.5"></i> Email
+            </button>
             <button type="button" onclick="snoozeTask('${t.id}', 1)" class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold">
               +1 Day
             </button>
@@ -2152,6 +2299,7 @@
         </div>
       `;
       document.getElementById('task-detail-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     };
 
     // ==================== MEETING RECORDER & ACTION EXTRACTOR ====================
@@ -2335,6 +2483,157 @@
       a.click();
       URL.revokeObjectURL(url);
       showToast('CSV exported successfully', 'success');
+    }
+
+    // ==================== OUTLOOK (.ICS & EMAIL) INTEGRATION ====================
+    function formatICSDate(dateObj) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${dateObj.getUTCFullYear()}${pad(dateObj.getUTCMonth() + 1)}${pad(dateObj.getUTCDate())}T${pad(dateObj.getUTCHours())}${pad(dateObj.getUTCMinutes())}00Z`;
+    }
+
+    function escapeICS(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    }
+
+    function buildICSBlock(task) {
+      let start = new Date();
+      if (task.dueDate) {
+        const parsed = new Date(task.dueDate.replace(' ', 'T'));
+        if (!isNaN(parsed.getTime())) start = parsed;
+      } else {
+        start.setHours(start.getHours() + 1, 0, 0, 0);
+      }
+      const end = new Date(start.getTime() + 30 * 60 * 1000);
+      const scope = getTaskScope(task);
+      const description = `Type: ${scope}\nCategory: ${task.category}\nPriority: ${task.priority}\nStatus: ${task.status}`;
+
+      return [
+        'BEGIN:VEVENT',
+        `UID:${task.id}@jm-personal-assistant`,
+        `DTSTAMP:${formatICSDate(new Date())}`,
+        `DTSTART:${formatICSDate(start)}`,
+        `DTEND:${formatICSDate(end)}`,
+        `SUMMARY:${escapeICS(task.title)}`,
+        `DESCRIPTION:${escapeICS(description)}`,
+        `LOCATION:${escapeICS(task.location || '')}`,
+        'BEGIN:VALARM',
+        'TRIGGER:-PT15M',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:Reminder: ${escapeICS(task.title)}`,
+        'END:VALARM',
+        'END:VEVENT'
+      ].join('\r\n');
+    }
+
+    window.downloadTaskICS = (id) => {
+      const task = tasks.find(t => t.id === id);
+      if (!task) return;
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        "PRODID:-//JM's Personal Assistant//EN",
+        'CALSCALE:GREGORIAN',
+        buildICSBlock(task),
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${(task.title || 'task').replace(/[^a-z0-9]+/gi, '_').slice(0, 32)}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Outlook calendar (.ics) downloaded', 'success');
+    };
+
+    function exportAllOpenTasksICS() {
+      const openTasks = tasks.filter(t => t.status !== 'completed');
+      if (!openTasks.length) {
+        showToast('No open tasks to export.', 'info');
+        return;
+      }
+      const ics = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        "PRODID:-//JM's Personal Assistant//EN",
+        'CALSCALE:GREGORIAN',
+        ...openTasks.map(buildICSBlock),
+        'END:VCALENDAR'
+      ].join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `jm_assistant_open_tasks_${toLocalDateStr(new Date())}.ics`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${openTasks.length} open task(s) to Outlook (.ics)`, 'success');
+    }
+
+    window.emailSingleTaskViaOutlook = (id) => {
+      const t = tasks.find(x => x.id === id);
+      if (!t) return;
+      const subject = `Task: ${t.title}`;
+      const body = `Task: ${t.title}\nType: ${getTaskScope(t)}\nCategory: ${t.category}\nPriority: ${t.priority}\nStatus: ${t.status}\nLocation: ${t.location || 'Unspecified'}\nDue: ${t.dueDate || 'Not set'}`;
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+
+    function updateOutlookEmailCount() {
+      const count = document.querySelectorAll('.outlook-email-cb:checked').length;
+      const el = document.getElementById('outlook-email-count');
+      if (el) el.textContent = `${count} selected`;
+    }
+
+    function openOutlookEmailModal() {
+      const list = document.getElementById('outlook-email-list');
+      if (!list) return;
+      if (!tasks.length) {
+        showToast('No tasks available to email.', 'info');
+        return;
+      }
+      list.innerHTML = tasks.map(t => {
+        const done = t.status === 'completed';
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 cursor-pointer hover:border-indigo-500/40 transition-colors">
+            <input type="checkbox" class="outlook-email-cb mt-0.5 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" data-id="${t.id}" ${!done ? 'checked' : ''} />
+            <div class="min-w-0 flex-1">
+              <p class="text-xs font-semibold leading-snug ${done ? 'line-through opacity-60' : ''}">${escapeHtml(t.title)}</p>
+              <p class="text-[10px] text-slate-500 mt-0.5">${getTaskScope(t)} • ${t.priority} • ${escapeHtml(t.location || 'Unspecified')}${t.dueDate ? ` • Due: ${t.dueDate}` : ''}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+      list.querySelectorAll('.outlook-email-cb').forEach(cb => cb.addEventListener('change', updateOutlookEmailCount));
+      updateOutlookEmailCount();
+      document.getElementById('outlook-email-modal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyOutlookEmailPreset(preset) {
+      document.querySelectorAll('.outlook-email-cb').forEach(cb => {
+        const t = tasks.find(x => x.id === cb.dataset.id);
+        if (!t) return;
+        if (preset === 'all') cb.checked = true;
+        else if (preset === 'none') cb.checked = false;
+        else if (preset === 'open') cb.checked = t.status !== 'completed';
+        else if (preset === 'high') cb.checked = t.status !== 'completed' && t.priority === 'High';
+      });
+      updateOutlookEmailCount();
+    }
+
+    function sendSelectedTasksViaOutlook() {
+      const ids = Array.from(document.querySelectorAll('.outlook-email-cb:checked')).map(cb => cb.dataset.id);
+      const selected = tasks.filter(t => ids.includes(t.id));
+      if (!selected.length) {
+        showToast('Select at least one task to email.', 'info');
+        return;
+      }
+      const subject = `JM's Personal Assistant — ${selected.length} Selected Task${selected.length === 1 ? '' : 's'} (${new Date().toLocaleDateString()})`;
+      const body = selected.map((t, i) =>
+        `${i + 1}. [${t.status === 'completed' ? 'DONE' : 'OPEN'}] (${t.priority}) ${t.title}\n   Type: ${getTaskScope(t)} | Location: ${t.location || 'Unspecified'} | Due: ${t.dueDate || 'Not set'}`
+      ).join('\n\n');
+      window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      document.getElementById('outlook-email-modal').classList.add('hidden');
     }
 
     function openExecutiveReport() {
@@ -2592,6 +2891,121 @@
         toast.style.transform = 'translateY(-8px)';
         setTimeout(() => toast.remove(), 250);
       }, 3200);
+    }
+
+    // ==================== NOTIFICATIONS ENGINE ====================
+    function initNotifications() {
+      try {
+        notificationsEnabled = localStorage.getItem(NOTIF_ENABLED_KEY) === 'true';
+        const savedSent = JSON.parse(localStorage.getItem(NOTIF_SENT_KEY) || '[]');
+        notifiedTaskIds = new Set(Array.isArray(savedSent) ? savedSent : []);
+      } catch (e) {
+        notificationsEnabled = false;
+        notifiedTaskIds = new Set();
+      }
+      updateNotificationButtonUI();
+      if (notificationsEnabled) startNotificationScheduler();
+    }
+
+    function updateNotificationButtonUI() {
+      const btn = document.getElementById('notification-toggle-btn');
+      const icon = document.getElementById('notification-toggle-icon');
+      const label = document.getElementById('notification-toggle-label');
+      if (!btn) return;
+
+      btn.setAttribute('aria-pressed', String(notificationsEnabled));
+      if (label) label.textContent = notificationsEnabled ? 'Alerts On' : 'Alerts Off';
+      if (icon) {
+        icon.setAttribute('data-lucide', notificationsEnabled ? 'bell' : 'bell-off');
+        icon.className = notificationsEnabled ? 'w-3.5 h-3.5 text-emerald-500' : 'w-3.5 h-3.5 opacity-70';
+      }
+      btn.style.borderColor = notificationsEnabled ? '#10b981' : 'var(--border-strong)';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function toggleNotifications() {
+      if (notificationsEnabled) {
+        notificationsEnabled = false;
+        localStorage.setItem(NOTIF_ENABLED_KEY, 'false');
+        stopNotificationScheduler();
+        updateNotificationButtonUI();
+        showToast('Notifications disabled', 'info');
+        return;
+      }
+
+      if ('Notification' in window && Notification.permission === 'default') {
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm === 'denied') {
+            showToast('Browser blocked system alerts — using in-app alerts instead.', 'info');
+          }
+        } catch (e) {
+          // Proceed with in-app toast fallback
+        }
+      }
+
+      notificationsEnabled = true;
+      localStorage.setItem(NOTIF_ENABLED_KEY, 'true');
+      updateNotificationButtonUI();
+      startNotificationScheduler();
+      fireNotification('JM\'s Personal Assistant', 'Notifications are enabled. You will be alerted when tasks are due.');
+      checkDueTaskNotifications();
+    }
+
+    function startNotificationScheduler() {
+      stopNotificationScheduler();
+      notificationCheckTimer = setInterval(checkDueTaskNotifications, 30000);
+    }
+
+    function stopNotificationScheduler() {
+      if (notificationCheckTimer) {
+        clearInterval(notificationCheckTimer);
+        notificationCheckTimer = null;
+      }
+    }
+
+    function fireNotification(title, body) {
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(title, { body });
+          return;
+        } catch (e) {
+          // Fallback to in-app toast
+        }
+      }
+      showToast(`${title}: ${body}`, 'info');
+    }
+
+    function checkDueTaskNotifications() {
+      if (!notificationsEnabled || !Array.isArray(tasks)) return;
+      const now = Date.now();
+      let changed = false;
+
+      tasks.forEach(task => {
+        if (task.status === 'completed' || !task.dueDate) return;
+        const dueKey = `${task.id}|${task.dueDate}`;
+        if (notifiedTaskIds.has(dueKey)) return;
+
+        const due = new Date(task.dueDate.replace(' ', 'T'));
+        if (isNaN(due.getTime())) return;
+
+        // Alert if due within the next 15 minutes or overdue
+        const diffMs = due.getTime() - now;
+        if (diffMs <= 15 * 60 * 1000) {
+          const statusText = diffMs < 0 ? 'Overdue' : 'Due soon';
+          fireNotification(`${statusText}: ${task.title}`, `${task.priority} priority • ${task.location || 'Unspecified'}`);
+          notifiedTaskIds.add(dueKey);
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        try {
+          localStorage.setItem(NOTIF_SENT_KEY, JSON.stringify(Array.from(notifiedTaskIds).slice(-200)));
+        } catch (e) {
+          // Ignore storage error
+        }
+      }
     }
   </script>
 </body>
