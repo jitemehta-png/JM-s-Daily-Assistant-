@@ -1,14 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>JM's Personal Assistant</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://unpkg.com/lucide@latest" crossorigin="anonymous"></script>
   <style>
     :root {
       --accent: #4f46e5;
@@ -20,13 +19,15 @@
       --text-main: #0f172a;
       --text-muted: #64748b;
     }
+
+    /* Color Themes */
     [data-theme="indigo"] { --accent: #4f46e5; --accent-soft: #e0e7ff; }
     [data-theme="emerald"] { --accent: #059669; --accent-soft: #d1fae5; }
     [data-theme="rose"] { --accent: #e11d48; --accent-soft: #ffe4e6; }
     [data-theme="amber"] { --accent: #d97706; --accent-soft: #fef3c7; }
     [data-theme="slate"] { --accent: #0f172a; --accent-soft: #e2e8f0; }
 
-    /* 5 Distinct UI Styles */
+    /* 5 Distinct UI Styles & Looks */
     body.style-modern { --surface: #f8fafc; --card-bg: #ffffff; --card-border: #e2e8f0; --text-main: #0f172a; --text-muted: #64748b; }
     body.style-modern .card-ui { border-radius: 1.1rem; border: 1px solid var(--card-border); background: var(--card-bg); box-shadow: 0 3px 12px rgba(15,23,42,0.05); }
 
@@ -77,8 +78,8 @@
     .accent-text { color: var(--accent); }
     .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent); }
 
-    .rich-editor { min-height: 84px; max-height: 260px; overflow-y: auto; outline: none; line-height: 1.5; transition: min-height 0.2s ease; }
-    .rich-editor.expanded { min-height: 175px; }
+    .rich-editor { min-height: 88px; max-height: 360px; overflow-y: auto; outline: none; line-height: 1.5; transition: min-height 0.2s ease; }
+    .rich-editor.expanded { min-height: 200px; }
     .rich-editor:empty:before { content: attr(data-placeholder); color: #94a3b8; pointer-events: none; }
     .rich-editor ul, .note-body ul { list-style: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
     .rich-editor ol, .note-body ol { list-style: decimal; padding-left: 1.25rem; margin: 0.25rem 0; }
@@ -86,8 +87,11 @@
     .font-note-serif { font-family: Georgia, Cambria, serif; }
     .font-note-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
     #scribble-canvas { touch-action: none; cursor: crosshair; background: #ffffff; }
+    audio { max-width: 100%; height: 32px; }
+    .recording-pulse { animation: pulseRec 1.1s infinite; background: #e11d48 !important; color: #ffffff !important; }
+    @keyframes pulseRec { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
   </style>
-</head>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.inset-0{inset:0px}.bottom-0{bottom:0px}.bottom-2{bottom:0.5rem}.bottom-20{bottom:5rem}.left-1\/2{left:50%}.left-2\.5{left:0.625rem}.right-0{right:0px}.right-2{right:0.5rem}.top-0{top:0px}.top-1\/2{top:50%}.z-30{z-index:30}.z-50{z-index:50}.mx-0\.5{margin-left:0.125rem;margin-right:0.125rem}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mb-14{margin-bottom:3.5rem}.mb-2{margin-bottom:0.5rem}.ml-auto{margin-left:auto}.mt-0\.5{margin-top:0.125rem}.mt-2{margin-top:0.5rem}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.h-12{height:3rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-6{height:1.5rem}.h-64{height:16rem}.h-9{height:2.25rem}.h-\[90vh\]{height:90vh}.max-h-44{max-height:11rem}.max-h-\[92vh\]{max-height:92vh}.w-12{width:3rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-6{width:1.5rem}.w-64{width:16rem}.w-9{width:2.25rem}.w-full{width:100%}.w-px{width:1px}.max-w-\[360px\]{max-width:360px}.max-w-\[400px\]{max-width:400px}.max-w-\[410px\]{max-width:410px}.max-w-\[415px\]{max-width:415px}.max-w-\[420px\]{max-width:420px}.max-w-\[430px\]{max-width:430px}.flex-1{flex:1 1 0%}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-pointer{cursor:pointer}.resize-none{resize:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-200\/80{background-color:rgb(226 232 240 / 0.8)}.bg-slate-300{--tw-bg-opacity:1;background-color:rgb(203 213 225 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-50\/70{background-color:rgb(248 250 252 / 0.7)}.bg-slate-800{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/60{background-color:rgb(15 23 42 / 0.6)}.bg-transparent{background-color:transparent}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.p-0{padding:0px}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2{padding:0.5rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.p-6{padding:1.5rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.pb-24{padding-bottom:6rem}.pl-8{padding-left:2rem}.pr-10{padding-right:2.5rem}.pr-3{padding-right:0.75rem}.pt-0\.5{padding-top:0.125rem}.pt-1{padding-top:0.25rem}.pt-2\.5{padding-top:0.625rem}.pt-3{padding-top:0.75rem}.text-left{text-align:left}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-600{--tw-text-opacity:1;color:rgb(217 119 6 / var(--tw-text-opacity, 1))}.text-emerald-600{--tw-text-opacity:1;color:rgb(5 150 105 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-600{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.placeholder-slate-400::placeholder{--tw-placeholder-opacity:1;color:rgb(148 163 184 / var(--tw-placeholder-opacity, 1))}.accent-indigo-600{accent-color:#4f46e5}.shadow-2xl{--tw-shadow:0 25px 50px -12px rgb(0 0 0 / 0.25);--tw-shadow-colored:0 25px 50px -12px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-inner{--tw-shadow:inset 0 2px 4px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:inset 0 2px 4px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.outline-none{outline:2px solid transparent;outline-offset:2px}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.empty\:hidden:empty{display:none}.hover\:border-slate-400:hover{--tw-border-opacity:1;border-color:rgb(148 163 184 / var(--tw-border-opacity, 1))}.hover\:bg-indigo-100:hover{--tw-bg-opacity:1;background-color:rgb(224 231 255 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:text-slate-700:hover{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.hover\:opacity-90:hover{opacity:0.9}.focus\:border-indigo-400:focus{--tw-border-opacity:1;border-color:rgb(129 140 248 / var(--tw-border-opacity, 1))}</style></head>
 <body data-theme="indigo" class="style-modern">
   <div class="app-shell">
     <!-- HEADER -->
@@ -96,14 +100,14 @@
         <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shadow-sm font-extrabold text-sm tracking-tight">JM</div>
         <div>
           <h1 class="text-sm font-extrabold leading-tight text-slate-900">JM's Personal Assistant</h1>
-          <p id="header-date-sub" class="text-[11px] font-medium text-slate-500">Notes, Scribbles & Tasks</p>
+          <p id="header-date-sub" class="text-[11px] font-medium text-slate-500">Fri, 18 Dec, 2026</p>
         </div>
       </div>
 
-      <!-- OPTIONS DROPDOWN -->
+      <!-- OPTIONS DROPDOWN (NO SIRI URL OPTION) -->
       <div class="relative">
         <button id="options-menu-btn" type="button" class="px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="sliders-horizontal" aria-hidden="true" class="lucide lucide-sliders-horizontal w-3.5 h-3.5"><path d="M10 5H3"></path><path d="M12 19H3"></path><path d="M14 3v4"></path><path d="M16 17v4"></path><path d="M21 12h-9"></path><path d="M21 19h-5"></path><path d="M21 5h-7"></path><path d="M8 10v4"></path><path d="M8 12H3"></path></svg>
           Options
         </button>
         <div id="options-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5">
@@ -118,7 +122,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">UI Style & Look</label>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">UI Style &amp; Look</label>
             <select id="style-select" class="w-full text-xs font-semibold border border-slate-200 rounded-lg px-2 py-1.5 bg-slate-50 outline-none">
               <option value="modern">Modern Glass (Default)</option>
               <option value="paper">Paper / Warm Terracotta</option>
@@ -128,25 +132,25 @@
             </select>
           </div>
           <label class="flex items-center justify-between text-xs font-semibold text-slate-600 cursor-pointer">
-            <span>Alerts & Toasts</span>
-            <input id="alerts-toggle" type="checkbox" checked class="accent-indigo-600 w-4 h-4 rounded" />
+            <span>Alerts &amp; Toasts</span>
+            <input id="alerts-toggle" type="checkbox" checked="" class="accent-indigo-600 w-4 h-4 rounded">
           </label>
 
-          <!-- CLOUD SYNC PANEL (FIREBASE PER-DOC) -->
+          <!-- CLOUD SYNC PANEL (PER-DOCUMENT FIREBASE) -->
           <div id="jm-cloud-sync-panel" class="border-t border-slate-200 pt-2.5 space-y-1.5">
             <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-slate-700 flex items-center gap-1">
-                <i data-lucide="cloud" class="w-3.5 h-3.5"></i> Cloud Sync
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cloud" aria-hidden="true" class="lucide lucide-cloud w-3.5 h-3.5"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9"></path></svg> Cloud Sync
               </span>
               <span id="jm-sync-status" class="text-[11px] font-semibold text-slate-400">Local only</span>
             </div>
-            <button type="button" id="jm-force-sync-btn" onclick="window.jmPushAllLocal && window.jmPushAllLocal()" class="hidden w-full text-[11px] font-semibold py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+            <button type="button" id="jm-force-sync-btn" onclick="window.jmPushAllLocal &amp;&amp; window.jmPushAllLocal()" class="hidden w-full text-[11px] font-semibold py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
               Sync Local Items Now
             </button>
-            <button type="button" id="jm-google-signin-btn" onclick="window.jmCloudSignIn && window.jmCloudSignIn()" class="w-full text-xs font-semibold py-1.5 px-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
+            <button type="button" id="jm-google-signin-btn" onclick="window.jmCloudSignIn &amp;&amp; window.jmCloudSignIn()" class="w-full text-xs font-semibold py-1.5 px-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
               Sign in with Google
             </button>
-            <button type="button" id="jm-google-signout-btn" onclick="window.jmCloudSignOut && window.jmCloudSignOut()" class="hidden w-full text-xs font-semibold py-1.5 px-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+            <button type="button" id="jm-google-signout-btn" onclick="window.jmCloudSignOut &amp;&amp; window.jmCloudSignOut()" class="hidden w-full text-xs font-semibold py-1.5 px-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
               Sign out
             </button>
           </div>
@@ -160,20 +164,20 @@
       <section id="tab-workspace" class="space-y-3">
         <!-- MODE SWITCHER -->
         <div class="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
-          <button type="button" id="mode-note-btn" class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i> Note Mode
+          <button type="button" id="mode-note-btn" class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition bg-white shadow text-slate-900">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="notebook-pen" aria-hidden="true" class="lucide lucide-notebook-pen w-3.5 h-3.5"><path d="M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4"></path><path d="M2 6h4"></path><path d="M2 10h4"></path><path d="M2 14h4"></path><path d="M2 18h4"></path><path d="M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path></svg> Note Mode
           </button>
-          <button type="button" id="mode-task-btn" class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition">
-            <i data-lucide="check-square" class="w-3.5 h-3.5"></i> Task Mode
+          <button type="button" id="mode-task-btn" class="py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition text-slate-600">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-square" aria-hidden="true" class="lucide lucide-check-square w-3.5 h-3.5"><path d="M21 10.656V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12.344"></path><path d="m9 11 3 3L22 4"></path></svg> Task Mode
           </button>
         </div>
 
-        <!-- NOTE COMPOSER -->
+        <!-- NOTE COMPOSER (NEW NOTE) -->
         <div id="note-composer-card" class="card-ui p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
-            <input id="inline-note-title" type="text" placeholder="Note heading / title (optional)" class="flex-1 text-xs font-bold text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-indigo-400" />
+            <input id="inline-note-title" type="text" placeholder="Note heading / title (optional)" class="flex-1 text-xs font-bold text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-indigo-400">
             <button type="button" id="expand-note-btn" title="Full-screen editor" class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600">
-              <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="maximize-2" aria-hidden="true" class="lucide lucide-maximize-2 w-3.5 h-3.5"><path d="M15 3h6v6"></path><path d="m21 3-7 7"></path><path d="m3 21 7-7"></path><path d="M9 21H3v-6"></path></svg>
             </button>
           </div>
 
@@ -191,24 +195,27 @@
             </select>
           </div>
 
-          <div id="inline-note-editor" contenteditable="true" data-placeholder="Start typing your note... (expands automatically)" class="rich-editor font-note-sans text-sm text-slate-800 bg-slate-50/70 border border-slate-200 rounded-xl p-2.5"></div>
+          <div id="inline-note-editor" contenteditable="true" data-placeholder="Start typing your note... (expands automatically)" class="rich-editor font-note-sans text-sm text-slate-800 bg-slate-50/70 border border-slate-200 rounded-xl p-2.5 expanded"><br></div>
           <div id="pending-note-attachments" class="flex flex-wrap gap-1.5 empty:hidden"></div>
 
-          <div class="flex items-center justify-between gap-2 pt-0.5">
-            <div class="flex items-center gap-1">
+          <div class="flex items-center justify-between gap-2 pt-0.5 flex-wrap">
+            <div class="flex items-center gap-1 flex-wrap">
               <button type="button" id="note-open-scribble-btn" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Scribble
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pen-tool" aria-hidden="true" class="lucide lucide-pen-tool w-3.5 h-3.5"><path d="m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18"></path><path d="M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z"></path><path d="m3 3 6.586 6.586"></path><circle cx="11" cy="11" r="2"></circle></svg> Scribble
+              </button>
+              <button type="button" id="note-voice-record-btn" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mic" aria-hidden="true" class="lucide lucide-mic w-3.5 h-3.5"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg> <span>Voice</span>
               </button>
               <label class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer">
-                <i data-lucide="image" class="w-3.5 h-3.5"></i> Photo
-                <input id="note-photo-input" type="file" accept="image/*" class="hidden" />
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg> Photo
+                <input id="note-photo-input" type="file" accept="image/*" class="hidden">
               </label>
               <label class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer">
-                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> File
-                <input id="note-file-input" type="file" class="hidden" />
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="paperclip" aria-hidden="true" class="lucide lucide-paperclip w-3.5 h-3.5"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"></path></svg> File
+                <input id="note-file-input" type="file" class="hidden">
               </label>
             </div>
-            <div class="flex items-center gap-1.5">
+            <div class="flex items-center gap-1.5 ml-auto">
               <button type="button" id="inline-note-clear-btn" class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-600 hover:bg-slate-100">Clear</button>
               <button type="button" id="inline-note-save-btn" class="px-3 py-1.5 rounded-lg accent-bg text-[11px] font-bold shadow-sm">Save Note</button>
             </div>
@@ -220,7 +227,7 @@
           <div class="relative">
             <textarea id="task-input" rows="2" placeholder="Type a task (Ctrl/Cmd + Enter to add, plain Enter for new line)..." class="w-full text-sm text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200 rounded-xl p-2.5 pr-10 outline-none focus:border-indigo-400 resize-none"></textarea>
             <button type="button" id="voice-dictate-btn" title="Voice input" class="absolute right-2 bottom-2 p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">
-              <i data-lucide="mic" class="w-3.5 h-3.5"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mic" aria-hidden="true" class="lucide lucide-mic w-3.5 h-3.5"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg>
             </button>
           </div>
           <div class="grid grid-cols-3 gap-1.5">
@@ -233,32 +240,32 @@
               <option value="High">High</option>
               <option value="Low">Low</option>
             </select>
-            <input id="task-due" type="datetime-local" class="text-[10px] font-semibold bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 outline-none" />
+            <input id="task-due" type="datetime-local" class="text-[10px] font-semibold bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 outline-none">
           </div>
           <div id="pending-task-attachments" class="flex flex-wrap gap-1.5 empty:hidden"></div>
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1 flex-wrap">
               <button type="button" id="task-open-scribble-btn" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
-                <i data-lucide="pen-tool" class="w-3.5 h-3.5"></i> Scribble
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pen-tool" aria-hidden="true" class="lucide lucide-pen-tool w-3.5 h-3.5"><path d="m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18"></path><path d="M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z"></path><path d="m3 3 6.586 6.586"></path><circle cx="11" cy="11" r="2"></circle></svg> Scribble
               </button>
               <label class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer">
-                <i data-lucide="image" class="w-3.5 h-3.5"></i> Photo
-                <input id="task-photo-input" type="file" accept="image/*" class="hidden" />
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg> Photo
+                <input id="task-photo-input" type="file" accept="image/*" class="hidden">
               </label>
               <label class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer">
-                <i data-lucide="paperclip" class="w-3.5 h-3.5"></i> File
-                <input id="task-file-input" type="file" class="hidden" />
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="paperclip" aria-hidden="true" class="lucide lucide-paperclip w-3.5 h-3.5"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"></path></svg> File
+                <input id="task-file-input" type="file" class="hidden">
               </label>
             </div>
             <button type="button" id="add-task-btn" class="px-3.5 py-1.5 rounded-lg accent-bg text-xs font-bold shadow-sm">Add Task</button>
           </div>
         </div>
 
-        <!-- SEARCH & LIST HEADER -->
+        <!-- SEARCH & FILTER -->
         <div class="flex items-center gap-2">
           <div class="relative flex-1">
-            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-            <input id="search-input" type="text" placeholder="Search notes or tasks..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-indigo-400" />
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" aria-hidden="true" class="lucide lucide-search w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg>
+            <input id="search-input" type="text" placeholder="Search notes or tasks..." class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl outline-none focus:border-indigo-400">
           </div>
           <select id="task-filter" class="hidden text-xs font-semibold bg-white border border-slate-200 rounded-xl px-2 py-1.5 outline-none">
             <option value="all">All</option>
@@ -268,11 +275,11 @@
           </select>
         </div>
 
-        <div id="notes-list-container" class="space-y-3"></div>
-        <div id="tasks-list-container" class="hidden space-y-2"></div>
+        <div id="notes-list-container" class="space-y-3"><div class="card-ui p-6 text-center text-xs text-slate-400">No notes yet. Start typing, record a voice note, or tap Scribble above.</div></div>
+        <div id="tasks-list-container" class="hidden space-y-2"><div class="card-ui p-6 text-center text-xs text-slate-400">No tasks match your view.</div></div>
       </section>
 
-      <!-- TAB: REPORTS -->
+      <!-- TAB: REPORTS & ARCHIVAL -->
       <section id="tab-reports" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
           <button type="button" data-kpi="all" class="kpi-card card-ui p-3 text-left hover:border-slate-400 transition">
@@ -295,22 +302,37 @@
 
         <div class="grid grid-cols-2 gap-2">
           <button type="button" id="export-ics-btn" class="card-ui py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:opacity-90">
-            <i data-lucide="calendar-plus" class="w-4 h-4 accent-text"></i> Outlook (.ics)
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="calendar-plus" aria-hidden="true" class="lucide lucide-calendar-plus w-4 h-4 accent-text"><path d="M16 18h6"></path><path d="M16 2v3"></path><path d="M19 15v6"></path><path d="M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3"></path><path d="M3 9h18"></path><path d="M8 2v3"></path></svg> Outlook (.ics)
           </button>
           <button type="button" id="email-export-btn" class="card-ui py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:opacity-90">
-            <i data-lucide="mail" class="w-4 h-4 accent-text"></i> Email Summary
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mail" aria-hidden="true" class="lucide lucide-mail w-4 h-4 accent-text"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"></path><rect x="2" y="4" width="20" height="16" rx="2"></rect></svg> Email Summary
           </button>
-          <button type="button" id="backup-json-btn" class="card-ui py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:opacity-90 col-span-2">
-            <i data-lucide="download" class="w-4 h-4 accent-text"></i> Backup JSON (Notes & Tasks)
+          <button type="button" id="backup-json-btn" class="card-ui py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:opacity-90">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" aria-hidden="true" class="lucide lucide-download w-4 h-4 accent-text"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg> Backup JSON
+          </button>
+          <button type="button" id="toggle-archive-btn" class="card-ui py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:opacity-90">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="archive" aria-hidden="true" class="lucide lucide-archive w-4 h-4 accent-text"><rect width="20" height="5" x="2" y="3" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg> Archive (<span id="archive-count">0</span>)
           </button>
         </div>
 
-        <div class="card-ui p-3">
+        <!-- ACTIVE DRILL-DOWN -->
+        <div id="drilldown-panel" class="card-ui p-3">
           <div class="flex items-center justify-between mb-2">
-            <h3 id="drilldown-title" class="text-xs font-extrabold text-slate-800">Task Drill-Down (All)</h3>
+            <h3 id="drilldown-title" class="text-xs font-extrabold text-slate-800">Task Drill-Down (ALL)</h3>
             <span id="drilldown-count" class="text-[11px] font-semibold text-slate-400">0 items</span>
           </div>
-          <div id="report-drilldown-list" class="space-y-2 text-xs"></div>
+          <div id="report-drilldown-list" class="space-y-2 text-xs"><p class="text-slate-400 text-center py-3">No items in this bucket.</p></div>
+        </div>
+
+        <!-- ARCHIVAL REPORT PANEL -->
+        <div id="archive-panel" class="hidden card-ui p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="archive-restore" aria-hidden="true" class="lucide lucide-archive-restore w-3.5 h-3.5 accent-text"><path d="M12 13v8"></path><path d="M20 8v11a2 2 0 0 1-2 2h-2"></path><path d="M4 8v11a2 2 0 0 0 2 2h2"></path><path d="m9 16 3-3 3 3"></path><rect x="2" y="3" width="20" height="5" rx="1"></rect></svg> Archival Report (Deleted Items)
+            </h3>
+            <button type="button" id="close-archive-btn" class="text-[11px] font-semibold text-slate-400 hover:text-slate-700">Hide</button>
+          </div>
+          <div id="archive-list-container" class="space-y-2 text-xs"><p class="text-slate-400 text-center py-3">No archived items yet.</p></div>
         </div>
       </section>
     </main>
@@ -323,10 +345,10 @@
     <!-- BOTTOM NAVIGATION -->
     <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] bg-white border-t border-slate-200 px-4 py-2 grid grid-cols-2 gap-2 z-30">
       <button type="button" data-tab="workspace" class="nav-tab-btn py-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 accent-soft-bg">
-        <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Workspace
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layout-dashboard" aria-hidden="true" class="lucide lucide-layout-dashboard w-4 h-4"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></svg> Workspace
       </button>
       <button type="button" data-tab="reports" class="nav-tab-btn py-1.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 text-slate-500 hover:bg-slate-100">
-        <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Reports
+        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="bar-chart-3" aria-hidden="true" class="lucide lucide-bar-chart-3 w-4 h-4"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg> Reports
       </button>
     </nav>
   </div>
@@ -336,7 +358,7 @@
     <div class="modal-surface w-full max-w-[410px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
       <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">HD Scribble Pad</h3>
-        <button type="button" id="scribble-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" id="scribble-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
       </div>
       <div class="p-2.5 bg-slate-50 border-b border-slate-200 space-y-2">
         <div class="flex items-center justify-between gap-2">
@@ -346,7 +368,7 @@
           </div>
           <select id="scribble-size" class="text-[11px] font-semibold bg-white border border-slate-200 rounded-lg px-2 py-1 outline-none">
             <option value="2">Fine</option>
-            <option value="4" selected>Medium</option>
+            <option value="4" selected="">Medium</option>
             <option value="7">Bold</option>
             <option value="14">Wide</option>
           </select>
@@ -358,7 +380,7 @@
           <button type="button" data-color="#059669" class="pen-color-btn w-6 h-6 rounded-full border border-slate-300" style="background:#059669"></button>
           <button type="button" data-color="#7c3aed" class="pen-color-btn w-6 h-6 rounded-full border border-slate-300" style="background:#7c3aed"></button>
           <button type="button" data-color="#ea580c" class="pen-color-btn w-6 h-6 rounded-full border border-slate-300" style="background:#ea580c"></button>
-          <input id="scribble-custom-color" type="color" value="#0f172a" title="Custom color" class="w-6 h-6 rounded cursor-pointer border border-slate-300 p-0 bg-transparent" />
+          <input id="scribble-custom-color" type="color" value="#0f172a" title="Custom color" class="w-6 h-6 rounded cursor-pointer border border-slate-300 p-0 bg-transparent">
         </div>
       </div>
       <div class="p-2 bg-slate-100">
@@ -379,29 +401,65 @@
     <div class="modal-surface w-full max-w-[420px] h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
       <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">Full Note Editor</h3>
-        <button type="button" id="fs-note-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="minimize-2" class="w-4 h-4"></i></button>
+        <button type="button" id="fs-note-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="minimize-2" aria-hidden="true" class="lucide lucide-minimize-2 w-4 h-4"><path d="m14 10 7-7"></path><path d="M20 10h-6V4"></path><path d="m3 21 7-7"></path><path d="M4 14h6v6"></path></svg></button>
       </div>
       <div class="p-3 flex-1 flex flex-col gap-2.5 overflow-hidden">
-        <input id="fs-note-title" type="text" placeholder="Note heading / title (optional)" class="w-full text-sm font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none" />
+        <input id="fs-note-title" type="text" placeholder="Note heading / title (optional)" class="w-full text-sm font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none">
         <div id="fs-note-editor" contenteditable="true" data-placeholder="Write freely..." class="rich-editor font-note-sans flex-1 text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-3 overflow-y-auto" style="max-height:none"></div>
       </div>
       <div class="p-3 border-t border-slate-200 flex justify-end gap-2">
         <button type="button" id="fs-note-cancel-btn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold">Cancel</button>
-        <button type="button" id="fs-note-save-btn" class="px-4 py-1.5 rounded-lg accent-bg text-xs font-bold">Save & Close</button>
+        <button type="button" id="fs-note-save-btn" class="px-4 py-1.5 rounded-lg accent-bg text-xs font-bold">Save &amp; Close</button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL: EDIT NOTE -->
-  <div id="edit-note-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="modal-surface w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
+  <!-- MODAL: EDIT NOTE (FULL PARITY WITH NEW NOTE + AUTO-EXPAND) -->
+  <div id="edit-note-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2.5">
+    <div class="modal-surface w-full max-w-[415px] max-h-[92vh] bg-white rounded-2xl shadow-2xl p-3.5 flex flex-col gap-2.5 overflow-y-auto">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">Edit Note</h3>
-        <button type="button" id="edit-note-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" id="edit-note-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
       </div>
-      <input id="edit-note-title" type="text" placeholder="Note heading / title (optional)" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none" />
-      <div id="edit-note-body" contenteditable="true" class="rich-editor text-sm bg-slate-50 border border-slate-200 rounded-xl p-2.5 max-h-56 overflow-y-auto"></div>
-      <div class="flex justify-end gap-2">
+
+      <input id="edit-note-title" type="text" placeholder="Note heading / title (optional)" class="w-full text-xs font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none">
+
+      <div class="flex items-center gap-1 flex-wrap bg-slate-50 border border-slate-200 rounded-lg p-1">
+        <button type="button" data-cmd="bold" class="edit-note-fmt-btn px-2 py-1 text-xs font-extrabold rounded hover:bg-slate-200">B</button>
+        <button type="button" data-cmd="italic" class="edit-note-fmt-btn px-2 py-1 text-xs italic font-semibold rounded hover:bg-slate-200">I</button>
+        <button type="button" data-cmd="underline" class="edit-note-fmt-btn px-2 py-1 text-xs underline font-semibold rounded hover:bg-slate-200">U</button>
+        <span class="w-px h-4 bg-slate-300 mx-0.5"></span>
+        <button type="button" data-cmd="insertUnorderedList" class="edit-note-fmt-btn px-1.5 py-1 text-xs rounded hover:bg-slate-200" title="Bullets">• List</button>
+        <button type="button" data-cmd="insertOrderedList" class="edit-note-fmt-btn px-1.5 py-1 text-xs rounded hover:bg-slate-200" title="Numbering">1. List</button>
+        <select id="edit-note-font" class="ml-auto text-[11px] font-semibold bg-white border border-slate-200 rounded px-1.5 py-0.5 outline-none">
+          <option value="sans">Sans</option>
+          <option value="serif">Serif</option>
+          <option value="mono">Mono</option>
+        </select>
+      </div>
+
+      <div id="edit-note-body" contenteditable="true" data-placeholder="Edit your note..." class="rich-editor expanded font-note-sans text-sm bg-slate-50 border border-slate-200 rounded-xl p-2.5 overflow-y-auto"></div>
+
+      <div id="edit-note-attachments" class="flex flex-wrap gap-1.5 empty:hidden"></div>
+
+      <div class="flex items-center gap-1 flex-wrap">
+        <button type="button" id="edit-note-scribble-btn" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pen-tool" aria-hidden="true" class="lucide lucide-pen-tool w-3.5 h-3.5"><path d="m18 13-.654-4.736a4 4 0 0 0-2.756-3.266l-9.163-2.9a2 2 0 0 0-2.017.493l-.82.819a2 2 0 0 0-.492 2.017l2.9 9.163a4 4 0 0 0 3.266 2.756L13 18"></path><path d="M18.648 12.352a1.205 1.205 0 0 1 1.704 0l1.296 1.296a1.205 1.205 0 0 1 0 1.704l-6.296 6.296a1.205 1.205 0 0 1-1.704 0l-1.296-1.296a1.205 1.205 0 0 1 0-1.704z"></path><path d="m3 3 6.586 6.586"></path><circle cx="11" cy="11" r="2"></circle></svg> Scribble
+        </button>
+        <button type="button" id="edit-note-voice-btn" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="mic" aria-hidden="true" class="lucide lucide-mic w-3.5 h-3.5"><path d="M12 19v3"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><rect x="9" y="2" width="6" height="13" rx="3"></rect></svg> <span>Voice</span>
+        </button>
+        <label class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="image" aria-hidden="true" class="lucide lucide-image w-3.5 h-3.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"></rect><circle cx="9" cy="9" r="2"></circle><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"></path></svg> Photo
+          <input id="edit-note-photo-input" type="file" accept="image/*" class="hidden">
+        </label>
+        <label class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1 cursor-pointer">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="paperclip" aria-hidden="true" class="lucide lucide-paperclip w-3.5 h-3.5"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"></path></svg> File
+          <input id="edit-note-file-input" type="file" class="hidden">
+        </label>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1 border-t border-slate-200">
         <button type="button" id="edit-note-cancel-btn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold">Cancel</button>
         <button type="button" id="edit-note-save-btn" class="px-3.5 py-1.5 rounded-lg accent-bg text-xs font-bold">Save Changes</button>
       </div>
@@ -413,7 +471,7 @@
     <div class="modal-surface w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">Edit Task</h3>
-        <button type="button" id="edit-task-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" id="edit-task-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
       </div>
       <textarea id="edit-task-text" rows="3" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none"></textarea>
       <div class="grid grid-cols-2 gap-2">
@@ -427,7 +485,7 @@
           <option value="Low">Low</option>
         </select>
       </div>
-      <input id="edit-task-due" type="datetime-local" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5" />
+      <input id="edit-task-due" type="datetime-local" class="w-full text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
       <div class="flex justify-end gap-2">
         <button type="button" id="edit-task-cancel-btn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold">Cancel</button>
         <button type="button" id="edit-task-save-btn" class="px-3.5 py-1.5 rounded-lg accent-bg text-xs font-bold">Update Task</button>
@@ -440,7 +498,7 @@
     <div class="modal-surface w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">Convert Note to Task(s)</h3>
-        <button type="button" id="convert-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <button type="button" id="convert-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="x" aria-hidden="true" class="lucide lucide-x w-4 h-4"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
       </div>
       <div id="convert-items-list" class="max-h-44 overflow-y-auto space-y-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200"></div>
       <div class="grid grid-cols-2 gap-2">
@@ -455,7 +513,7 @@
         </select>
       </div>
       <label class="flex items-center gap-2 text-xs font-semibold text-slate-600">
-        <input id="convert-keep-note" type="checkbox" checked class="w-4 h-4" />
+        <input id="convert-keep-note" type="checkbox" checked="" class="w-4 h-4">
         Keep original note on Daily Note Sheet
       </label>
       <div class="flex justify-end gap-2">
@@ -466,7 +524,7 @@
   </div>
 
   <!-- MODAL: ONE-TIME SETUP -->
-  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="setup-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
     <div class="modal-surface w-full max-w-[360px] bg-white rounded-2xl shadow-2xl p-5 space-y-3 text-center">
       <div class="w-12 h-12 rounded-2xl accent-bg mx-auto flex items-center justify-center font-extrabold text-lg">JM</div>
       <h2 class="text-base font-extrabold text-slate-900">Welcome to JM's Personal Assistant</h2>
@@ -495,6 +553,7 @@
   <script>
     const TASKS_KEY = "fieldpulse_tasks_v1";
     const NOTES_KEY = "jm_notes_v1";
+    const ARCHIVE_KEY = "jm_archive_v1";
     const PREFS_KEY = "jm_prefs_v1";
     const SETUP_KEY = "jm_setup_completed_v1";
 
@@ -504,17 +563,31 @@
 
     let tasks = safeParse(localStorage.getItem(TASKS_KEY), []);
     let notes = safeParse(localStorage.getItem(NOTES_KEY), []);
+    let archive = safeParse(localStorage.getItem(ARCHIVE_KEY), []);
     let prefs = safeParse(localStorage.getItem(PREFS_KEY), { theme: "indigo", style: "modern", alerts: true });
-    let pendingNoteAttachments = [], pendingTaskAttachments = [];
-    let editingNoteId = null, editingTaskId = null, convertingNoteId = null, currentDrilldown = "all";
+
+    let pendingNoteAttachments = [];
+    let pendingTaskAttachments = [];
+    let editNoteAttachments = [];
+    let editingNoteId = null;
+    let editingTaskId = null;
+    let convertingNoteId = null;
+    let scribbleTarget = "note";
+    let currentDrilldown = "all";
+
+    let mediaRecorder = null;
+    let recordingChunks = [];
+    let recordingTarget = null;
 
     const $ = (id) => document.getElementById(id);
 
     function showToast(msg) {
       if (!prefs.alerts) return;
-      const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
+      const t = $("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
+      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
     }
 
     function escapeHtml(str) {
@@ -541,6 +614,7 @@
 
     function saveTasksLocal() { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); }
     function saveNotesLocal() { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); }
+    function saveArchiveLocal() { localStorage.setItem(ARCHIVE_KEY, JSON.stringify(archive)); }
     function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
 
     function applyPrefs() {
@@ -564,31 +638,40 @@
     }
 
     function renderPendingAttachments(list, containerId, target) {
-      $(containerId).innerHTML = list.map((att, idx) =>
-        (att.type === "image" || att.type === "scribble")
-          ? `<div class="relative inline-flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-lg p-1"><img src="${att.data}" class="w-10 h-10 object-cover rounded" /><button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-[10px] font-bold text-rose-600 px-1">×</button></div>`
-          : `<div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold"><span>${escapeHtml(att.name)}</span><button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-rose-600 font-bold">×</button></div>`
-      ).join("");
+      $(containerId).innerHTML = list.map((att, idx) => {
+        if (att.type === "image" || att.type === "scribble") {
+          return `<div class="relative inline-flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-lg p-1"><img src="${att.data}" class="w-10 h-10 object-cover rounded" /><button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-[10px] font-bold text-rose-600 px-1">×</button></div>`;
+        }
+        if (att.type === "audio") {
+          return `<div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg p-1.5 max-w-full"><audio controls src="${att.data}" class="w-40"></audio><button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-rose-600 font-bold px-1">×</button></div>`;
+        }
+        return `<div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold"><span>${escapeHtml(att.name)}</span><button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-rose-600 font-bold">×</button></div>`;
+      }).join("");
     }
     window.removePendingAtt = (target, idx) => {
       if (target === "note") { pendingNoteAttachments.splice(idx, 1); renderPendingAttachments(pendingNoteAttachments, "pending-note-attachments", "note"); }
+      else if (target === "edit-note") { editNoteAttachments.splice(idx, 1); renderPendingAttachments(editNoteAttachments, "edit-note-attachments", "edit-note"); }
       else { pendingTaskAttachments.splice(idx, 1); renderPendingAttachments(pendingTaskAttachments, "pending-task-attachments", "task"); }
     };
 
     function renderAttachmentsHtml(atts) {
       if (!atts || !atts.length) return "";
-      return `<div class="flex flex-wrap gap-1.5 mt-2">${atts.map((a) =>
-        (a.type === "image" || a.type === "scribble")
-          ? `<img src="${a.data}" alt="${escapeHtml(a.name || "scribble")}" class="max-h-36 rounded-lg border border-slate-200 bg-white" />`
-          : `<a href="${a.data}" download="${escapeHtml(a.name || "file")}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-200">📎 ${escapeHtml(a.name || "Attachment")}</a>`
-      ).join("")}</div>`;
+      return `<div class="flex flex-wrap gap-1.5 mt-2">${atts.map((a) => {
+        if (a.type === "image" || a.type === "scribble") {
+          return `<img src="${a.data}" alt="${escapeHtml(a.name || "scribble")}" class="max-h-36 rounded-lg border border-slate-200 bg-white" />`;
+        }
+        if (a.type === "audio") {
+          return `<div class="w-full" onclick="event.stopPropagation()"><audio controls src="${a.data}" class="w-full"></audio></div>`;
+        }
+        return `<a href="${a.data}" download="${escapeHtml(a.name || "file")}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-200">📎 ${escapeHtml(a.name || "Attachment")}</a>`;
+      }).join("")}</div>`;
     }
 
     function renderNotes() {
       const q = ($("search-input").value || "").trim().toLowerCase();
       const filtered = notes.filter((n) => !q || (n.title || "").toLowerCase().includes(q) || (n.html || "").toLowerCase().includes(q));
       if (!filtered.length) {
-        $("notes-list-container").innerHTML = `<div class="card-ui p-6 text-center text-xs text-slate-400">No notes yet. Start typing or tap Scribble above.</div>`;
+        $("notes-list-container").innerHTML = `<div class="card-ui p-6 text-center text-xs text-slate-400">No notes yet. Start typing, record a voice note, or tap Scribble above.</div>`;
         return;
       }
       const groups = {};
@@ -604,11 +687,11 @@
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   ${n.title ? `<h4 class="text-xs font-extrabold text-slate-900 mb-0.5">${escapeHtml(n.title)}</h4>` : ""}
-                  <p class="text-[10px] font-medium text-slate-400">${formatStamp(n.createdAt)}${n.updatedAt ? " • edited" : ""}</p>
+                  <p class="text-[10px] font-medium text-slate-400">${formatStamp(n.createdAt)}${n.updatedAt ? " (edited)" : ""}</p>
                 </div>
                 <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
                   <button type="button" onclick="openConvertModal('${n.id}')" class="px-2 py-1 rounded-lg accent-soft-bg text-[10px] font-bold">To Task</button>
-                  <button type="button" onclick="deleteNote('${n.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600" title="Delete">✕</button>
+                  <button type="button" onclick="deleteNote('${n.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600" title="Move to Archive">✕</button>
                 </div>
               </div>
               ${n.html ? `<div class="note-body font-note-${n.font || "sans"} text-xs text-slate-700 mt-1.5 whitespace-pre-wrap">${n.html}</div>` : ""}
@@ -643,15 +726,34 @@
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(t.scope || "Work")}</span>
                 <span class="px-1.5 py-0.5 rounded ${t.priority === "High" ? "bg-rose-100 text-rose-700" : t.priority === "Low" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${escapeHtml(t.priority || "Medium")}</span>
                 ${t.due ? `<span class="text-indigo-600">Due: ${formatStamp(t.due)}</span>` : ""}
-                <span class="text-slate-400 font-medium">${formatStamp(t.createdAt)}${t.updatedAt ? " • edited" : ""}</span>
+                <span class="text-slate-400 font-medium">${formatStamp(t.createdAt)}${t.updatedAt ? " (edited)" : ""}</span>
               </div>
               ${renderAttachmentsHtml(t.attachments)}
             </div>
-            <button type="button" onclick="event.stopPropagation(); deleteTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600">✕</button>
+            <button type="button" onclick="event.stopPropagation(); deleteTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600" title="Move to Archive">✕</button>
           </div>
         </article>`).join("");
     }
     window.renderTasks = renderTasks;
+
+    function renderArchive() {
+      $("archive-count").textContent = archive.length;
+      const list = archive.slice().sort((a, b) => (b.deletedAt || 0) - (a.deletedAt || 0));
+      $("archive-list-container").innerHTML = list.length
+        ? list.map((a) => `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-2">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded ${a.type === "note" ? "bg-indigo-100 text-indigo-700" : "bg-amber-100 text-amber-700"}">${escapeHtml(a.type)}</span>
+                <span class="text-[10px] text-slate-400">Deleted ${formatStamp(a.deletedAt)}</span>
+              </div>
+              <p class="text-xs font-semibold text-slate-800 mt-1 truncate">${escapeHtml(a.type === "note" ? (a.payload?.title || "Untitled Note") : (a.payload?.text || "Task"))}</p>
+            </div>
+            <button type="button" onclick="restoreArchiveItem('${a.id}')" class="px-2.5 py-1 rounded-lg accent-bg text-[10px] font-bold shrink-0">Restore</button>
+          </div>`).join("")
+        : `<p class="text-slate-400 text-center py-3">No archived items yet.</p>`;
+    }
+    window.renderArchive = renderArchive;
 
     function renderReports() {
       $("kpi-total").textContent = tasks.length;
@@ -669,50 +771,77 @@
       $("report-drilldown-list").innerHTML = list.length
         ? list.map((t) => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"><span class="${t.done ? "line-through text-slate-400" : "text-slate-800"} font-medium truncate">${escapeHtml(t.text)}</span><span class="text-[10px] font-bold text-slate-500 shrink-0">${escapeHtml(t.priority)}</span></div>`).join("")
         : `<p class="text-slate-400 text-center py-3">No items in this bucket.</p>`;
+      renderArchive();
     }
     window.renderReports = renderReports;
 
-    // CRUD (wired to per-document cloud hooks)
+    // CRUD + SOFT DELETE TO ARCHIVE
     function addNote(title, html, font, attachments) {
       const item = { id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title: (title || "").trim(), html: html || "", font: font || "sans", attachments: attachments || [], createdAt: Date.now() };
-      notes.unshift(item); saveNotesLocal(); renderNotes();
-      window.jmSyncNote?.(item);
-      showToast("Note saved");
+      notes.unshift(item); saveNotesLocal(); renderNotes(); window.jmSyncNote?.(item); showToast("Note saved");
     }
     function addTask(text, scope, priority, dueVal, attachments) {
       const clean = (text || "").trim();
       if (!clean && !(attachments && attachments.length)) return;
       const item = { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), text: clean || "Attached item", scope: scope || "Work", priority: priority || "Medium", due: ensureFutureDateTime(dueVal), done: false, attachments: attachments || [], createdAt: Date.now() };
-      tasks.unshift(item); saveTasksLocal(); renderTasks(); renderReports();
-      window.jmSyncTask?.(item);
-      showToast("Task added");
+      tasks.unshift(item); saveTasksLocal(); renderTasks(); renderReports(); window.jmSyncTask?.(item); showToast("Task added");
     }
+    function moveToArchive(type, payload) {
+      const entry = { id: "arch_" + payload.id, type, deletedAt: Date.now(), payload };
+      archive.unshift(entry);
+      saveArchiveLocal(); renderArchive();
+      window.jmSyncArchive?.(entry);
+    }
+    window.restoreArchiveItem = (archId) => {
+      const entry = archive.find((x) => x.id === archId); if (!entry) return;
+      archive = archive.filter((x) => x.id !== archId);
+      saveArchiveLocal(); window.jmDeleteArchive?.(archId);
+      if (entry.type === "note") {
+        notes.unshift(entry.payload); saveNotesLocal(); renderNotes(); window.jmSyncNote?.(entry.payload);
+      } else {
+        tasks.unshift(entry.payload); saveTasksLocal(); renderTasks(); window.jmSyncTask?.(entry.payload);
+      }
+      renderReports(); showToast(`${entry.type === "note" ? "Note" : "Task"} restored`);
+    };
     window.toggleTask = (id) => {
       const t = tasks.find((x) => x.id === id); if (!t) return;
       t.done = !t.done; t.updatedAt = Date.now();
-      saveTasksLocal(); renderTasks(); renderReports();
-      window.jmSyncTask?.(t);
+      saveTasksLocal(); renderTasks(); renderReports(); window.jmSyncTask?.(t);
     };
     window.deleteTask = (id) => {
+      const t = tasks.find((x) => x.id === id); if (!t) return;
+      moveToArchive("task", t);
       tasks = tasks.filter((x) => x.id !== id);
-      saveTasksLocal(); renderTasks(); renderReports();
-      window.jmDeleteTask?.(id);
-      showToast("Task deleted");
+      saveTasksLocal(); renderTasks(); renderReports(); window.jmDeleteTask?.(id);
+      showToast("Task moved to Archive");
     };
     window.deleteNote = (id) => {
+      const n = notes.find((x) => x.id === id); if (!n) return;
+      moveToArchive("note", n);
       notes = notes.filter((x) => x.id !== id);
-      saveNotesLocal(); renderNotes();
-      window.jmDeleteNote?.(id);
-      showToast("Note deleted");
+      saveNotesLocal(); renderNotes(); renderArchive(); window.jmDeleteNote?.(id);
+      showToast("Note moved to Archive");
     };
 
+    // EDIT NOTE MODAL (FULL PARITY + AUTO-EXPAND)
     window.openEditNote = (id) => {
       const n = notes.find((x) => x.id === id); if (!n) return;
-      editingNoteId = id; $("edit-note-title").value = n.title || ""; $("edit-note-body").innerHTML = n.html || ""; $("edit-note-modal").classList.remove("hidden");
+      editingNoteId = id;
+      $("edit-note-title").value = n.title || "";
+      $("edit-note-body").innerHTML = n.html || "";
+      $("edit-note-font").value = n.font || "sans";
+      $("edit-note-body").className = `rich-editor expanded font-note-${n.font || "sans"} text-sm bg-slate-50 border border-slate-200 rounded-xl p-2.5 overflow-y-auto`;
+      editNoteAttachments = n.attachments ? JSON.parse(JSON.stringify(n.attachments)) : [];
+      renderPendingAttachments(editNoteAttachments, "edit-note-attachments", "edit-note");
+      $("edit-note-modal").classList.remove("hidden");
+      lucide.createIcons();
     };
     window.openEditTask = (id) => {
       const t = tasks.find((x) => x.id === id); if (!t) return;
-      editingTaskId = id; $("edit-task-text").value = t.text || ""; $("edit-task-scope").value = t.scope || "Work"; $("edit-task-priority").value = t.priority || "Medium";
+      editingTaskId = id;
+      $("edit-task-text").value = t.text || "";
+      $("edit-task-scope").value = t.scope || "Work";
+      $("edit-task-priority").value = t.priority || "Medium";
       $("edit-task-due").value = t.due ? toLocalDateTimeInput(new Date(t.due)) : "";
       $("edit-task-modal").classList.remove("hidden");
     };
@@ -726,12 +855,71 @@
       $("convert-modal").classList.remove("hidden");
     };
 
-    // Expose state setters for Firebase real-time listener
-    window.__jmApplyRemoteNotes = (remoteNotes) => { notes = remoteNotes; saveNotesLocal(); renderNotes(); };
-    window.__jmApplyRemoteTasks = (remoteTasks) => { tasks = remoteTasks; saveTasksLocal(); renderTasks(); renderReports(); };
-    window.__jmGetLocalData = () => ({ tasks, notes });
+    // MERGE HELPERS FOR ZERO DATA LOSS ON CLOUD SYNC
+    function mergeById(localArr, remoteArr) {
+      const map = new Map();
+      (localArr || []).forEach((item) => { if (item?.id) map.set(item.id, item); });
+      (remoteArr || []).forEach((remote) => {
+        if (!remote?.id) return;
+        const existing = map.get(remote.id);
+        if (!existing) { map.set(remote.id, remote); return; }
+        const remoteTs = remote.updatedAt || remote.deletedAt || remote.createdAt || 0;
+        const localTs = existing.updatedAt || existing.deletedAt || existing.createdAt || 0;
+        if (remoteTs >= localTs) map.set(remote.id, remote);
+      });
+      return Array.from(map.values());
+    }
 
-    // HIGH-DPI SCRIBBLE PAD (COMPRESSED JPEG ON WHITE BG)
+    window.__jmMergeRemoteNotes = (remoteNotes) => { notes = mergeById(notes, remoteNotes); saveNotesLocal(); renderNotes(); };
+    window.__jmMergeRemoteTasks = (remoteTasks) => { tasks = mergeById(tasks, remoteTasks); saveTasksLocal(); renderTasks(); renderReports(); };
+    window.__jmMergeRemoteArchive = (remoteArch) => { archive = mergeById(archive, remoteArch); saveArchiveLocal(); renderArchive(); };
+    window.__jmGetLocalData = () => ({ tasks, notes, archive });
+
+    // VOICE NOTE RECORDING (MediaRecorder)
+    async function toggleVoiceRecording(target, btnEl) {
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        btnEl.classList.remove("recording-pulse");
+        btnEl.querySelector("span").textContent = "Voice";
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        return showToast("Voice recording not supported on this browser");
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recordingTarget = target;
+        recordingChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = (ev) => { if (ev.data.size > 0) recordingChunks.push(ev.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach((tr) => tr.stop());
+          const blob = new Blob(recordingChunks, { type: "audio/webm" });
+          if (blob.size > 650 * 1024) { showToast("Voice note exceeds 650 KB limit"); return; }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const att = { type: "audio", name: `voice_${Date.now()}.webm`, data: ev.target.result };
+            if (recordingTarget === "edit-note") {
+              editNoteAttachments.push(att);
+              renderPendingAttachments(editNoteAttachments, "edit-note-attachments", "edit-note");
+            } else {
+              pendingNoteAttachments.push(att);
+              renderPendingAttachments(pendingNoteAttachments, "pending-note-attachments", "note");
+            }
+            showToast("Voice note attached");
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        btnEl.classList.add("recording-pulse");
+        btnEl.querySelector("span").textContent = "Stop";
+        showToast("Recording voice note...");
+      } catch (err) {
+        showToast("Microphone permission denied");
+      }
+    }
+
+    // HD SCRIBBLE PAD (COMPRESSED JPEG ON WHITE BG)
     let isDrawing = false, scribbleTool = "pen", penColor = "#0f172a", lastX = 0, lastY = 0;
     const canvas = $("scribble-canvas"), ctx = canvas.getContext("2d");
 
@@ -745,9 +933,7 @@
       ctx.fillRect(0, 0, rect.width, rect.height);
       ctx.lineCap = "round"; ctx.lineJoin = "round";
     }
-    function exportScribbleDataUrl() {
-      return canvas.toDataURL("image/jpeg", 0.72);
-    }
+    function exportScribbleDataUrl() { return canvas.toDataURL("image/jpeg", 0.72); }
     function getPos(e) {
       const r = canvas.getBoundingClientRect();
       const p = e.touches ? e.touches[0] : e;
@@ -790,6 +976,7 @@
       if (!localStorage.getItem(SETUP_KEY)) $("setup-modal").classList.remove("hidden");
       setMode("note"); renderNotes(); renderTasks(); renderReports(); lucide.createIcons();
 
+      // Options & Setup
       $("options-menu-btn").onclick = (e) => { e.stopPropagation(); $("options-dropdown").classList.toggle("hidden"); };
       document.addEventListener("click", (e) => { if (!e.target.closest("#options-dropdown") && !e.target.closest("#options-menu-btn")) $("options-dropdown").classList.add("hidden"); });
       $("theme-select").onchange = (e) => { prefs.theme = e.target.value; savePrefs(); applyPrefs(); };
@@ -800,6 +987,7 @@
         savePrefs(); applyPrefs(); localStorage.setItem(SETUP_KEY, "1"); $("setup-modal").classList.add("hidden");
       };
 
+      // Mode & Tabs
       $("mode-note-btn").onclick = () => setMode("note");
       $("mode-task-btn").onclick = () => setMode("task");
       document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
@@ -815,6 +1003,7 @@
         };
       });
 
+      // New Note Composer
       document.querySelectorAll(".note-fmt-btn").forEach((btn) => {
         btn.onclick = () => { $("inline-note-editor").focus(); document.execCommand(btn.dataset.cmd, false, null); };
       });
@@ -832,8 +1021,15 @@
         addNote(title, html, $("inline-note-font").value, [...pendingNoteAttachments]);
         $("inline-note-clear-btn").click();
       };
+      $("note-voice-record-btn").onclick = () => toggleVoiceRecording("note", $("note-voice-record-btn"));
 
-      $("expand-note-btn").onclick = () => { $("fs-note-title").value = $("inline-note-title").value; $("fs-note-editor").innerHTML = $("inline-note-editor").innerHTML; $("fullscreen-note-modal").classList.remove("hidden"); };
+      // Full-screen Note Modal
+      $("expand-note-btn").onclick = () => {
+        $("fs-note-title").value = $("inline-note-title").value;
+        $("fs-note-editor").innerHTML = $("inline-note-editor").innerHTML;
+        $("fs-note-editor").className = `rich-editor font-note-${$("inline-note-font").value} flex-1 text-sm text-slate-800 bg-slate-50 border border-slate-200 rounded-xl p-3 overflow-y-auto`;
+        $("fullscreen-note-modal").classList.remove("hidden");
+      };
       $("fs-note-close-btn").onclick = $("fs-note-cancel-btn").onclick = () => $("fullscreen-note-modal").classList.add("hidden");
       $("fs-note-save-btn").onclick = () => {
         const title = $("fs-note-title").value.trim(), html = $("fs-note-editor").innerHTML.trim();
@@ -841,6 +1037,30 @@
         $("inline-note-clear-btn").click(); $("fullscreen-note-modal").classList.add("hidden");
       };
 
+      // Edit Note Modal (Full Parity)
+      document.querySelectorAll(".edit-note-fmt-btn").forEach((btn) => {
+        btn.onclick = () => { $("edit-note-body").focus(); document.execCommand(btn.dataset.cmd, false, null); };
+      });
+      $("edit-note-font").onchange = (e) => {
+        $("edit-note-body").className = `rich-editor expanded font-note-${e.target.value} text-sm bg-slate-50 border border-slate-200 rounded-xl p-2.5 overflow-y-auto`;
+      };
+      $("edit-note-voice-btn").onclick = () => toggleVoiceRecording("edit-note", $("edit-note-voice-btn"));
+      $("edit-note-photo-input").onchange = (e) => handleFileSelect(e.target, editNoteAttachments, "edit-note-attachments", "edit-note");
+      $("edit-note-file-input").onchange = (e) => handleFileSelect(e.target, editNoteAttachments, "edit-note-attachments", "edit-note");
+      $("edit-note-scribble-btn").onclick = () => { scribbleTarget = "edit-note"; $("scribble-modal").classList.remove("hidden"); setTimeout(initScribbleCanvas, 30); };
+      $("edit-note-close-btn").onclick = $("edit-note-cancel-btn").onclick = () => $("edit-note-modal").classList.add("hidden");
+      $("edit-note-save-btn").onclick = () => {
+        const n = notes.find((x) => x.id === editingNoteId); if (!n) return;
+        n.title = $("edit-note-title").value.trim();
+        n.html = $("edit-note-body").innerHTML;
+        n.font = $("edit-note-font").value;
+        n.attachments = [...editNoteAttachments];
+        n.updatedAt = Date.now();
+        saveNotesLocal(); renderNotes(); window.jmSyncNote?.(n);
+        $("edit-note-modal").classList.add("hidden"); showToast("Note updated");
+      };
+
+      // Task Composer & Voice Dictation
       $("add-task-btn").onclick = () => {
         addTask($("task-input").value, $("task-scope").value, $("task-priority").value, $("task-due").value, [...pendingTaskAttachments]);
         $("task-input").value = ""; $("task-due").value = ""; pendingTaskAttachments = []; renderPendingAttachments([], "pending-task-attachments", "task");
@@ -848,7 +1068,6 @@
       $("task-input").addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("add-task-btn").click(); }
       });
-
       $("voice-dictate-btn").onclick = () => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) return showToast("Voice input not supported on this browser");
@@ -857,15 +1076,17 @@
         rec.start(); showToast("Listening...");
       };
 
+      // Search & Filter & Attachments
       $("search-input").oninput = () => { renderNotes(); renderTasks(); };
       $("task-filter").onchange = renderTasks;
       $("note-photo-input").onchange = (e) => handleFileSelect(e.target, pendingNoteAttachments, "pending-note-attachments", "note");
       $("note-file-input").onchange = (e) => handleFileSelect(e.target, pendingNoteAttachments, "pending-note-attachments", "note");
       $("task-photo-input").onchange = (e) => handleFileSelect(e.target, pendingTaskAttachments, "pending-task-attachments", "task");
       $("task-file-input").onchange = (e) => handleFileSelect(e.target, pendingTaskAttachments, "pending-task-attachments", "task");
-      $("note-open-scribble-btn").onclick = () => { $("scribble-modal").classList.remove("hidden"); setTimeout(initScribbleCanvas, 30); };
-      $("task-open-scribble-btn").onclick = () => { $("scribble-modal").classList.remove("hidden"); setTimeout(initScribbleCanvas, 30); };
+      $("note-open-scribble-btn").onclick = () => { scribbleTarget = "note"; $("scribble-modal").classList.remove("hidden"); setTimeout(initScribbleCanvas, 30); };
+      $("task-open-scribble-btn").onclick = () => { scribbleTarget = "task"; $("scribble-modal").classList.remove("hidden"); setTimeout(initScribbleCanvas, 30); };
 
+      // Scribble Pad Controls
       $("scribble-close-btn").onclick = () => $("scribble-modal").classList.add("hidden");
       $("scribble-clear-btn").onclick = () => initScribbleCanvas();
       $("tool-pen-btn").onclick = () => { scribbleTool = "pen"; $("tool-pen-btn").className = "px-2.5 py-1 rounded-lg text-[11px] font-bold accent-bg"; $("tool-eraser-btn").className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700"; };
@@ -873,7 +1094,13 @@
       document.querySelectorAll(".pen-color-btn").forEach((b) => { b.onclick = () => { penColor = b.dataset.color; scribbleTool = "pen"; $("scribble-custom-color").value = penColor; }; });
       $("scribble-custom-color").oninput = (e) => { penColor = e.target.value; scribbleTool = "pen"; };
       $("scribble-save-note-btn").onclick = () => {
-        addNote("Scribble", "", "sans", [{ type: "scribble", name: "scribble.jpg", data: exportScribbleDataUrl() }]);
+        const att = { type: "scribble", name: "scribble.jpg", data: exportScribbleDataUrl() };
+        if (scribbleTarget === "edit-note") {
+          editNoteAttachments.push(att);
+          renderPendingAttachments(editNoteAttachments, "edit-note-attachments", "edit-note");
+        } else {
+          addNote("Scribble", "", "sans", [att]);
+        }
         $("scribble-modal").classList.add("hidden");
       };
       $("scribble-save-task-btn").onclick = () => {
@@ -882,12 +1109,7 @@
         setMode("task"); $("scribble-modal").classList.add("hidden");
       };
 
-      $("edit-note-close-btn").onclick = $("edit-note-cancel-btn").onclick = () => $("edit-note-modal").classList.add("hidden");
-      $("edit-note-save-btn").onclick = () => {
-        const n = notes.find((x) => x.id === editingNoteId); if (!n) return;
-        n.title = $("edit-note-title").value.trim(); n.html = $("edit-note-body").innerHTML; n.updatedAt = Date.now();
-        saveNotesLocal(); renderNotes(); window.jmSyncNote?.(n); $("edit-note-modal").classList.add("hidden"); showToast("Note updated");
-      };
+      // Edit Task & Convert Modals
       $("edit-task-close-btn").onclick = $("edit-task-cancel-btn").onclick = () => $("edit-task-modal").classList.add("hidden");
       $("edit-task-save-btn").onclick = () => {
         const t = tasks.find((x) => x.id === editingTaskId); if (!t) return;
@@ -905,9 +1127,12 @@
         $("convert-modal").classList.add("hidden"); showToast(`${selected.length} task(s) created`);
       };
 
+      // Reports, Archive & Exports
       document.querySelectorAll(".kpi-card").forEach((c) => { c.onclick = () => { currentDrilldown = c.dataset.kpi; renderReports(); }; });
+      $("toggle-archive-btn").onclick = () => { $("archive-panel").classList.toggle("hidden"); renderArchive(); };
+      $("close-archive-btn").onclick = () => $("archive-panel").classList.add("hidden");
       $("backup-json-btn").onclick = () => {
-        const blob = new Blob([JSON.stringify({ tasks, notes, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
+        const blob = new Blob([JSON.stringify({ tasks, notes, archive, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
         const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "jm_assistant_backup.json"; a.click();
       };
       $("email-export-btn").onclick = () => {
@@ -927,7 +1152,7 @@
     });
   </script>
 
-  <!-- FIREBASE PER-DOCUMENT CLOUD SYNC (v13.5.1) -->
+  <!-- FIREBASE PER-DOCUMENT CLOUD SYNC (v13.5.1) WITH SAFE MERGE -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
@@ -948,7 +1173,7 @@
     const provider = new GoogleAuthProvider();
     getRedirectResult(auth).catch(() => {});
 
-    let currentUser = null, unsubTasks = null, unsubNotes = null;
+    let currentUser = null, unsubTasks = null, unsubNotes = null, unsubArchive = null;
     const setStatus = (txt, cls) => {
       const el = document.getElementById("jm-sync-status");
       if (el) { el.textContent = txt; el.className = `text-[11px] font-semibold ${cls}`; }
@@ -972,13 +1197,22 @@
       if (!currentUser || !id) return;
       try { await deleteDoc(doc(db, "users", currentUser.uid, "notes", id)); } catch (e) { console.error(e); }
     };
+    window.jmSyncArchive = async (entry) => {
+      if (!currentUser || !entry?.id) return;
+      try { await setDoc(doc(db, "users", currentUser.uid, "archive", entry.id), entry, { merge: true }); } catch (e) { console.error(e); }
+    };
+    window.jmDeleteArchive = async (id) => {
+      if (!currentUser || !id) return;
+      try { await deleteDoc(doc(db, "users", currentUser.uid, "archive", id)); } catch (e) { console.error(e); }
+    };
 
     window.jmPushAllLocal = async () => {
       if (!currentUser) return;
-      const { tasks: localTasks, notes: localNotes } = window.__jmGetLocalData();
+      const { tasks: localTasks, notes: localNotes, archive: localArch } = window.__jmGetLocalData();
       setStatus("Uploading...", "text-amber-600");
       for (const t of localTasks) await window.jmSyncTask(t);
       for (const n of localNotes) await window.jmSyncNote(n);
+      for (const a of localArch) await window.jmSyncArchive(a);
       setStatus(`Synced (${currentUser.email.split("@")[0]})`, "text-emerald-600");
     };
 
@@ -1002,6 +1236,7 @@
       currentUser = user;
       if (unsubTasks) { unsubTasks(); unsubTasks = null; }
       if (unsubNotes) { unsubNotes(); unsubNotes = null; }
+      if (unsubArchive) { unsubArchive(); unsubArchive = null; }
       const inBtn = document.getElementById("jm-google-signin-btn");
       const outBtn = document.getElementById("jm-google-signout-btn");
       const forceBtn = document.getElementById("jm-force-sync-btn");
@@ -1014,17 +1249,19 @@
       inBtn?.classList.add("hidden"); outBtn?.classList.remove("hidden"); forceBtn?.classList.remove("hidden");
 
       unsubTasks = onSnapshot(collection(db, "users", user.uid, "tasks"), (snap) => {
-        const list = snap.docs.map((d) => d.data());
-        window.__jmApplyRemoteTasks(list);
+        window.__jmMergeRemoteTasks(snap.docs.map((d) => d.data()));
         setStatus(`Synced (${user.email.split("@")[0]})`, "text-emerald-600");
       }, () => setStatus("Offline", "text-rose-600"));
 
       unsubNotes = onSnapshot(collection(db, "users", user.uid, "notes"), (snap) => {
-        const list = snap.docs.map((d) => d.data());
-        window.__jmApplyRemoteNotes(list);
+        window.__jmMergeRemoteNotes(snap.docs.map((d) => d.data()));
         setStatus(`Synced (${user.email.split("@")[0]})`, "text-emerald-600");
       }, () => setStatus("Offline", "text-rose-600"));
+
+      unsubArchive = onSnapshot(collection(db, "users", user.uid, "archive"), (snap) => {
+        window.__jmMergeRemoteArchive(snap.docs.map((d) => d.data()));
+      }, () => {});
     });
   </script>
-</body>
-</html>
+
+</body></html>
