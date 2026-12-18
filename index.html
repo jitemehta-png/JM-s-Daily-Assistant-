@@ -4,1761 +4,1172 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JM's Personal Assistant</title>
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <script src="https://unpkg.com/lucide@latest"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-page: #f4f1ec;
+      --bg-page: #f4f6fb;
       --bg-surface: #ffffff;
-      --bg-surface-elevated: #faf8f5;
-      --text-primary: #1f1b16;
-      --text-secondary: #6b6257;
-      --border-subtle: #e7e1d8;
-      --border-strong: #d5ccc0;
-      --accent: #c85a32;
-      --accent-soft: #f9ebe5;
-      --accent-dark: #a64622;
-    }
-
-    body[data-theme="terracotta"] {
-      --bg-page: #f4f1ec;
-      --bg-surface: #ffffff;
-      --bg-surface-elevated: #faf8f5;
-      --text-primary: #1f1b16;
-      --text-secondary: #6b6257;
-      --border-subtle: #e7e1d8;
-      --border-strong: #d5ccc0;
-      --accent: #c85a32;
-      --accent-soft: #f9ebe5;
-      --accent-dark: #a64622;
-    }
-
-    body[data-theme="ocean"] {
-      --bg-page: #eef3f8;
-      --bg-surface: #ffffff;
-      --bg-surface-elevated: #f5f9fc;
+      --bg-surface-elevated: #f8fafc;
       --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --border-subtle: #dbe4ee;
-      --border-strong: #c2d0e0;
-      --accent: #0284c7;
-      --accent-soft: #e0f2fe;
-      --accent-dark: #0369a1;
+      --text-secondary: #64748b;
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
     }
+    body[data-theme="indigo"] { --accent: #4f46e5; --accent-soft: #eef2ff; }
+    body[data-theme="emerald"] { --accent: #059669; --accent-soft: #ecfdf5; }
+    body[data-theme="rose"] { --accent: #e11d48; --accent-soft: #fff1f2; }
+    body[data-theme="amber"] { --accent: #d97706; --accent-soft: #fffbeb; }
+    body[data-theme="slate"] { --accent: #334155; --accent-soft: #f1f5f9; }
+    body[data-theme="ocean"] { --accent: #0284c7; --accent-soft: #f0f9ff; }
 
-    body[data-theme="forest"] {
-      --bg-page: #eff4f0;
-      --bg-surface: #ffffff;
-      --bg-surface-elevated: #f5f9f6;
-      --text-primary: #142419;
-      --text-secondary: #4b6052;
-      --border-subtle: #d6e2d9;
-      --border-strong: #bccdbb;
-      --accent: #15803d;
-      --accent-soft: #dcfce7;
-      --accent-dark: #166534;
-    }
-
-    body[data-theme="midnight"] {
-      --bg-page: #0f172a;
-      --bg-surface: #1e293b;
-      --bg-surface-elevated: #0f172a;
-      --text-primary: #f8fafc;
+    body[data-look="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-surface-elevated: #1e293b;
+      --text-primary: #f1f5f9;
       --text-secondary: #94a3b8;
-      --border-subtle: #334155;
-      --border-strong: #475569;
-      --accent: #f97316;
-      --accent-soft: rgba(249, 115, 22, 0.16);
-      --accent-dark: #ea580c;
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --accent-soft: rgba(59, 130, 246, 0.16);
     }
 
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-page);
       color: var(--text-primary);
-      -webkit-tap-highlight-color: transparent;
+      -webkit-font-smoothing: antialiased;
     }
-
+    .theme-card { background-color: var(--bg-surface); border-color: var(--border-subtle); }
     .theme-accent-bg { background-color: var(--accent); }
     .theme-accent-text { color: var(--accent); }
     .theme-accent-soft { background-color: var(--accent-soft); }
-    .theme-card {
-      background-color: var(--bg-surface);
-      border-color: var(--border-subtle);
-    }
-
-    body[data-layout="bento"] .theme-card {
-      border-radius: 1.25rem;
-      box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.12);
-    }
-    body[data-layout="minimal"] .theme-card {
-      border-radius: 0.65rem;
-      box-shadow: none;
-      border-color: var(--border-strong);
-    }
-
-    .app-shell {
-      max-width: 440px;
-      min-height: 100vh;
-      margin: 0 auto;
-      background-color: var(--bg-page);
-      border-left: 1px solid var(--border-subtle);
-      border-right: 1px solid var(--border-subtle);
-      display: flex;
-      flex-direction: column;
-    }
-
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    #inline-note-editor {
+      min-height: 78px;
+      max-height: 240px;
+      transition: min-height 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    #inline-note-editor.is-expanded {
+      min-height: 210px;
+      box-shadow: 0 12px 28px -12px rgba(15, 23, 42, 0.18);
+      border-color: var(--accent) !important;
+    }
+    #inline-note-editor:empty:before,
+    #fullscreen-note-editor:empty:before {
+      content: attr(data-placeholder);
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    #inline-note-editor ul, #fullscreen-note-editor ul, .note-rendered ul { list-style: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
+    #inline-note-editor ol, #fullscreen-note-editor ol, .note-rendered ol { list-style: decimal; padding-left: 1.25rem; margin: 0.25rem 0; }
   </style>
 </head>
-<body data-theme="terracotta" data-layout="editorial">
-  <!-- Main Mobile App Shell -->
-  <div class="app-shell shadow-xl relative">
+<body data-theme="indigo" data-look="light" data-mode="note">
+  <div class="mx-auto min-h-screen w-full max-w-[440px] flex flex-col relative pb-20" style="background-color: var(--bg-page);">
 
-    <!-- Top Navigation Header with JM Brand Logo & Clean Options Dropdown -->
-    <header class="sticky top-0 z-30 backdrop-blur-md border-b" style="background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent); border-color: var(--border-subtle);">
-      <div class="w-full px-3 py-2 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <div class="w-8 h-8 rounded-xl theme-accent-bg flex items-center justify-center text-white shadow-sm shrink-0 font-extrabold text-[12px] tracking-tighter">
-            JM
-          </div>
-          <div class="truncate">
-            <h1 id="header-brand-title" class="text-[13.5px] font-extrabold tracking-tight leading-tight truncate">JM's Personal Assistant</h1>
-            <p class="text-[9.5px] font-medium truncate" style="color: var(--text-secondary);">by JM &bull; <span id="header-clock"></span></p>
-          </div>
+    <!-- HEADER -->
+    <header class="sticky top-0 z-30 border-b backdrop-blur-md px-3.5 py-2.5 flex items-center justify-between" style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-subtle);">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl theme-accent-bg text-white flex items-center justify-center font-extrabold text-[12px] tracking-tight shadow-sm shrink-0">
+          JM
         </div>
+        <div class="min-w-0">
+          <h1 id="app-title" class="text-[13px] font-extrabold tracking-tight truncate">JM's Personal Assistant</h1>
+          <p id="app-subtitle" class="text-[9.5px] font-medium truncate" style="color: var(--text-secondary);">Daily Notes &amp; Smart Tasks</p>
+        </div>
+      </div>
 
-        <div class="relative flex items-center shrink-0">
-          <button
-            type="button"
-            id="options-menu-btn"
-            aria-expanded="false"
-            class="h-8 flex items-center gap-1.5 px-2.5 rounded-xl border text-[11px] font-semibold transition-all hover:opacity-90"
-            style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
-          >
-            <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 theme-accent-text"></i>
-            <span>Options</span>
-            <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
-          </button>
+      <!-- Unified Options Dropdown -->
+      <div class="relative shrink-0">
+        <button type="button" id="options-menu-btn" class="h-8 px-2.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 hover:opacity-85 transition-all" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 theme-accent-text"></i>
+          <span>Options</span>
+        </button>
 
-          <div
-            id="options-dropdown-menu"
-            class="hidden absolute right-0 top-10 w-52 rounded-2xl border shadow-2xl p-1.5 z-50 space-y-1 text-[11.5px]"
-            style="background-color: var(--bg-surface); border-color: var(--border-strong);"
-          >
-            <div class="px-2.5 py-1.5">
-              <label for="theme-select-dropdown" class="block text-[9.5px] font-bold uppercase tracking-wider mb-1 opacity-70" style="color: var(--text-secondary);">Color Theme</label>
-              <select
-                id="theme-select-dropdown"
-                class="w-full h-8 rounded-lg border px-2 text-[11px] font-semibold focus:outline-none"
-                style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
-              >
-                <option value="terracotta">Terracotta</option>
-                <option value="ocean">Ocean Blue</option>
-                <option value="forest">Forest Green</option>
-                <option value="midnight">Midnight Dark</option>
-              </select>
-            </div>
-
-            <button type="button" id="open-setup-btn" class="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-xl font-medium hover:bg-black/5 text-left transition-colors">
-              <i data-lucide="palette" class="w-3.5 h-3.5 theme-accent-text"></i>
-              <span>Customize Name &amp; Theme</span>
-            </button>
-
-            <button type="button" id="layout-cycle-btn" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl font-medium hover:bg-black/5 text-left transition-colors">
-              <span class="flex items-center gap-2.5">
-                <i data-lucide="layout-template" class="w-3.5 h-3.5 theme-accent-text"></i>
-                <span>Style</span>
-              </span>
-              <span id="active-layout-name" class="text-[10px] font-bold opacity-70">Editorial</span>
-            </button>
-
-            <button type="button" id="notification-toggle-btn" aria-pressed="false" class="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl font-medium hover:bg-black/5 text-left transition-colors">
-              <span class="flex items-center gap-2.5">
-                <i id="notification-toggle-icon" data-lucide="bell-off" class="w-3.5 h-3.5 opacity-70"></i>
-                <span id="notification-toggle-label">Alerts Off</span>
-              </span>
-            </button>
+        <div id="options-dropdown" class="hidden absolute right-0 mt-1.5 w-60 rounded-2xl border shadow-xl p-2.5 space-y-2.5 z-50 theme-card">
+          <div>
+            <label for="theme-select" class="block text-[9.5px] font-bold uppercase tracking-wider mb-1" style="color: var(--text-secondary);">Color Theme</label>
+            <select id="theme-select" class="w-full h-8 rounded-xl border px-2 text-[11px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+              <option value="indigo">Indigo Focus</option>
+              <option value="ocean">Ocean Blue</option>
+              <option value="emerald">Emerald Calm</option>
+              <option value="rose">Rose Energy</option>
+              <option value="amber">Amber Warm</option>
+              <option value="slate">Slate Minimal</option>
+            </select>
           </div>
+          <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color: var(--border-subtle);">
+            <span class="text-[11px] font-semibold">Appearance</span>
+            <button type="button" id="look-toggle-btn" class="h-7 px-2.5 rounded-lg border text-[10.5px] font-bold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">Light</button>
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold">Voice Alerts</span>
+            <button type="button" id="alerts-toggle-btn" class="h-7 px-2.5 rounded-lg border text-[10.5px] font-bold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">Silent</button>
+          </div>
+          <button type="button" id="open-setup-btn" class="w-full h-8 rounded-xl border text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+            <i data-lucide="user-cog" class="w-3.5 h-3.5 theme-accent-text"></i>
+            <span>Customize Name &amp; Theme</span>
+          </button>
         </div>
       </div>
     </header>
 
-    <!-- Main Content Area -->
-    <main class="flex-1 px-3 pt-3 pb-24 space-y-3">
-      <div id="toast-banner" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[400px] px-3.5 py-2.5 rounded-xl border shadow-lg text-[11.5px] font-semibold flex items-center gap-2 transition-all"
-           style="background-color: var(--bg-surface); border-color: var(--accent); color: var(--text-primary);">
-        <span class="w-2 h-2 rounded-full theme-accent-bg shrink-0"></span>
-        <span id="toast-message" class="truncate flex-1"></span>
-      </div>
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 p-3 space-y-3">
 
-      <!-- TAB 1: TASKS -->
+      <!-- TAB 1: UNIFIED WORKSPACE (NOTES + TASKS) -->
       <section id="tab-tasks" class="space-y-3">
-        <div class="flex items-center justify-between px-1">
+        <div class="flex items-center justify-between px-0.5">
           <div>
             <p id="greeting-text" class="text-[13px] font-bold tracking-tight">Good morning, Jitender</p>
-            <p class="text-[10.5px]" style="color: var(--text-secondary);">Quickly capture tasks by text, voice, or memo.</p>
+            <p id="workspace-subtitle" class="text-[10.5px]" style="color: var(--text-secondary);">Note Mode — structured daily sheet, auto-expands as you type.</p>
           </div>
           <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold theme-accent-soft theme-accent-text border" style="border-color: var(--border-subtle);">
             <span id="open-count-pill">0</span> open
           </span>
         </div>
 
-        <div class="theme-card border rounded-2xl p-3 space-y-2.5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <span class="text-[11px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
-              <i data-lucide="sparkles" class="w-3.5 h-3.5 theme-accent-text"></i>
-              Quick Capture
+        <!-- Smart Mode Switcher -->
+        <div class="theme-card border rounded-2xl p-1 grid grid-cols-2 gap-1 shadow-sm">
+          <button type="button" data-workspace-mode="note" class="workspace-mode-btn h-8 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all theme-accent-bg text-white shadow-sm">
+            <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
+            <span>Note Mode</span>
+          </button>
+          <button type="button" data-workspace-mode="task" class="workspace-mode-btn h-8 rounded-xl text-[11px] font-semibold flex items-center justify-center gap-1.5 transition-all opacity-75">
+            <i data-lucide="check-square" class="w-3.5 h-3.5"></i>
+            <span>Task Mode</span>
+          </button>
+        </div>
+
+        <!-- NOTE MODE COMPOSER (AUTO-EXPANDS) -->
+        <div id="workspace-note-composer" class="theme-card border rounded-2xl p-3 space-y-2 shadow-sm">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider flex items-center gap-1.5" style="color: var(--text-secondary);">
+              <i data-lucide="pen-line" class="w-3.5 h-3.5 theme-accent-text"></i>
+              Daily Note Sheet
             </span>
-            <span id="capture-timestamp" class="text-[9.5px] font-medium" style="color: var(--text-secondary);"></span>
-          </div>
-
-          <div class="space-y-1.5">
-            <textarea
-              id="task-input"
-              rows="2"
-              spellcheck="true"
-              autocorrect="on"
-              autocapitalize="sentences"
-              placeholder="e.g., Call client tomorrow 10am urgent... (Press Enter to add)"
-              class="w-full rounded-xl border px-3 py-2 text-[12px] leading-snug resize-none focus:outline-none focus:ring-2"
-              style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"
-            ></textarea>
-            <div id="word-suggestions" class="hidden flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
-            <div id="pending-attachments" class="hidden flex flex-wrap items-center gap-2 pt-0.5"></div>
-          </div>
-
-          <input id="attach-photo-input" type="file" accept="image/*" class="hidden" />
-          <input id="attach-audio-input" type="file" accept="audio/*" class="hidden" />
-          <input id="attach-file-input" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,image/*,audio/*" class="hidden" />
-
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="task-type" class="block h-4 text-[10px] font-semibold mb-0.5" style="color: var(--text-secondary);">Scope</label>
-              <select id="task-type" class="w-full h-8 rounded-lg border px-2 text-[11px] font-medium focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
-                <option value="Professional">Professional</option>
-                <option value="Personal">Personal</option>
-              </select>
-            </div>
-            <div>
-              <label for="task-priority" class="block h-4 text-[10px] font-semibold mb-0.5" style="color: var(--text-secondary);">Priority</label>
-              <select id="task-priority" class="w-full h-8 rounded-lg border px-2 text-[11px] font-medium focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
-                <option value="Medium">Medium</option>
-                <option value="High">High</option>
-                <option value="Low">Low</option>
-              </select>
-            </div>
-            <div>
-              <label for="task-category" class="block h-4 text-[10px] font-semibold mb-0.5" style="color: var(--text-secondary);">Category</label>
-              <select id="task-category" class="w-full h-8 rounded-lg border px-2 text-[11px] font-medium focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
-                <option value="Follow-up">Follow-up</option>
-                <option value="Meeting">Meeting</option>
-                <option value="Operations">Operations</option>
-                <option value="Finance">Finance</option>
-                <option value="Errand">Errand</option>
-                <option value="General">General</option>
-              </select>
-            </div>
-            <div>
-              <label for="task-due" class="block h-4 text-[10px] font-semibold mb-0.5" style="color: var(--text-secondary);">Due Date &amp; Time</label>
-              <input id="task-due" type="datetime-local" class="w-full h-8 rounded-lg border px-2 text-[10.5px] font-medium focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
+            <div class="flex items-center gap-1">
+              <button type="button" id="open-scribble-note-btn" class="h-6 px-2 rounded-lg border text-[10px] font-semibold flex items-center gap-1" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+                <i data-lucide="pen-tool" class="w-3 h-3 theme-accent-text"></i>
+                <span>Scribble</span>
+              </button>
+              <button type="button" id="expand-note-editor-btn" class="h-6 px-2 rounded-lg border text-[10px] font-semibold flex items-center gap-1" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+                <i data-lucide="maximize-2" class="w-3 h-3 theme-accent-text"></i>
+                <span>Full</span>
+              </button>
             </div>
           </div>
 
-          <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-            <button type="button" id="voice-btn" class="h-8 rounded-lg border flex items-center justify-center gap-1 text-[10px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+          <div class="flex flex-wrap items-center gap-1 pb-1.5 border-b" style="border-color: var(--border-subtle);">
+            <button type="button" data-note-cmd="bold" title="Bold" class="note-fmt-btn w-7 h-7 rounded-lg border text-[11px] font-extrabold" style="border-color: var(--border-subtle);">B</button>
+            <button type="button" data-note-cmd="italic" title="Italic" class="note-fmt-btn w-7 h-7 rounded-lg border text-[11px] italic font-serif" style="border-color: var(--border-subtle);">I</button>
+            <button type="button" data-note-cmd="underline" title="Underline" class="note-fmt-btn w-7 h-7 rounded-lg border text-[11px] underline" style="border-color: var(--border-subtle);">U</button>
+            <button type="button" data-note-cmd="insertUnorderedList" title="Bullets" class="note-fmt-btn h-7 px-2 rounded-lg border flex items-center" style="border-color: var(--border-subtle);"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+            <button type="button" data-note-cmd="insertOrderedList" title="Numbering" class="note-fmt-btn h-7 px-2 rounded-lg border flex items-center" style="border-color: var(--border-subtle);"><i data-lucide="list-ordered" class="w-3.5 h-3.5"></i></button>
+            <select id="inline-note-font" class="h-7 rounded-lg border px-1.5 text-[10px] font-semibold ml-auto focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+              <option value="Plus Jakarta Sans">Sans</option>
+              <option value="Georgia, serif">Serif</option>
+              <option value="'Courier New', monospace">Mono</option>
+            </select>
+          </div>
+
+          <div id="inline-note-editor" contenteditable="true" data-placeholder="Start typing a structured note — expands automatically as you type, resets when saved..." class="overflow-y-auto rounded-xl border px-3 py-2 text-[12px] leading-relaxed focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"></div>
+
+          <div class="flex items-center justify-end gap-1.5">
+            <button type="button" id="inline-note-clear-btn" class="h-8 px-3 rounded-lg border text-[10.5px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">Clear</button>
+            <button type="button" id="inline-note-save-btn" class="h-8 px-3.5 rounded-lg theme-accent-bg text-white text-[10.5px] font-bold shadow-sm hover:opacity-90 flex items-center gap-1">
+              <i data-lucide="save" class="w-3.5 h-3.5"></i>
+              <span>Save Note</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TASK MODE COMPOSER -->
+        <div id="workspace-task-composer" class="hidden theme-card border rounded-2xl p-3 space-y-2.5 shadow-sm">
+          <div class="relative">
+            <textarea id="task-input" rows="2" placeholder="Type a task (Ctrl/Cmd + Enter to add)... e.g., Call supplier tomorrow 10am urgent" class="w-full rounded-xl border px-3 py-2 text-[12px] leading-snug resize-none focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"></textarea>
+            <p id="smart-preview" class="hidden text-[10px] font-semibold theme-accent-text mt-1"></p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-1.5">
+            <select id="task-scope" class="h-8 rounded-xl border px-2 text-[10.5px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+              <option value="Professional">Work</option>
+              <option value="Personal">Personal</option>
+            </select>
+            <select id="task-priority" class="h-8 rounded-xl border px-2 text-[10.5px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+              <option value="Medium">Medium</option>
+              <option value="High">High</option>
+              <option value="Low">Low</option>
+            </select>
+            <input id="task-due" type="datetime-local" class="h-8 rounded-xl border px-1.5 text-[10px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
+          </div>
+
+          <!-- Attachments Preview Chips -->
+          <div id="pending-attachments" class="hidden flex flex-wrap gap-1.5"></div>
+
+          <!-- Action Buttons -->
+          <div class="flex items-center gap-1.5">
+            <button type="button" id="voice-btn" class="h-8 px-2.5 rounded-xl border text-[10.5px] font-semibold flex items-center gap-1" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
               <i data-lucide="mic" class="w-3.5 h-3.5 theme-accent-text"></i>
               <span>Voice</span>
             </button>
-            <button type="button" id="voice-memo-btn" class="h-8 rounded-lg border flex items-center justify-center gap-1 text-[10px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
-              <i data-lucide="audio-lines" class="w-3.5 h-3.5 theme-accent-text"></i>
-              <span>Memo</span>
-            </button>
-            <button type="button" id="save-note-btn" class="h-8 rounded-lg border flex items-center justify-center gap-1 text-[10px] font-bold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--accent); color: var(--accent);">
-              <i data-lucide="sticky-note" class="w-3.5 h-3.5"></i>
-              <span>Note</span>
-            </button>
-            <button type="button" id="add-task-btn" class="h-8 rounded-lg theme-accent-bg text-white flex items-center justify-center gap-1 text-[10.5px] font-bold shadow-sm transition-all hover:opacity-90">
-              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-              <span>Task</span>
-            </button>
-          </div>
-
-          <div class="grid grid-cols-4 gap-1.5">
-            <button type="button" id="attach-photo-btn" class="h-7 rounded-lg border border-dashed flex items-center justify-center gap-1 text-[9.5px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-secondary);">
-              <i data-lucide="image-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
-              <span>Picture</span>
-            </button>
-            <button type="button" id="attach-audio-btn" class="h-7 rounded-lg border border-dashed flex items-center justify-center gap-1 text-[9.5px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-secondary);">
-              <i data-lucide="mic" class="w-3.5 h-3.5 theme-accent-text"></i>
-              <span>Audio</span>
-            </button>
-            <button type="button" id="attach-file-btn" class="h-7 rounded-lg border border-dashed flex items-center justify-center gap-1 text-[9.5px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-secondary);">
-              <i data-lucide="paperclip" class="w-3.5 h-3.5 theme-accent-text"></i>
-              <span>File</span>
-            </button>
-            <button type="button" id="open-scribble-btn" class="h-7 rounded-lg border border-dashed flex items-center justify-center gap-1 text-[9.5px] font-semibold transition-all hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-secondary);">
+            <button type="button" id="open-scribble-task-btn" class="h-8 px-2.5 rounded-xl border text-[10.5px] font-semibold flex items-center gap-1" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
               <i data-lucide="pen-tool" class="w-3.5 h-3.5 theme-accent-text"></i>
               <span>Scribble</span>
             </button>
+            <button type="button" id="save-as-note-btn" class="h-8 px-2.5 rounded-xl border text-[10.5px] font-semibold ml-auto" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+              Save Note
+            </button>
+            <button type="button" id="add-task-btn" class="h-8 px-3.5 rounded-xl theme-accent-bg text-white text-[10.5px] font-bold shadow-sm hover:opacity-90 flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Task</span>
+            </button>
           </div>
 
-          <div id="voice-status" class="hidden text-[10px] font-semibold theme-accent-text flex items-center gap-1.5 pt-0.5">
+          <!-- Attach Picture / Voice Note / File -->
+          <div class="grid grid-cols-3 gap-1.5 pt-1 border-t" style="border-color: var(--border-subtle);">
+            <label class="h-7 rounded-lg border border-dashed text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer hover:opacity-80" style="border-color: var(--border-strong); color: var(--text-secondary);">
+              <i data-lucide="image" class="w-3 h-3"></i>
+              <span>Picture</span>
+              <input id="attach-photo-input" type="file" accept="image/*" class="hidden" />
+            </label>
+            <label class="h-7 rounded-lg border border-dashed text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer hover:opacity-80" style="border-color: var(--border-strong); color: var(--text-secondary);">
+              <i data-lucide="audio-lines" class="w-3 h-3"></i>
+              <span>Voice Note</span>
+              <input id="attach-audio-input" type="file" accept="audio/*" class="hidden" />
+            </label>
+            <label class="h-7 rounded-lg border border-dashed text-[10px] font-semibold flex items-center justify-center gap-1 cursor-pointer hover:opacity-80" style="border-color: var(--border-strong); color: var(--text-secondary);">
+              <i data-lucide="paperclip" class="w-3 h-3"></i>
+              <span>Attachment</span>
+              <input id="attach-file-input" type="file" class="hidden" />
+            </label>
+          </div>
+
+          <div id="voice-status" class="hidden text-[10px] font-semibold theme-accent-text flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
             <span id="voice-status-text">Listening (silent mode)...</span>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5">
+        <!-- TASK FILTERS -->
+        <div id="workspace-task-controls" class="hidden flex items-center gap-1.5">
           <div class="relative flex-1">
             <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 opacity-50"></i>
             <input id="search-input" type="text" placeholder="Search tasks..." class="w-full h-8 rounded-xl border pl-8 pr-2.5 text-[11px] focus:outline-none" style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);" />
           </div>
+          <select id="filter-status" class="h-8 rounded-xl border px-2 text-[10.5px] font-semibold focus:outline-none" style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);">
+            <option value="all">All</option>
+            <option value="open">Open</option>
+            <option value="done">Done</option>
+          </select>
           <select id="filter-scope" class="h-8 rounded-xl border px-2 text-[10.5px] font-semibold focus:outline-none" style="background-color: var(--bg-surface); border-color: var(--border-subtle); color: var(--text-primary);">
-            <option value="All">All</option>
-            <option value="Open">Open</option>
-            <option value="Done">Done</option>
+            <option value="all">All Scope</option>
             <option value="Professional">Work</option>
             <option value="Personal">Personal</option>
           </select>
         </div>
 
-        <div id="task-list" class="space-y-2"></div>
-      </section>
-
-      <!-- TAB 2: DAILY NOTES SHEET -->
-      <section id="tab-notes" class="hidden space-y-3">
-        <div class="theme-card border rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-2">
-          <div>
-            <h2 class="text-[13px] font-extrabold tracking-tight">Daily Note Sheet</h2>
-            <p class="text-[10px]" style="color: var(--text-secondary);">Timestamped notes &amp; scribbles. Convert any note to a task when ready.</p>
-          </div>
-          <span class="px-2 py-0.5 rounded-full text-[9.5px] font-bold theme-accent-soft theme-accent-text border shrink-0" style="border-color: var(--border-subtle);">
-            <span id="notes-count-pill">0</span> notes
-          </span>
-        </div>
+        <!-- DAILY NOTE SHEET LIST -->
         <div id="notes-sheet-list" class="space-y-3"></div>
+
+        <!-- TASK LIST -->
+        <div id="task-list" class="hidden space-y-2"></div>
       </section>
 
-      <!-- TAB 3: REPORTS & ANALYTICS -->
+      <!-- TAB 2: REPORTS & ANALYTICS -->
       <section id="tab-reports" class="hidden space-y-3">
-        <div class="theme-card border rounded-2xl p-3.5 space-y-2.5 shadow-sm">
-          <div class="flex items-center justify-between">
-            <div>
-              <h2 class="text-[13px] font-extrabold tracking-tight">Reports &amp; Analytics</h2>
-              <p class="text-[10px]" style="color: var(--text-secondary);">Tap any number below to view matching tasks</p>
-            </div>
-            <div class="w-7 h-7 rounded-lg theme-accent-bg text-white text-[10px] font-extrabold flex items-center justify-center">JM</div>
-          </div>
-
-          <div class="space-y-1">
-            <div class="flex items-center justify-between text-[10.5px] font-semibold">
-              <span style="color: var(--text-secondary);">Completion Rate</span>
-              <span id="completion-rate-label" class="theme-accent-text font-bold">0%</span>
-            </div>
-            <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-surface-elevated);">
-              <div id="completion-rate-bar" class="h-full rounded-full theme-accent-bg transition-all duration-300" style="width: 0%;"></div>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-4 gap-1.5 pt-1 text-center">
-            <button type="button" data-kpi-filter="Total" class="kpi-card-btn rounded-xl border p-2 transition-all hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
-              <div id="kpi-total" class="text-[15px] font-extrabold">0</div>
-              <div class="text-[9.5px] font-semibold opacity-70">Total</div>
-            </button>
-            <button type="button" data-kpi-filter="Open" class="kpi-card-btn rounded-xl border p-2 transition-all hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
-              <div id="kpi-open" class="text-[15px] font-extrabold theme-accent-text">0</div>
-              <div class="text-[9.5px] font-semibold opacity-70">Open</div>
-            </button>
-            <button type="button" data-kpi-filter="Done" class="kpi-card-btn rounded-xl border p-2 transition-all hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
-              <div id="kpi-done" class="text-[15px] font-extrabold text-emerald-600">0</div>
-              <div class="text-[9.5px] font-semibold opacity-70">Done</div>
-            </button>
-            <button type="button" data-kpi-filter="High" class="kpi-card-btn rounded-xl border p-2 transition-all hover:opacity-90 cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
-              <div id="kpi-high" class="text-[15px] font-extrabold text-rose-600">0</div>
-              <div class="text-[9.5px] font-semibold opacity-70">High</div>
-            </button>
+        <div class="flex items-center justify-between px-0.5">
+          <div>
+            <p class="text-[13px] font-bold tracking-tight">Reports &amp; Analytics</p>
+            <p class="text-[10.5px]" style="color: var(--text-secondary);">Tap any KPI number below to inspect matching tasks.</p>
           </div>
         </div>
 
-        <div id="report-drilldown-card" class="hidden theme-card border rounded-2xl p-3 space-y-2 shadow-sm">
-          <div class="flex items-center justify-between">
-            <h3 id="report-drilldown-title" class="text-[11.5px] font-bold">Tasks</h3>
-            <button type="button" id="close-report-drilldown" class="text-[10px] font-semibold theme-accent-text hover:underline">Close</button>
-          </div>
-          <div id="report-drilldown-list" class="space-y-1.5 max-h-56 overflow-y-auto text-[11px]"></div>
+        <!-- Clickable KPI Cards -->
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" data-kpi="all" class="kpi-card theme-card border rounded-2xl p-2.5 text-center shadow-sm transition-all">
+            <p id="kpi-total" class="text-[18px] font-extrabold leading-none">0</p>
+            <p class="text-[9.5px] font-semibold mt-1" style="color: var(--text-secondary);">Total</p>
+          </button>
+          <button type="button" data-kpi="open" class="kpi-card theme-card border rounded-2xl p-2.5 text-center shadow-sm transition-all">
+            <p id="kpi-open" class="text-[18px] font-extrabold leading-none theme-accent-text">0</p>
+            <p class="text-[9.5px] font-semibold mt-1" style="color: var(--text-secondary);">Open</p>
+          </button>
+          <button type="button" data-kpi="done" class="kpi-card theme-card border rounded-2xl p-2.5 text-center shadow-sm transition-all">
+            <p id="kpi-done" class="text-[18px] font-extrabold leading-none text-emerald-600">0</p>
+            <p class="text-[9.5px] font-semibold mt-1" style="color: var(--text-secondary);">Done</p>
+          </button>
+          <button type="button" data-kpi="high" class="kpi-card theme-card border rounded-2xl p-2.5 text-center shadow-sm transition-all">
+            <p id="kpi-high" class="text-[18px] font-extrabold leading-none text-rose-600">0</p>
+            <p class="text-[9.5px] font-semibold mt-1" style="color: var(--text-secondary);">High</p>
+          </button>
         </div>
 
+        <!-- Completion Rate Bar -->
+        <div class="theme-card border rounded-2xl p-3 space-y-1.5 shadow-sm">
+          <div class="flex items-center justify-between text-[11px] font-bold">
+            <span>Completion Rate</span>
+            <span id="completion-rate-label" class="theme-accent-text">0%</span>
+          </div>
+          <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--bg-surface-elevated);">
+            <div id="completion-rate-bar" class="h-full theme-accent-bg rounded-full transition-all duration-300" style="width: 0%;"></div>
+          </div>
+        </div>
+
+        <!-- Selected KPI Drill-Down -->
         <div class="theme-card border rounded-2xl p-3 space-y-2 shadow-sm">
           <div class="flex items-center justify-between">
-            <h3 class="text-[11.5px] font-bold flex items-center gap-1.5">
-              <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-rose-500"></i>
-              Needs Attention
-            </h3>
-            <span id="attention-count" class="text-[10px] font-semibold opacity-70">0 items</span>
+            <p id="report-drilldown-title" class="text-[11px] font-bold">Selected View: All Tasks</p>
+            <span id="report-drilldown-count" class="text-[10px] font-semibold" style="color: var(--text-secondary);">0 items</span>
           </div>
-          <div id="attention-list" class="space-y-1.5 text-[11px]"></div>
+          <div id="report-drilldown-list" class="space-y-1.5 max-h-56 overflow-y-auto no-scrollbar"></div>
         </div>
 
+        <!-- Clean 2-Column Actions Grid (No Clear All button) -->
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="export-ics-all-btn" class="h-9 rounded-xl border px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85 transition-all" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
-            <i data-lucide="calendar-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
+          <button type="button" id="export-ics-btn" class="h-10 rounded-xl border theme-card text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-85">
+            <i data-lucide="calendar-plus" class="w-4 h-4 theme-accent-text"></i>
             <span>Outlook (.ics)</span>
           </button>
-          <button type="button" id="open-email-select-btn" class="h-9 rounded-xl theme-accent-bg text-white px-3 text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-90 transition-all">
-            <i data-lucide="mail" class="w-3.5 h-3.5"></i>
-            <span>Email Select</span>
+          <button type="button" id="email-report-btn" class="h-10 rounded-xl border theme-card text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-85">
+            <i data-lucide="mail" class="w-4 h-4 theme-accent-text"></i>
+            <span>Email Report</span>
           </button>
-          <button type="button" id="export-json-btn" class="col-span-2 h-9 rounded-xl border px-3 text-[11px] font-semibold flex items-center justify-center gap-1.5 hover:opacity-85 transition-all" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
-            <i data-lucide="download" class="w-3.5 h-3.5 opacity-70"></i>
-            <span>Backup JSON</span>
+          <button type="button" id="backup-json-btn" class="col-span-2 h-10 rounded-xl border theme-card text-[11px] font-bold flex items-center justify-center gap-1.5 shadow-sm hover:opacity-85">
+            <i data-lucide="download" class="w-4 h-4 theme-accent-text"></i>
+            <span>Backup JSON (Notes &amp; Tasks)</span>
           </button>
         </div>
       </section>
+
+      <!-- FOOTER -->
+      <footer class="pt-4 pb-2 text-center text-[10px] font-medium" style="color: var(--text-secondary);">
+        Designed for Jitender Mehta
+      </footer>
     </main>
 
-    <!-- Brand & Legal Footer -->
-    <footer class="px-3 pt-2.5 pb-20 text-center text-[9.5px] leading-relaxed border-t space-y-1 relative z-10" style="border-color: var(--border-subtle); color: var(--text-secondary);">
-      <div class="inline-flex items-center justify-center w-6 h-6 rounded-lg theme-accent-bg text-white text-[9px] font-extrabold mb-0.5 shadow-sm">
-        JM
-      </div>
-      <p class="font-semibold" style="color: var(--text-primary);">&copy; 2026 Jitender Mehta. All rights reserved.</p>
-      <p>Contact: <a href="mailto:jncmehta@gmail.com" class="theme-accent-text hover:underline font-medium">jncmehta@gmail.com</a></p>
-      <p class="opacity-80">Data is stored locally in your browser. Please export backups regularly.</p>
-    </footer>
-
-    <!-- Bottom Navigation Bar -->
-    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 border-t backdrop-blur-md px-3 py-2 flex items-center justify-around"
-         style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-subtle);">
-      <button type="button" data-tab="tasks" class="nav-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-bold theme-accent-soft theme-accent-text">
-        <i data-lucide="check-square" class="w-4 h-4"></i>
-        <span>Tasks</span>
+    <!-- BOTTOM NAV -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 border-t backdrop-blur-md px-3 py-2 flex items-center justify-around" style="background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent); border-color: var(--border-subtle);">
+      <button type="button" data-tab="tasks" class="nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-[11px] theme-accent-soft theme-accent-text font-bold">
+        <i data-lucide="layers" class="w-4 h-4"></i>
+        <span>Workspace</span>
       </button>
-      <button type="button" data-tab="notes" class="nav-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold opacity-70">
-        <i data-lucide="sticky-note" class="w-4 h-4"></i>
-        <span>Notes</span>
-      </button>
-      <button type="button" data-tab="reports" class="nav-tab-btn flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold opacity-70">
+      <button type="button" data-tab="reports" class="nav-tab-btn flex items-center gap-1.5 px-4 py-1.5 rounded-xl text-[11px] font-semibold opacity-70">
         <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
         <span>Reports</span>
       </button>
     </nav>
   </div>
 
-  <!-- MODAL: Scribble Pad -->
-  <div id="scribble-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
-    <div class="w-full max-w-[390px] rounded-2xl border shadow-2xl p-4 space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+  <!-- MODAL: FULL-SCREEN NOTE EDITOR -->
+  <div id="note-fullscreen-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-2.5">
+    <div class="w-full max-w-[430px] h-[88vh] theme-card border rounded-2xl shadow-2xl p-3 flex flex-col gap-2">
       <div class="flex items-center justify-between">
-        <h3 class="text-[13.5px] font-extrabold flex items-center gap-1.5">
-          <i data-lucide="pen-tool" class="w-4 h-4 theme-accent-text"></i>
-          Scribble Pad
-        </h3>
-        <button type="button" id="close-scribble-modal" class="p-1 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <p class="text-[10.5px]" style="color: var(--text-secondary);">Draw or write naturally—your scribble is saved as an image exactly as drawn.</p>
-      <div class="rounded-xl border overflow-hidden bg-white" style="border-color: var(--border-strong);">
-        <canvas id="scribble-canvas" width="350" height="220" class="w-full h-[220px] touch-none cursor-crosshair block"></canvas>
-      </div>
-      <div class="grid grid-cols-3 gap-1.5">
-        <button type="button" id="scribble-clear-btn" class="h-8 rounded-lg border text-[11px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">Clear</button>
-        <button type="button" id="scribble-save-note-btn" class="h-8 rounded-lg border text-[11px] font-bold" style="background-color: var(--bg-surface-elevated); border-color: var(--accent); color: var(--accent);">Save as Note</button>
-        <button type="button" id="scribble-save-task-btn" class="h-8 rounded-lg theme-accent-bg text-white text-[11px] font-bold">Add to Task</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: First-Time Setup / Customize -->
-  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
-    <div class="w-full max-w-[380px] rounded-2xl border shadow-2xl p-4 space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <span class="w-6 h-6 rounded-lg theme-accent-bg text-white text-[10px] font-extrabold inline-flex items-center justify-center">JM</span>
-          <h3 class="text-[13.5px] font-extrabold">Personalize Assistant</h3>
-        </div>
-        <button type="button" id="close-setup-modal" class="p-1 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <div class="space-y-2.5 text-[11.5px]">
-        <div>
-          <label for="setup-name" class="block font-semibold mb-1" style="color: var(--text-secondary);">Your Name</label>
-          <input id="setup-name" type="text" placeholder="e.g., Jitender" class="w-full h-9 rounded-xl border px-3 text-[12px]" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
-        </div>
-        <div>
-          <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Color Theme</label>
-          <div class="grid grid-cols-2 gap-1.5">
-            <button type="button" data-pick-theme="terracotta" class="setup-theme-btn h-8 rounded-lg border text-[11px] font-semibold">Terracotta</button>
-            <button type="button" data-pick-theme="ocean" class="setup-theme-btn h-8 rounded-lg border text-[11px] font-semibold">Ocean Blue</button>
-            <button type="button" data-pick-theme="forest" class="setup-theme-btn h-8 rounded-lg border text-[11px] font-semibold">Forest Green</button>
-            <button type="button" data-pick-theme="midnight" class="setup-theme-btn h-8 rounded-lg border text-[11px] font-semibold">Midnight Dark</button>
-          </div>
-        </div>
-        <div>
-          <label class="block font-semibold mb-1" style="color: var(--text-secondary);">Style / Look</label>
-          <div class="grid grid-cols-3 gap-1.5">
-            <button type="button" data-pick-layout="editorial" class="setup-layout-btn h-8 rounded-lg border text-[10.5px] font-semibold">Editorial</button>
-            <button type="button" data-pick-layout="bento" class="setup-layout-btn h-8 rounded-lg border text-[10.5px] font-semibold">Bento</button>
-            <button type="button" data-pick-layout="minimal" class="setup-layout-btn h-8 rounded-lg border text-[10.5px] font-semibold">Minimal</button>
-          </div>
-        </div>
-      </div>
-      <button type="button" id="save-setup-btn" class="w-full h-9 rounded-xl theme-accent-bg text-white text-[12px] font-bold shadow-sm hover:opacity-90">Save Preferences</button>
-    </div>
-  </div>
-
-  <!-- MODAL: Voice Memo Smart Split -->
-  <div id="voice-memo-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
-    <div class="w-full max-w-[390px] rounded-2xl border shadow-2xl p-4 space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
-      <div class="flex items-center justify-between">
-        <h3 class="text-[13.5px] font-extrabold flex items-center gap-1.5">
-          <i data-lucide="audio-lines" class="w-4 h-4 theme-accent-text"></i>
-          Voice Memo — Smart Split
-        </h3>
-        <button type="button" id="close-memo-modal" class="p-1 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
-      </div>
-      <p class="text-[10.5px]" style="color: var(--text-secondary);">Dictate or paste notes. Say "also", "and then", or "next" to automatically separate multiple tasks.</p>
-      <textarea id="memo-transcript" rows="4" placeholder="e.g., Call supplier tomorrow 10am and then send invoice to accounts. Also buy milk tonight." class="w-full rounded-xl border p-2.5 text-[11.5px] resize-none focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"></textarea>
-      <div class="flex items-center gap-2">
-        <button type="button" id="memo-record-btn" class="flex-1 h-8 rounded-lg border text-[11px] font-semibold flex items-center justify-center gap-1.5" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
-          <i data-lucide="mic" class="w-3.5 h-3.5 theme-accent-text"></i>
-          <span id="memo-record-label">Start Recording</span>
+        <p class="text-[12px] font-extrabold">Full-Screen Note Editor</p>
+        <button type="button" id="close-fullscreen-note-btn" class="w-7 h-7 rounded-lg border flex items-center justify-center" style="border-color: var(--border-strong);">
+          <i data-lucide="x" class="w-4 h-4"></i>
         </button>
-        <button type="button" id="memo-extract-btn" class="flex-1 h-8 rounded-lg theme-accent-bg text-white text-[11px] font-bold">Extract Tasks</button>
       </div>
-      <div id="memo-extracted-list" class="max-h-40 overflow-y-auto space-y-1.5"></div>
-      <button type="button" id="memo-add-selected-btn" class="hidden w-full h-9 rounded-xl theme-accent-bg text-white text-[11.5px] font-bold">Add Selected Tasks</button>
+      <div class="flex flex-wrap items-center gap-1 pb-1.5 border-b" style="border-color: var(--border-subtle);">
+        <button type="button" data-note-cmd="bold" class="note-fmt-btn w-7 h-7 rounded-lg border text-[11px] font-extrabold" style="border-color: var(--border-subtle);">B</button>
+        <button type="button" data-note-cmd="italic" class="note-fmt-btn w-7 h-7 rounded-lg border text-[11px] italic font-serif" style="border-color: var(--border-subtle);">I</button>
+        <button type="button" data-note-cmd="underline" class="note-fmt-btn w-7 h-7 rounded-lg border text-[11px] underline" style="border-color: var(--border-subtle);">U</button>
+        <button type="button" data-note-cmd="insertUnorderedList" class="note-fmt-btn h-7 px-2 rounded-lg border flex items-center" style="border-color: var(--border-subtle);"><i data-lucide="list" class="w-3.5 h-3.5"></i></button>
+        <button type="button" data-note-cmd="insertOrderedList" class="note-fmt-btn h-7 px-2 rounded-lg border flex items-center" style="border-color: var(--border-subtle);"><i data-lucide="list-ordered" class="w-3.5 h-3.5"></i></button>
+        <select id="fullscreen-note-font" class="h-7 rounded-lg border px-1.5 text-[10px] font-semibold ml-auto" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+          <option value="Plus Jakarta Sans">Sans</option>
+          <option value="Georgia, serif">Serif</option>
+          <option value="'Courier New', monospace">Mono</option>
+        </select>
+      </div>
+      <div id="fullscreen-note-editor" contenteditable="true" data-placeholder="Write freely in full screen..." class="flex-1 overflow-y-auto rounded-xl border px-3 py-2.5 text-[13px] leading-relaxed focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);"></div>
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" id="cancel-fullscreen-note-btn" class="h-9 px-3.5 rounded-xl border text-[11px] font-semibold" style="border-color: var(--border-strong);">Cancel</button>
+        <button type="button" id="save-fullscreen-note-btn" class="h-9 px-4 rounded-xl theme-accent-bg text-white text-[11px] font-bold">Save &amp; Close</button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL: Intelligent Note-to-Task Converter -->
-  <div id="note-convert-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
-    <div class="w-full max-w-[390px] rounded-2xl border shadow-2xl p-4 space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
+  <!-- MODAL: SCRIBBLE PAD (KEPT AS IMAGE, NEVER CONVERTED TO TEXT) -->
+  <div id="scribble-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-[410px] theme-card border rounded-2xl shadow-2xl p-3 space-y-2.5">
       <div class="flex items-center justify-between">
-        <h3 class="text-[13.5px] font-extrabold flex items-center gap-1.5">
-          <i data-lucide="sparkles" class="w-4 h-4 theme-accent-text"></i>
-          Convert Note to Task
-        </h3>
-        <button type="button" id="close-note-convert-modal" class="p-1 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+        <p class="text-[12px] font-extrabold">Scribble Pad (Saved as Image)</p>
+        <button type="button" id="close-scribble-btn" class="w-7 h-7 rounded-lg border flex items-center justify-center" style="border-color: var(--border-strong);">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
       </div>
-      <p class="text-[10.5px]" style="color: var(--text-secondary);">Pick the specific items you want to convert from this note. You can also adjust priority, scope, or due date.</p>
-      <div id="note-convert-items" class="max-h-36 overflow-y-auto space-y-1.5 text-[11px]"></div>
-      <div class="grid grid-cols-2 gap-2 text-[10.5px]">
-        <div>
-          <label for="convert-scope" class="block font-semibold mb-0.5" style="color: var(--text-secondary);">Scope</label>
-          <select id="convert-scope" class="w-full h-8 rounded-lg border px-2 font-medium" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
-            <option value="Professional">Professional</option>
-            <option value="Personal">Personal</option>
-          </select>
-        </div>
-        <div>
-          <label for="convert-priority" class="block font-semibold mb-0.5" style="color: var(--text-secondary);">Priority</label>
-          <select id="convert-priority" class="w-full h-8 rounded-lg border px-2 font-medium" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
-            <option value="Medium">Medium</option>
-            <option value="High">High</option>
-            <option value="Low">Low</option>
-          </select>
-        </div>
-        <div class="col-span-2">
-          <label for="convert-due" class="block font-semibold mb-0.5" style="color: var(--text-secondary);">Due Date &amp; Time (auto-detected)</label>
-          <input id="convert-due" type="datetime-local" class="w-full h-8 rounded-lg border px-2 font-medium" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
+      <canvas id="scribble-canvas" class="w-full h-56 rounded-xl border bg-white touch-none" style="border-color: var(--border-strong);"></canvas>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="clear-scribble-btn" class="h-8 px-3 rounded-xl border text-[11px] font-semibold" style="border-color: var(--border-strong);">Clear</button>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="save-scribble-note-btn" class="h-8 px-3 rounded-xl border text-[11px] font-bold" style="border-color: var(--border-strong);">Save as Note</button>
+          <button type="button" id="save-scribble-task-btn" class="h-8 px-3 rounded-xl theme-accent-bg text-white text-[11px] font-bold">Add to Task</button>
         </div>
       </div>
-      <label class="flex items-center gap-2 text-[10.5px] font-medium cursor-pointer" style="color: var(--text-secondary);">
-        <input type="checkbox" id="convert-keep-note" checked class="rounded" />
+    </div>
+  </div>
+
+  <!-- MODAL: INTELLIGENT NOTE-TO-TASK CONVERTER -->
+  <div id="convert-note-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-[410px] theme-card border rounded-2xl shadow-2xl p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <p class="text-[12px] font-extrabold">Convert Note to Task</p>
+        <button type="button" id="close-convert-btn" class="w-7 h-7 rounded-lg border flex items-center justify-center" style="border-color: var(--border-strong);">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-[10.5px]" style="color: var(--text-secondary);">Select the lines you want to turn into tasks (auto-detects scope, priority &amp; next future slot).</p>
+      <div id="convert-candidates-list" class="max-h-48 overflow-y-auto space-y-1.5 no-scrollbar"></div>
+      <label class="flex items-center gap-2 text-[11px] font-semibold pt-1">
+        <input id="keep-original-note-chk" type="checkbox" checked class="rounded" />
         <span>Keep original note on Daily Note Sheet</span>
       </label>
-      <button type="button" id="confirm-note-convert-btn" class="w-full h-9 rounded-xl theme-accent-bg text-white text-[11.5px] font-bold shadow-sm hover:opacity-90">
-        Create Selected Task(s)
-      </button>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="cancel-convert-btn" class="h-8 px-3 rounded-xl border text-[11px] font-semibold" style="border-color: var(--border-strong);">Cancel</button>
+        <button type="button" id="confirm-convert-btn" class="h-8 px-3.5 rounded-xl theme-accent-bg text-white text-[11px] font-bold">Create Selected Tasks</button>
+      </div>
     </div>
   </div>
 
-  <!-- MODAL: Selectable Email via Outlook -->
-  <div id="email-select-modal" class="hidden fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-3">
-    <div class="w-full max-w-[390px] rounded-2xl border shadow-2xl p-4 space-y-3" style="background-color: var(--bg-surface); border-color: var(--border-strong);">
-      <div class="flex items-center justify-between">
-        <h3 class="text-[13.5px] font-extrabold">Email via Outlook</h3>
-        <button type="button" id="close-email-modal" class="p-1 rounded-lg hover:bg-black/5"><i data-lucide="x" class="w-4 h-4"></i></button>
+  <!-- MODAL: ONE-TIME SETUP -->
+  <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="w-full max-w-[380px] theme-card border rounded-2xl shadow-2xl p-4 space-y-3">
+      <div>
+        <p class="text-[14px] font-extrabold">Personalize Your Assistant</p>
+        <p class="text-[11px]" style="color: var(--text-secondary);">Saved on this device so you won't be asked again.</p>
       </div>
-      <div class="flex flex-wrap gap-1.5 text-[10px] font-semibold">
-        <button type="button" id="email-sel-all" class="px-2 py-1 rounded-lg border" style="border-color: var(--border-strong);">All</button>
-        <button type="button" id="email-sel-open" class="px-2 py-1 rounded-lg border" style="border-color: var(--border-strong);">Open Only</button>
-        <button type="button" id="email-sel-high" class="px-2 py-1 rounded-lg border" style="border-color: var(--border-strong);">High Priority</button>
-        <button type="button" id="email-sel-clear" class="px-2 py-1 rounded-lg border" style="border-color: var(--border-strong);">Clear</button>
+      <div class="space-y-2">
+        <div>
+          <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--text-secondary);">Your Name</label>
+          <input id="setup-name-input" type="text" value="Jitender" class="w-full h-9 rounded-xl border px-3 text-[12px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);" />
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase mb-1" style="color: var(--text-secondary);">Color Theme</label>
+          <select id="setup-theme-select" class="w-full h-9 rounded-xl border px-2.5 text-[12px] font-semibold focus:outline-none" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong); color: var(--text-primary);">
+            <option value="indigo">Indigo Focus</option>
+            <option value="ocean">Ocean Blue</option>
+            <option value="emerald">Emerald Calm</option>
+            <option value="rose">Rose Energy</option>
+            <option value="amber">Amber Warm</option>
+            <option value="slate">Slate Minimal</option>
+          </select>
+        </div>
       </div>
-      <div id="email-task-checklist" class="max-h-52 overflow-y-auto space-y-1.5 text-[11px]"></div>
-      <button type="button" id="send-selected-email-btn" class="w-full h-9 rounded-xl theme-accent-bg text-white text-[11.5px] font-bold">Open Outlook Draft</button>
+      <button type="button" id="save-setup-btn" class="w-full h-9 rounded-xl theme-accent-bg text-white text-[12px] font-bold">Save &amp; Start</button>
     </div>
   </div>
+
+  <!-- TOAST -->
+  <div id="toast" class="hidden fixed bottom-16 left-1/2 -translate-x-1/2 z-50 px-3.5 py-2 rounded-xl bg-slate-900 text-white text-[11px] font-semibold shadow-xl whitespace-nowrap"></div>
 
   <script>
-    // ==================== STATE & STORAGE ====================
-    const TASKS_KEY = 'fieldpulse_tasks_v1';
-    const NOTES_KEY = 'jm_daily_notes_v1';
-    const PREFS_KEY = 'jm_assistant_prefs_v1';
-    const SETUP_DONE_KEY = 'jm_setup_completed_v1';
-    const LAYOUTS = ['editorial', 'bento', 'minimal'];
-    const WORD_BANK = ['tomorrow', 'today', 'tonight', 'urgent', 'meeting', 'follow-up', 'invoice', 'report', 'client', 'review', 'schedule', 'morning', 'afternoon', 'evening', 'call', 'email', 'payment', 'groceries', 'doctor', 'deadline'];
+    (function () {
+      const STORAGE_TASKS = 'jm_tasks_v2';
+      const STORAGE_NOTES = 'jm_notes_v2';
+      const STORAGE_PREFS = 'jm_prefs_v2';
+      const STORAGE_SETUP_DONE = 'jm_setup_completed_v1';
 
-    let tasks = [];
-    let notes = [];
-    let prefs = { name: 'Jitender', theme: 'terracotta', layout: 'editorial', alerts: false, setupDone: false };
-    let toastTimer = null;
-    let extractedMemoTasks = [];
-    let activeReportFilter = null;
-    let memoRecognition = null;
-    let isMemoRecording = false;
-    let pendingPhotoData = '';
-    let pendingAudioData = '';
-    let pendingAudioName = '';
-    let pendingFileData = '';
-    let pendingFileName = '';
-    let pendingScribbleData = '';
-    let scribbleHasStroke = false;
-    let activeConvertNoteId = null;
-    let activeConvertCandidates = [];
+      let tasks = safeLoad(STORAGE_TASKS, []);
+      let notes = safeLoad(STORAGE_NOTES, []);
+      let prefs = safeLoad(STORAGE_PREFS, { name: 'Jitender', theme: 'indigo', look: 'light', alerts: false });
+      let pendingAttachments = [];
+      let activeReportFilter = 'all';
+      let activeConvertNoteId = null;
+      let scribbleDrawing = false;
+      let scribbleHasInk = false;
+      let toastTimer = null;
 
-    function toLocalDateTimeInput(d) {
-      const pad = n => String(n).padStart(2, '0');
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    }
-
-    function ensureFutureDateTime(dateObj) {
-      const now = new Date();
-      const minFuture = new Date(now.getTime() + 60 * 1000);
-      if (dateObj <= minFuture) {
-        const rolled = new Date(dateObj);
-        rolled.setDate(rolled.getDate() + 1);
-        return { date: rolled, rolledForward: true };
+      function safeLoad(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch { return fallback; }
       }
-      return { date: dateObj, rolledForward: false };
-    }
+      function saveTasks() { try { localStorage.setItem(STORAGE_TASKS, JSON.stringify(tasks)); } catch {} }
+      function saveNotes() { try { localStorage.setItem(STORAGE_NOTES, JSON.stringify(notes)); } catch {} }
+      function savePrefs() { try { localStorage.setItem(STORAGE_PREFS, JSON.stringify(prefs)); } catch {} }
 
-    function renderPendingAttachments() {
-      const box = document.getElementById('pending-attachments');
-      if (!box) return;
-      const items = [];
-      if (pendingScribbleData) {
-        items.push(`
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
-            <img src="${pendingScribbleData}" alt="Scribble preview" class="w-8 h-6 rounded border bg-white object-contain" />
-            <span>Scribble ready</span>
-            <button type="button" id="remove-pending-scribble" class="text-rose-500 font-bold ml-1">&times;</button>
-          </div>
-        `);
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
-      if (pendingPhotoData) {
-        items.push(`
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
-            <img src="${pendingPhotoData}" alt="Attached preview" class="w-6 h-6 rounded object-cover" />
-            <span>Picture ready</span>
-            <button type="button" id="remove-pending-photo" class="text-rose-500 font-bold ml-1">&times;</button>
-          </div>
-        `);
-      }
-      if (pendingAudioData) {
-        items.push(`
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
-            <i data-lucide="volume-2" class="w-3.5 h-3.5 theme-accent-text"></i>
-            <span class="max-w-[140px] truncate">${escapeHtml(pendingAudioName || 'Voice note')}</span>
-            <button type="button" id="remove-pending-audio" class="text-rose-500 font-bold ml-1">&times;</button>
-          </div>
-        `);
-      }
-      if (pendingFileData) {
-        items.push(`
-          <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
-            <i data-lucide="file-text" class="w-3.5 h-3.5 theme-accent-text"></i>
-            <span class="max-w-[140px] truncate">${escapeHtml(pendingFileName || 'Attachment')}</span>
-            <button type="button" id="remove-pending-file" class="text-rose-500 font-bold ml-1">&times;</button>
-          </div>
-        `);
-      }
-      if (!items.length) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
-      }
-      box.classList.remove('hidden');
-      box.innerHTML = items.join('');
-      if (window.lucide) lucide.createIcons();
-    }
 
-    function loadState() {
-      try {
-        tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '[]');
-        if (!Array.isArray(tasks)) tasks = [];
-      } catch { tasks = []; }
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
 
-      try {
-        notes = JSON.parse(localStorage.getItem(NOTES_KEY) || '[]');
-        if (!Array.isArray(notes)) notes = [];
-      } catch { notes = []; }
+      function detectSmartScope(text) {
+        return /\b(client|meeting|office|boss|project|report|invoice|email|call|supplier|team|deadline|work|deploy|review)\b/i.test(text)
+          ? 'Professional' : 'Personal';
+      }
 
-      try {
-        const saved = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-        prefs = { ...prefs, ...saved };
-      } catch {}
+      function detectSmartPriority(text) {
+        if (/\b(urgent|asap|critical|today|immediately|high|important)\b/i.test(text)) return 'High';
+        if (/\b(later|someday|low|optional|maybe)\b/i.test(text)) return 'Low';
+        return 'Medium';
+      }
 
-      try {
-        if (localStorage.getItem(SETUP_DONE_KEY) === 'true') {
-          prefs.setupDone = true;
+      function ensureFutureDate(dateObj) {
+        const now = new Date();
+        if (dateObj <= now) {
+          dateObj.setDate(dateObj.getDate() + 1);
         }
-      } catch {}
+        return dateObj;
+      }
 
-      applyPrefs();
-    }
+      function toLocalInputValue(d) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
 
-    function saveTasks() {
-      try { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); } catch {}
-    }
+      function parseNaturalDateTime(text) {
+        const now = new Date();
+        const t = String(text || '').toLowerCase();
+        let target = null;
 
-    function saveNotes() {
-      try { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); } catch {}
-    }
+        const timeMatch = t.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/);
+        if (timeMatch || /\b(tomorrow|tonight|morning|evening|today)\b/.test(t)) {
+          target = new Date(now);
+          if (t.includes('tomorrow')) target.setDate(target.getDate() + 1);
+          if (timeMatch) {
+            let h = parseInt(timeMatch[1], 10);
+            const m = parseInt(timeMatch[2] || '0', 10);
+            const ap = timeMatch[3];
+            if (ap === 'pm' && h < 12) h += 12;
+            if (ap === 'am' && h === 12) h = 0;
+            target.setHours(h, m, 0, 0);
+          } else if (t.includes('morning')) target.setHours(9, 0, 0, 0);
+          else if (t.includes('evening') || t.includes('tonight')) target.setHours(18, 0, 0, 0);
+          else target.setHours(now.getHours() + 1, 0, 0, 0);
 
-    function savePrefs() {
-      try {
-        localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
-        if (prefs.setupDone) {
-          localStorage.setItem(SETUP_DONE_KEY, 'true');
+          if (!t.includes('tomorrow')) target = ensureFutureDate(target);
         }
-      } catch {}
-    }
-
-    function applyPrefs() {
-      document.body.setAttribute('data-theme', prefs.theme);
-      document.body.setAttribute('data-layout', prefs.layout);
-      const layoutLabel = document.getElementById('active-layout-name');
-      if (layoutLabel) layoutLabel.textContent = prefs.layout.charAt(0).toUpperCase() + prefs.layout.slice(1);
-
-      const hour = new Date().getHours();
-      const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-      const gEl = document.getElementById('greeting-text');
-      if (gEl) gEl.textContent = `${greet}, ${prefs.name || 'Friend'}`;
-
-      const alertLabel = document.getElementById('notification-toggle-label');
-      const alertIcon = document.getElementById('notification-toggle-icon');
-      const alertBtn = document.getElementById('notification-toggle-btn');
-      if (alertLabel) alertLabel.textContent = prefs.alerts ? 'Alerts On' : 'Alerts Off';
-      if (alertIcon) alertIcon.setAttribute('data-lucide', prefs.alerts ? 'bell' : 'bell-off');
-      if (alertBtn) alertBtn.setAttribute('aria-pressed', String(prefs.alerts));
-
-      const themeSelect = document.getElementById('theme-select-dropdown');
-      if (themeSelect) themeSelect.value = prefs.theme;
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function showToast(msg) {
-      const banner = document.getElementById('toast-banner');
-      const text = document.getElementById('toast-message');
-      if (!banner || !text) return;
-      text.textContent = msg;
-      banner.classList.remove('hidden');
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => banner.classList.add('hidden'), 2600);
-    }
-
-    function renderAll() {
-      renderTasks();
-      renderNotes();
-      renderReports();
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function detectSmartScope(text) {
-      return /\b(milk|groceries|home|family|doctor|gym|medicine|bills|buy|errand|personal|mom|dad|wife|kids)\b/i.test(text)
-        ? 'Personal'
-        : 'Professional';
-    }
-
-    function detectSmartPriority(text) {
-      if (/\b(urgent|asap|immediately|critical|important|deadline|high)\b/i.test(text)) return 'High';
-      if (/\b(later|someday|optional|low|whenever)\b/i.test(text)) return 'Low';
-      return 'Medium';
-    }
-
-    function parseNaturalDateTime(text) {
-      const now = new Date();
-      const lower = (text || '').toLowerCase();
-      let d = new Date(now);
-      let matched = false;
-      let explicitTomorrow = false;
-
-      if (/\btomorrow\b/.test(lower)) { d.setDate(d.getDate() + 1); matched = true; explicitTomorrow = true; }
-      else if (/\btoday\b|\btonight\b/.test(lower)) { matched = true; }
-
-      const timeMatch = lower.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/);
-      if (timeMatch && (timeMatch[3] || timeMatch[2])) {
-        let h = parseInt(timeMatch[1], 10);
-        const m = parseInt(timeMatch[2] || '0', 10);
-        if (timeMatch[3] === 'pm' && h < 12) h += 12;
-        if (timeMatch[3] === 'am' && h === 12) h = 0;
-        d.setHours(h, m, 0, 0);
-        matched = true;
-      } else if (/\bmorning\b/.test(lower)) { d.setHours(9, 0, 0, 0); matched = true; }
-      else if (/\bafternoon\b/.test(lower)) { d.setHours(14, 0, 0, 0); matched = true; }
-      else if (/\bevening\b|\btonight\b/.test(lower)) { d.setHours(19, 0, 0, 0); matched = true; }
-      else if (matched) { d.setHours(10, 0, 0, 0); }
-
-      if (!matched) return '';
-
-      if (!explicitTomorrow) {
-        d = ensureFutureDateTime(d).date;
+        return target;
       }
-      return toLocalDateTimeInput(d);
-    }
 
-    function smartSplitTranscript(raw) {
-      return (raw || '')
-        .split(/(?:\n+|;+|\.\s+|\b(?:and then|also|next|after that|plus)\b)/i)
-        .map(s => s.replace(/^[,.\s-]+|[,.\s-]+$/g, '').trim())
-        .filter(s => s.length > 2);
-    }
+      function applyPrefs() {
+        document.body.setAttribute('data-theme', prefs.theme || 'indigo');
+        document.body.setAttribute('data-look', prefs.look || 'light');
+        const ts = document.getElementById('theme-select');
+        if (ts) ts.value = prefs.theme || 'indigo';
+        const lt = document.getElementById('look-toggle-btn');
+        if (lt) lt.textContent = prefs.look === 'dark' ? 'Dark' : 'Light';
+        const at = document.getElementById('alerts-toggle-btn');
+        if (at) at.textContent = prefs.alerts ? 'On' : 'Silent';
 
-    function updateWordSuggestions() {
-      const input = document.getElementById('task-input');
-      const box = document.getElementById('word-suggestions');
-      if (!input || !box) return;
-      const parts = input.value.split(/\s+/);
-      const last = (parts[parts.length - 1] || '').toLowerCase();
-      if (last.length < 2) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
+        const hour = new Date().getHours();
+        const greet = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+        const gt = document.getElementById('greeting-text');
+        if (gt) gt.textContent = `${greet}, ${prefs.name || 'Jitender'}`;
       }
-      const matches = WORD_BANK.filter(w => w.startsWith(last) && w !== last).slice(0, 5);
-      if (!matches.length) {
-        box.classList.add('hidden');
-        box.innerHTML = '';
-        return;
-      }
-      box.classList.remove('hidden');
-      box.innerHTML = matches.map(w => `
-        <button type="button" data-word="${w}" class="px-2 py-0.5 rounded-full border text-[10px] font-semibold theme-accent-soft theme-accent-text shrink-0" style="border-color: var(--border-subtle);">${w}</button>
-      `).join('');
-    }
 
-    function downloadICS(items, filename) {
-      if (!items.length) { showToast('No tasks to export'); return; }
-      const pad = n => String(n).padStart(2, '0');
-      const toICSDate = (iso) => {
-        const d = iso ? new Date(iso) : new Date(Date.now() + 3600 * 1000);
-        return `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}T${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}00Z`;
-      };
-      const events = items.map(t => [
-        'BEGIN:VEVENT',
-        `UID:${t.id}@jm-assistant`,
-        `DTSTAMP:${toICSDate(new Date().toISOString())}`,
-        `DTSTART:${toICSDate(t.due)}`,
-        `SUMMARY:${t.text.replace(/\n/g, ' ')}`,
-        `DESCRIPTION:Scope: ${t.scope} | Priority: ${t.priority} | Category: ${t.category}`,
-        'BEGIN:VALARM',
-        'TRIGGER:-PT15M',
-        'ACTION:DISPLAY',
-        'DESCRIPTION:Task Reminder',
-        'END:VALARM',
-        'END:VEVENT'
-      ].join('\r\n')).join('\r\n');
+      function setWorkspaceMode(mode) {
+        document.body.setAttribute('data-mode', mode);
+        const isNote = mode === 'note';
+        document.getElementById('workspace-note-composer')?.classList.toggle('hidden', !isNote);
+        document.getElementById('notes-sheet-list')?.classList.toggle('hidden', !isNote);
+        document.getElementById('workspace-task-composer')?.classList.toggle('hidden', isNote);
+        document.getElementById('workspace-task-controls')?.classList.toggle('hidden', isNote);
+        document.getElementById('task-list')?.classList.toggle('hidden', isNote);
 
-      const ics = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//JM Personal Assistant//EN\r\n${events}\r\nEND:VCALENDAR`;
-      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      showToast(`Exported ${items.length} event${items.length > 1 ? 's' : ''} to Outlook (.ics)`);
-    }
-
-    function handleURLTaskCapture() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const rawTask = (params.get('task') || '').trim();
-        if (!rawTask) return;
-        tasks.unshift({
-          id: 't_' + Date.now(),
-          text: rawTask,
-          scope: params.get('type') || detectSmartScope(rawTask),
-          priority: params.get('priority') || detectSmartPriority(rawTask),
-          category: params.get('category') || 'General',
-          due: params.get('due') || parseNaturalDateTime(rawTask),
-          done: false,
-          createdAt: new Date().toISOString()
+        const sub = document.getElementById('workspace-subtitle');
+        if (sub) {
+          sub.textContent = isNote
+            ? 'Note Mode — structured daily sheet, auto-expands as you type.'
+            : 'Task Mode — capture, schedule & track action items.';
+        }
+        document.querySelectorAll('.workspace-mode-btn').forEach(b => {
+          const active = b.dataset.workspaceMode === mode;
+          b.classList.toggle('theme-accent-bg', active);
+          b.classList.toggle('text-white', active);
+          b.classList.toggle('shadow-sm', active);
+          b.classList.toggle('font-bold', active);
+          b.classList.toggle('font-semibold', !active);
+          b.classList.toggle('opacity-75', !active);
         });
-        saveTasks();
-        window.history.replaceState({}, document.title, window.location.pathname);
-        showToast('Task captured from Siri / URL');
-      } catch (e) {
-        console.warn('URL capture skipped:', e);
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, s => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[s]));
-    }
-
-    function renderTasks() {
-      const list = document.getElementById('task-list');
-      if (!list) return;
-      const search = (document.getElementById('search-input')?.value || '').toLowerCase();
-      const filter = document.getElementById('filter-scope')?.value || 'All';
-
-      const openCount = tasks.filter(t => !t.done).length;
-      const pill = document.getElementById('open-count-pill');
-      if (pill) pill.textContent = String(openCount);
-
-      const filtered = tasks.filter(t => {
-        if (search && !t.text.toLowerCase().includes(search)) return false;
-        if (filter === 'Open' && t.done) return false;
-        if (filter === 'Done' && !t.done) return false;
-        if (filter === 'Professional' && t.scope !== 'Professional') return false;
-        if (filter === 'Personal' && t.scope !== 'Personal') return false;
-        return true;
-      });
-
-      if (!filtered.length) {
-        list.innerHTML = `<div class="theme-card border rounded-2xl p-6 text-center text-[11.5px]" style="color: var(--text-secondary);">No tasks found. Capture your first task above!</div>`;
-        return;
+        if (window.lucide) lucide.createIcons();
       }
 
-      list.innerHTML = filtered.map(t => {
-        const prioBadge = t.priority === 'High'
-          ? 'bg-rose-100 text-rose-700'
-          : t.priority === 'Low'
-            ? 'bg-slate-100 text-slate-600'
-            : 'bg-amber-100 text-amber-700';
-        const dueText = t.due ? new Date(t.due).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
-        const photoHtml = t.photoData
-          ? `<div class="pt-1"><img src="${t.photoData}" alt="Task attachment" class="max-h-36 rounded-lg border object-cover" style="border-color: var(--border-subtle);" /></div>`
-          : '';
-        const scribbleHtml = t.scribbleData
-          ? `<div class="pt-1"><img src="${t.scribbleData}" alt="Handwritten scribble" class="max-h-36 rounded-lg border bg-white object-contain" style="border-color: var(--border-subtle);" /></div>`
-          : '';
-        const audioHtml = t.audioData
-          ? `<div class="pt-1"><audio controls src="${t.audioData}" class="w-full h-8"></audio></div>`
-          : '';
-        const fileHtml = t.fileData
-          ? `<div class="pt-1"><a href="${t.fileData}" download="${escapeHtml(t.fileName || 'attachment')}" class="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold theme-accent-text hover:opacity-85" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);"><i data-lucide="file-down" class="w-3.5 h-3.5"></i><span class="max-w-[180px] truncate">${escapeHtml(t.fileName || 'Download attachment')}</span></a></div>`
-          : '';
-
-        return `
-          <div class="theme-card border rounded-2xl p-3 flex items-start gap-2.5 shadow-sm transition-all ${t.done ? 'opacity-65' : ''}">
-            <button type="button" data-toggle="${t.id}" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 ${t.done ? 'theme-accent-bg border-transparent text-white' : ''}" style="border-color: var(--border-strong);">
-              ${t.done ? '<i data-lucide="check" class="w-3.5 h-3.5"></i>' : ''}
-            </button>
-            <div class="flex-1 min-w-0 space-y-1">
-              <p class="text-[12px] font-semibold leading-snug break-words ${t.done ? 'line-through' : ''}">${escapeHtml(t.text)}</p>
-              <div class="flex flex-wrap items-center gap-1.5 text-[9.5px] font-semibold">
-                <span class="px-1.5 py-0.5 rounded-md ${prioBadge}">${escapeHtml(t.priority)}</span>
-                <span class="px-1.5 py-0.5 rounded-md border" style="border-color: var(--border-subtle); color: var(--text-secondary);">${escapeHtml(t.scope)}</span>
-                <span class="px-1.5 py-0.5 rounded-md border" style="border-color: var(--border-subtle); color: var(--text-secondary);">${escapeHtml(t.category)}</span>
-                ${dueText ? `<span class="theme-accent-text flex items-center gap-0.5"><i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(dueText)}</span>` : ''}
-              </div>
-              ${photoHtml}
-              ${scribbleHtml}
-              ${audioHtml}
-              ${fileHtml}
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button type="button" data-ics="${t.id}" title="Add to Outlook" class="p-1.5 rounded-lg hover:bg-black/5">
-                <i data-lucide="calendar-plus" class="w-3.5 h-3.5 theme-accent-text"></i>
-              </button>
-              <button type="button" data-del="${t.id}" title="Delete" class="p-1.5 rounded-lg hover:bg-rose-50 text-rose-500">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function renderNotes() {
-      const container = document.getElementById('notes-sheet-list');
-      const countPill = document.getElementById('notes-count-pill');
-      if (countPill) countPill.textContent = String(notes.length);
-      if (!container) return;
-
-      if (!notes.length) {
-        container.innerHTML = `<div class="theme-card border rounded-2xl p-6 text-center text-[11.5px]" style="color: var(--text-secondary);">No notes yet. Use <strong>Note</strong> or <strong>Scribble</strong> in Quick Capture to build your daily note sheet.</div>`;
-        return;
+      function renderPendingAttachments() {
+        const box = document.getElementById('pending-attachments');
+        if (!box) return;
+        if (!pendingAttachments.length) {
+          box.classList.add('hidden');
+          box.innerHTML = '';
+          return;
+        }
+        box.classList.remove('hidden');
+        box.innerHTML = pendingAttachments.map((a, idx) => `
+          <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[10px] font-semibold" style="background-color: var(--bg-surface-elevated); border-color: var(--border-strong);">
+            ${escapeHtml(a.name)}
+            <button type="button" data-rm-att="${idx}" class="text-rose-500 font-bold ml-1">×</button>
+          </span>
+        `).join('');
+        box.querySelectorAll('[data-rm-att]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            pendingAttachments.splice(Number(btn.dataset.rmAtt), 1);
+            renderPendingAttachments();
+          });
+        });
       }
 
-      const groups = {};
-      notes.forEach(n => {
-        const d = n.createdAt ? new Date(n.createdAt) : new Date();
-        const key = d.toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-        if (!groups[key]) groups[key] = [];
-        groups[key].push(n);
-      });
-
-      container.innerHTML = Object.entries(groups).map(([dayLabel, dayNotes]) => `
-        <div class="theme-card border rounded-2xl p-3 space-y-2 shadow-sm">
-          <div class="flex items-center justify-between border-b pb-1.5" style="border-color: var(--border-subtle);">
-            <h3 class="text-[11.5px] font-extrabold tracking-tight flex items-center gap-1.5">
-              <i data-lucide="calendar" class="w-3.5 h-3.5 theme-accent-text"></i>
-              ${escapeHtml(dayLabel)}
-            </h3>
-            <span class="text-[9.5px] font-semibold opacity-70">${dayNotes.length} entr${dayNotes.length === 1 ? 'y' : 'ies'}</span>
-          </div>
+      function renderNotes() {
+        const container = document.getElementById('notes-sheet-list');
+        if (!container) return;
+        if (!notes.length) {
+          container.innerHTML = `<div class="theme-card border rounded-2xl p-4 text-center text-[11px]" style="color: var(--text-secondary);">No notes yet today. Start typing above to build your daily note sheet.</div>`;
+          return;
+        }
+        const groups = {};
+        notes.forEach(n => {
+          const dKey = new Date(n.createdAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+          if (!groups[dKey]) groups[dKey] = [];
+          groups[dKey].push(n);
+        });
+        container.innerHTML = Object.entries(groups).map(([dateLabel, items]) => `
           <div class="space-y-2">
-            ${dayNotes.map(n => {
-              const timeStr = n.createdAt ? new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '';
-              const scribbleHtml = n.scribbleData ? `<img src="${n.scribbleData}" alt="Scribble note" class="max-h-40 rounded-lg border bg-white object-contain mt-1" style="border-color: var(--border-subtle);" />` : '';
-              const photoHtml = n.photoData ? `<img src="${n.photoData}" alt="Photo note" class="max-h-36 rounded-lg border object-cover mt-1" style="border-color: var(--border-subtle);" />` : '';
-              const audioHtml = n.audioData ? `<audio controls src="${n.audioData}" class="w-full h-8 mt-1"></audio>` : '';
-              const fileHtml = n.fileData ? `<a href="${n.fileData}" download="${escapeHtml(n.fileName || 'attachment')}" class="inline-flex items-center gap-1.5 px-2 py-1 mt-1 rounded-lg border text-[10px] font-semibold theme-accent-text" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);"><i data-lucide="file-down" class="w-3.5 h-3.5"></i><span class="max-w-[180px] truncate">${escapeHtml(n.fileName || 'Download attachment')}</span></a>` : '';
+            <div class="px-1 text-[10px] font-bold uppercase tracking-wider" style="color: var(--text-secondary);">${escapeHtml(dateLabel)}</div>
+            ${items.map(n => {
+              const timeStr = new Date(n.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+              const body = n.scribble
+                ? `<img src="${n.scribble}" alt="Scribble" class="w-full max-h-48 object-contain rounded-xl border bg-white" style="border-color: var(--border-subtle);" />`
+                : `<div class="note-rendered text-[12px] leading-relaxed whitespace-pre-wrap" style="font-family: ${escapeHtml(n.fontFamily || 'Plus Jakarta Sans')};">${n.html || escapeHtml(n.text)}</div>`;
               return `
-                <div class="rounded-xl border p-2.5 space-y-1.5" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="text-[9.5px] font-bold theme-accent-text flex items-center gap-1">
-                      <i data-lucide="clock" class="w-3 h-3"></i>${escapeHtml(timeStr)}
-                    </span>
+                <article class="theme-card border rounded-2xl p-3 space-y-2 shadow-sm">
+                  <div class="flex items-center justify-between text-[10px]" style="color: var(--text-secondary);">
+                    <span class="font-bold theme-accent-text">${escapeHtml(timeStr)}</span>
                     <div class="flex items-center gap-1.5">
-                      <button type="button" data-convert-note="${n.id}" class="px-2 py-0.5 rounded-md theme-accent-bg text-white text-[9.5px] font-bold hover:opacity-90">Convert to Task</button>
-                      <button type="button" data-del-note="${n.id}" title="Delete note" class="p-1 rounded hover:bg-rose-50 text-rose-500">
-                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                      </button>
+                      <button type="button" data-convert-note="${n.id}" class="px-2 py-0.5 rounded-lg border font-bold text-[9.5px] theme-accent-soft theme-accent-text" style="border-color: var(--border-subtle);">Convert to Task</button>
+                      <button type="button" data-delete-note="${n.id}" class="px-1.5 py-0.5 rounded-lg border text-rose-500 font-bold text-[9.5px]" style="border-color: var(--border-subtle);">Delete</button>
                     </div>
                   </div>
-                  ${n.text ? `<p class="text-[11.5px] font-medium leading-snug break-words">${escapeHtml(n.text)}</p>` : ''}
-                  ${scribbleHtml}
-                  ${photoHtml}
-                  ${audioHtml}
-                  ${fileHtml}
-                </div>
+                  ${body}
+                </article>
               `;
             }).join('')}
           </div>
-        </div>
-      `).join('');
-    }
+        `).join('');
 
-    function renderReports() {
-      const total = tasks.length;
-      const done = tasks.filter(t => t.done).length;
-      const open = total - done;
-      const high = tasks.filter(t => !t.done && t.priority === 'High').length;
-      const rate = total ? Math.round((done / total) * 100) : 0;
-
-      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = String(val); };
-      setTxt('kpi-total', total);
-      setTxt('kpi-open', open);
-      setTxt('kpi-done', done);
-      setTxt('kpi-high', high);
-      setTxt('completion-rate-label', `${rate}%`);
-      const bar = document.getElementById('completion-rate-bar');
-      if (bar) bar.style.width = `${rate}%`;
-
-      const attention = tasks.filter(t => !t.done && (t.priority === 'High' || (t.due && new Date(t.due) < new Date())));
-      setTxt('attention-count', `${attention.length} item${attention.length === 1 ? '' : 's'}`);
-      const attList = document.getElementById('attention-list');
-      if (attList) {
-        attList.innerHTML = attention.length
-          ? attention.map(t => `<div class="p-2 rounded-lg border flex items-center justify-between gap-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);"><span class="truncate font-medium">${escapeHtml(t.text)}</span><span class="text-[9.5px] font-bold text-rose-600 shrink-0">${escapeHtml(t.priority)}</span></div>`).join('')
-          : `<p class="opacity-70 text-[10.5px]">Everything is on track!</p>`;
-      }
-
-      if (activeReportFilter) {
-        renderReportDrilldown(activeReportFilter);
-      }
-    }
-
-    function renderReportDrilldown(filter) {
-      activeReportFilter = filter;
-      const card = document.getElementById('report-drilldown-card');
-      const title = document.getElementById('report-drilldown-title');
-      const list = document.getElementById('report-drilldown-list');
-      if (!card || !title || !list) return;
-
-      let matched = [];
-      if (filter === 'Total') matched = tasks;
-      else if (filter === 'Open') matched = tasks.filter(t => !t.done);
-      else if (filter === 'Done') matched = tasks.filter(t => t.done);
-      else if (filter === 'High') matched = tasks.filter(t => !t.done && t.priority === 'High');
-
-      title.textContent = `${filter} Tasks (${matched.length})`;
-      list.innerHTML = matched.length
-        ? matched.map(t => `
-            <div class="p-2 rounded-lg border flex items-center justify-between gap-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
-              <span class="truncate font-medium ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
-              <span class="text-[9.5px] font-semibold opacity-70 shrink-0">${escapeHtml(t.priority)}</span>
-            </div>
-          `).join('')
-        : `<p class="opacity-70 text-[10.5px]">No matching tasks.</p>`;
-
-      card.classList.remove('hidden');
-      document.querySelectorAll('.kpi-card-btn').forEach(b => {
-        b.style.borderColor = b.dataset.kpiFilter === filter ? 'var(--accent)' : 'var(--border-subtle)';
-      });
-    }
-
-    function startLiveClock() {
-      const update = () => {
-        const now = new Date();
-        const c = document.getElementById('header-clock');
-        if (c) c.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-        const cap = document.getElementById('capture-timestamp');
-        if (cap) cap.textContent = now.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
-      };
-      update();
-      setInterval(update, 10000);
-    }
-
-    // ==================== EVENTS ====================
-    function bindEvents() {
-      const optionsBtn = document.getElementById('options-menu-btn');
-      const optionsMenu = document.getElementById('options-dropdown-menu');
-      optionsBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const hidden = optionsMenu.classList.toggle('hidden');
-        optionsBtn.setAttribute('aria-expanded', String(!hidden));
-      });
-      document.addEventListener('click', (e) => {
-        if (optionsMenu && !optionsMenu.contains(e.target) && e.target !== optionsBtn) {
-          optionsMenu.classList.add('hidden');
-          optionsBtn?.setAttribute('aria-expanded', 'false');
-        }
-      });
-
-      document.getElementById('theme-select-dropdown')?.addEventListener('change', (e) => {
-        prefs.theme = e.target.value;
-        savePrefs();
-        applyPrefs();
-        showToast(`Theme changed to ${e.target.options[e.target.selectedIndex].text}`);
-      });
-
-      document.getElementById('layout-cycle-btn')?.addEventListener('click', () => {
-        const idx = LAYOUTS.indexOf(prefs.layout);
-        prefs.layout = LAYOUTS[(idx + 1) % LAYOUTS.length];
-        savePrefs();
-        applyPrefs();
-        showToast(`Style switched to ${prefs.layout}`);
-      });
-
-      document.getElementById('notification-toggle-btn')?.addEventListener('click', () => {
-        prefs.alerts = !prefs.alerts;
-        savePrefs();
-        applyPrefs();
-        showToast(prefs.alerts ? 'Silent alerts enabled' : 'Alerts muted');
-      });
-
-      const openSetup = () => {
-        optionsMenu?.classList.add('hidden');
-        document.getElementById('setup-name').value = prefs.name || '';
-        document.getElementById('setup-modal').classList.remove('hidden');
-      };
-      document.getElementById('open-setup-btn')?.addEventListener('click', openSetup);
-      document.getElementById('close-setup-modal')?.addEventListener('click', () => {
-        prefs.setupDone = true;
-        savePrefs();
-        document.getElementById('setup-modal').classList.add('hidden');
-      });
-      document.querySelectorAll('.setup-theme-btn').forEach(btn => {
-        btn.addEventListener('click', () => { prefs.theme = btn.dataset.pickTheme; applyPrefs(); });
-      });
-      document.querySelectorAll('.setup-layout-btn').forEach(btn => {
-        btn.addEventListener('click', () => { prefs.layout = btn.dataset.pickLayout; applyPrefs(); });
-      });
-      document.getElementById('save-setup-btn')?.addEventListener('click', () => {
-        prefs.name = document.getElementById('setup-name').value.trim() || 'Jitender';
-        prefs.setupDone = true;
-        savePrefs();
-        applyPrefs();
-        document.getElementById('setup-modal').classList.add('hidden');
-        showToast('Preferences saved');
-      });
-
-      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab;
-          document.getElementById('tab-tasks').classList.toggle('hidden', tab !== 'tasks');
-          document.getElementById('tab-notes').classList.toggle('hidden', tab !== 'notes');
-          document.getElementById('tab-reports').classList.toggle('hidden', tab !== 'reports');
-          document.querySelectorAll('.nav-tab-btn').forEach(b => {
-            const active = b.dataset.tab === tab;
-            b.classList.toggle('theme-accent-soft', active);
-            b.classList.toggle('theme-accent-text', active);
-            b.classList.toggle('font-bold', active);
-            b.classList.toggle('opacity-70', !active);
+        container.querySelectorAll('[data-delete-note]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            notes = notes.filter(n => n.id !== btn.dataset.deleteNote);
+            saveNotes();
+            renderAll();
+            showToast('Note removed');
           });
-          if (tab === 'notes') renderNotes();
-          if (tab === 'reports') renderReports();
         });
-      });
+        container.querySelectorAll('[data-convert-note]').forEach(btn => {
+          btn.addEventListener('click', () => openConvertModal(btn.dataset.convertNote));
+        });
+      }
 
-      const addTask = () => {
-        const input = document.getElementById('task-input');
-        const dueInput = document.getElementById('task-due');
-        const text = input.value.trim();
-        if (!text && !pendingPhotoData && !pendingAudioData && !pendingFileData && !pendingScribbleData) {
-          showToast('Please enter a task, scribble, or attach a file');
+      function renderTasks() {
+        const list = document.getElementById('task-list');
+        if (!list) return;
+        const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+        const st = document.getElementById('filter-status')?.value || 'all';
+        const sc = document.getElementById('filter-scope')?.value || 'all';
+
+        const openCount = tasks.filter(t => !t.done).length;
+        const pill = document.getElementById('open-count-pill');
+        if (pill) pill.textContent = String(openCount);
+
+        const filtered = tasks.filter(t => {
+          if (st === 'open' && t.done) return false;
+          if (st === 'done' && !t.done) return false;
+          if (sc !== 'all' && t.scope !== sc) return false;
+          if (q && !t.text.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (!filtered.length) {
+          list.innerHTML = `<div class="theme-card border rounded-2xl p-4 text-center text-[11px]" style="color: var(--text-secondary);">No tasks match this view.</div>`;
           return;
         }
 
-        let dueVal = dueInput.value || parseNaturalDateTime(text);
-        if (dueVal) {
-          const picked = new Date(dueVal);
+        list.innerHTML = filtered.map(t => {
+          const priCls = t.priority === 'High' ? 'text-rose-600 bg-rose-500/10' : t.priority === 'Low' ? 'text-slate-500 bg-slate-500/10' : 'text-amber-600 bg-amber-500/10';
+          const dueLabel = t.due ? new Date(t.due).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+          const attHtml = (t.attachments || []).map(a => {
+            if (a.type === 'image') return `<img src="${a.dataUrl}" alt="${escapeHtml(a.name)}" class="w-full max-h-40 object-contain rounded-xl border bg-white mt-1.5" style="border-color: var(--border-subtle);" />`;
+            if (a.type === 'audio') return `<audio controls src="${a.dataUrl}" class="w-full h-8 mt-1.5"></audio>`;
+            return `<a href="${a.dataUrl}" download="${escapeHtml(a.name)}" class="inline-flex items-center gap-1 mt-1.5 px-2 py-1 rounded-lg border text-[10px] font-semibold theme-accent-text" style="border-color: var(--border-subtle);">📎 ${escapeHtml(a.name)}</a>`;
+          }).join('');
+
+          return `
+            <article class="theme-card border rounded-2xl p-3 flex items-start gap-2.5 shadow-sm ${t.done ? 'opacity-60' : ''}">
+              <button type="button" data-toggle-task="${t.id}" class="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 ${t.done ? 'theme-accent-bg text-white border-transparent' : ''}" style="border-color: var(--border-strong);">
+                ${t.done ? '✓' : ''}
+              </button>
+              <div class="flex-1 min-w-0">
+                <p class="text-[12px] font-semibold whitespace-pre-wrap break-words ${t.done ? 'line-through' : ''}">${escapeHtml(t.text)}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-[9.5px] font-bold">
+                  <span class="px-1.5 py-0.5 rounded-md ${priCls}">${escapeHtml(t.priority)}</span>
+                  <span class="px-1.5 py-0.5 rounded-md border" style="border-color: var(--border-subtle); color: var(--text-secondary);">${escapeHtml(t.scope)}</span>
+                  ${dueLabel ? `<span class="theme-accent-text">${escapeHtml(dueLabel)}</span>` : ''}
+                </div>
+                ${attHtml}
+              </div>
+              <button type="button" data-delete-task="${t.id}" class="text-rose-500 text-[11px] font-bold px-1.5 py-0.5 rounded-lg hover:bg-rose-500/10">×</button>
+            </article>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-toggle-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const item = tasks.find(x => x.id === btn.dataset.toggleTask);
+            if (item) { item.done = !item.done; saveTasks(); renderAll(); }
+          });
+        });
+        list.querySelectorAll('[data-delete-task]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            tasks = tasks.filter(x => x.id !== btn.dataset.deleteTask);
+            saveTasks(); renderAll(); showToast('Task deleted');
+          });
+        });
+      }
+
+      function renderReports() {
+        const total = tasks.length;
+        const done = tasks.filter(t => t.done).length;
+        const open = total - done;
+        const high = tasks.filter(t => t.priority === 'High' && !t.done).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        document.getElementById('kpi-total').textContent = String(total);
+        document.getElementById('kpi-open').textContent = String(open);
+        document.getElementById('kpi-done').textContent = String(done);
+        document.getElementById('kpi-high').textContent = String(high);
+        document.getElementById('completion-rate-label').textContent = `${pct}%`;
+        document.getElementById('completion-rate-bar').style.width = `${pct}%`;
+
+        let subset = tasks;
+        let label = 'All Tasks';
+        if (activeReportFilter === 'open') { subset = tasks.filter(t => !t.done); label = 'Open Tasks'; }
+        if (activeReportFilter === 'done') { subset = tasks.filter(t => t.done); label = 'Completed Tasks'; }
+        if (activeReportFilter === 'high') { subset = tasks.filter(t => t.priority === 'High' && !t.done); label = 'High Priority (Open)'; }
+
+        document.getElementById('report-drilldown-title').textContent = `Selected View: ${label}`;
+        document.getElementById('report-drilldown-count').textContent = `${subset.length} item${subset.length === 1 ? '' : 's'}`;
+
+        document.querySelectorAll('.kpi-card').forEach(c => {
+          c.style.borderColor = c.dataset.kpi === activeReportFilter ? 'var(--accent)' : 'var(--border-subtle)';
+        });
+
+        const box = document.getElementById('report-drilldown-list');
+        if (!subset.length) {
+          box.innerHTML = `<p class="text-[11px] py-2 text-center" style="color: var(--text-secondary);">No tasks in this category.</p>`;
+          return;
+        }
+        box.innerHTML = subset.map(t => `
+          <div class="rounded-xl border px-2.5 py-2 flex items-center justify-between gap-2" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+            <span class="text-[11px] font-semibold truncate ${t.done ? 'line-through opacity-60' : ''}">${escapeHtml(t.text)}</span>
+            <span class="text-[9.5px] font-bold shrink-0 theme-accent-text">${escapeHtml(t.priority)}</span>
+          </div>
+        `).join('');
+      }
+
+      function renderAll() {
+        renderNotes();
+        renderTasks();
+        renderReports();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function addTask() {
+        const input = document.getElementById('task-input');
+        const text = (input?.value || '').trim();
+        if (!text && !pendingAttachments.length) { showToast('Enter a task or attach something first'); return; }
+
+        const dueInput = document.getElementById('task-due');
+        let dueIso = '';
+        if (dueInput?.value) {
+          let picked = new Date(dueInput.value);
           if (picked <= new Date()) {
-            const bumped = ensureFutureDateTime(picked);
-            dueVal = toLocalDateTimeInput(bumped.date);
-            showToast('Past slot detected — moved to next available time');
+            picked = ensureFutureDate(picked);
+            showToast('Past slot rolled forward to next future time');
           }
+          dueIso = picked.toISOString();
+        } else {
+          const parsed = parseNaturalDateTime(text);
+          if (parsed) dueIso = parsed.toISOString();
         }
 
         tasks.unshift({
           id: 't_' + Date.now(),
-          text: text || (pendingScribbleData ? 'Scribble' : pendingPhotoData ? 'Photo note' : pendingAudioData ? 'Voice note' : 'File attachment'),
-          scope: document.getElementById('task-type').value,
-          priority: document.getElementById('task-priority').value,
-          category: document.getElementById('task-category').value,
-          due: dueVal,
-          photoData: pendingPhotoData || '',
-          scribbleData: pendingScribbleData || '',
-          audioData: pendingAudioData || '',
-          audioName: pendingAudioName || '',
-          fileData: pendingFileData || '',
-          fileName: pendingFileName || '',
+          text: text || 'Attachment Task',
+          scope: document.getElementById('task-scope')?.value || detectSmartScope(text),
+          priority: document.getElementById('task-priority')?.value || detectSmartPriority(text),
+          due: dueIso,
           done: false,
+          attachments: [...pendingAttachments],
           createdAt: new Date().toISOString()
         });
         saveTasks();
-        input.value = '';
-        dueInput.value = '';
-        pendingPhotoData = '';
-        pendingScribbleData = '';
-        pendingAudioData = '';
-        pendingAudioName = '';
-        pendingFileData = '';
-        pendingFileName = '';
+        if (input) input.value = '';
+        if (dueInput) dueInput.value = '';
+        pendingAttachments = [];
         renderPendingAttachments();
-        document.getElementById('word-suggestions').classList.add('hidden');
+        document.getElementById('smart-preview')?.classList.add('hidden');
         renderAll();
         showToast('Task added');
-      };
-      document.getElementById('add-task-btn')?.addEventListener('click', addTask);
-
-      document.getElementById('task-input')?.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
-          e.preventDefault();
-          addTask();
-        }
-      });
-
-      document.getElementById('save-note-btn')?.addEventListener('click', () => {
-        const input = document.getElementById('task-input');
-        const text = input.value.trim();
-        if (!text && !pendingPhotoData && !pendingAudioData && !pendingFileData && !pendingScribbleData) {
-          showToast('Write a note, scribble, or attach a file first');
-          return;
-        }
-        notes.unshift({
-          id: 'n_' + Date.now(),
-          text,
-          photoData: pendingPhotoData || '',
-          scribbleData: pendingScribbleData || '',
-          audioData: pendingAudioData || '',
-          audioName: pendingAudioName || '',
-          fileData: pendingFileData || '',
-          fileName: pendingFileName || '',
-          createdAt: new Date().toISOString()
-        });
-        saveNotes();
-        input.value = '';
-        pendingPhotoData = '';
-        pendingScribbleData = '';
-        pendingAudioData = '';
-        pendingAudioName = '';
-        pendingFileData = '';
-        pendingFileName = '';
-        renderPendingAttachments();
-        document.getElementById('word-suggestions').classList.add('hidden');
-        renderAll();
-        showToast('Saved to Daily Note Sheet');
-      });
-
-      const scribbleCanvas = document.getElementById('scribble-canvas');
-      const scribbleCtx = scribbleCanvas?.getContext('2d');
-      let isDrawing = false;
-      const clearScribble = () => {
-        if (!scribbleCtx || !scribbleCanvas) return;
-        scribbleCtx.fillStyle = '#ffffff';
-        scribbleCtx.fillRect(0, 0, scribbleCanvas.width, scribbleCanvas.height);
-        scribbleHasStroke = false;
-      };
-      const getCanvasPos = (ev) => {
-        const rect = scribbleCanvas.getBoundingClientRect();
-        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
-        const clientY = ev.touches ? ev.touches[0].clientY : ev.clientY;
-        return {
-          x: (clientX - rect.left) * (scribbleCanvas.width / rect.width),
-          y: (clientY - rect.top) * (scribbleCanvas.height / rect.height)
-        };
-      };
-      if (scribbleCanvas && scribbleCtx) {
-        scribbleCtx.lineWidth = 2.4;
-        scribbleCtx.lineCap = 'round';
-        scribbleCtx.strokeStyle = '#1f1b16';
-        clearScribble();
-        const startDraw = (ev) => {
-          ev.preventDefault();
-          isDrawing = true;
-          scribbleHasStroke = true;
-          const p = getCanvasPos(ev);
-          scribbleCtx.beginPath();
-          scribbleCtx.moveTo(p.x, p.y);
-        };
-        const moveDraw = (ev) => {
-          if (!isDrawing) return;
-          ev.preventDefault();
-          const p = getCanvasPos(ev);
-          scribbleCtx.lineTo(p.x, p.y);
-          scribbleCtx.stroke();
-        };
-        const endDraw = () => { isDrawing = false; };
-        scribbleCanvas.addEventListener('mousedown', startDraw);
-        scribbleCanvas.addEventListener('mousemove', moveDraw);
-        window.addEventListener('mouseup', endDraw);
-        scribbleCanvas.addEventListener('touchstart', startDraw, { passive: false });
-        scribbleCanvas.addEventListener('touchmove', moveDraw, { passive: false });
-        scribbleCanvas.addEventListener('touchend', endDraw);
       }
 
-      document.getElementById('open-scribble-btn')?.addEventListener('click', () => {
-        clearScribble();
-        document.getElementById('scribble-modal').classList.remove('hidden');
-      });
-      document.getElementById('close-scribble-modal')?.addEventListener('click', () => {
-        document.getElementById('scribble-modal').classList.add('hidden');
-      });
-      document.getElementById('scribble-clear-btn')?.addEventListener('click', clearScribble);
-      document.getElementById('scribble-save-note-btn')?.addEventListener('click', () => {
-        if (!scribbleHasStroke) { showToast('Draw something first'); return; }
+      function saveStructuredNote(editorEl, fontSelectEl, closeModal) {
+        if (!editorEl) return;
+        const plain = (editorEl.innerText || '').trim();
+        if (!plain) { showToast('Write a note first'); return; }
         notes.unshift({
           id: 'n_' + Date.now(),
-          text: '',
-          scribbleData: scribbleCanvas.toDataURL('image/png'),
+          text: plain,
+          html: editorEl.innerHTML.trim(),
+          fontFamily: fontSelectEl?.value || 'Plus Jakarta Sans',
           createdAt: new Date().toISOString()
         });
         saveNotes();
+        editorEl.innerHTML = '';
+        editorEl.classList.remove('is-expanded');
+        if (closeModal) {
+          const inlineEd = document.getElementById('inline-note-editor');
+          if (inlineEd) { inlineEd.innerHTML = ''; inlineEd.classList.remove('is-expanded'); }
+          document.getElementById('note-fullscreen-modal')?.classList.add('hidden');
+        }
         renderAll();
-        document.getElementById('scribble-modal').classList.add('hidden');
-        showToast('Scribble saved to Notes');
-      });
-      document.getElementById('scribble-save-task-btn')?.addEventListener('click', () => {
-        if (!scribbleHasStroke) { showToast('Draw something first'); return; }
-        pendingScribbleData = scribbleCanvas.toDataURL('image/png');
-        renderPendingAttachments();
-        document.getElementById('scribble-modal').classList.add('hidden');
-        showToast('Scribble attached to Quick Capture');
-      });
+        showToast('Saved to Daily Note Sheet');
+      }
 
-      document.getElementById('notes-sheet-list')?.addEventListener('click', (e) => {
-        const convertBtn = e.target.closest('[data-convert-note]');
-        const delBtn = e.target.closest('[data-del-note]');
-        if (convertBtn) {
-          const n = notes.find(item => item.id === convertBtn.dataset.convertNote);
-          if (!n) return;
-          activeConvertNoteId = n.id;
+      function openConvertModal(noteId) {
+        const note = notes.find(n => n.id === noteId);
+        if (!note) return;
+        activeConvertNoteId = noteId;
+        const rawLines = (note.text || 'Scribble note').split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean);
+        const list = document.getElementById('convert-candidates-list');
+        list.innerHTML = rawLines.map((line, i) => `
+          <label class="flex items-start gap-2 rounded-xl border p-2 text-[11px]" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
+            <input type="checkbox" checked data-cand-idx="${i}" value="${escapeHtml(line)}" class="mt-0.5 convert-cand-chk" />
+            <span class="flex-1">${escapeHtml(line)}</span>
+          </label>
+        `).join('');
+        document.getElementById('convert-note-modal')?.classList.remove('hidden');
+      }
 
-          const rawText = (n.text || '').trim();
-          const candidates = rawText
-            ? smartSplitTranscript(rawText)
-            : [n.scribbleData ? 'Scribble follow-up' : n.photoData ? 'Photo note' : n.audioData ? 'Voice note' : 'File attachment'];
-          activeConvertCandidates = candidates.length ? candidates : [rawText || 'Note task'];
+      function handleFileAttach(inputEl, type) {
+        const file = inputEl?.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingAttachments.push({ name: file.name, type, dataUrl: reader.result });
+          renderPendingAttachments();
+          showToast(`Attached ${file.name}`);
+        };
+        reader.readAsDataURL(file);
+        inputEl.value = '';
+      }
 
-          const itemsBox = document.getElementById('note-convert-items');
-          if (itemsBox) {
-            itemsBox.innerHTML = activeConvertCandidates.map((c, idx) => `
-              <label class="flex items-start gap-2 p-2 rounded-lg border cursor-pointer" style="background-color: var(--bg-surface-elevated); border-color: var(--border-subtle);">
-                <input type="checkbox" checked data-convert-idx="${idx}" class="mt-0.5 rounded" />
-                <span class="flex-1 leading-snug break-words">${escapeHtml(c)}</span>
-              </label>
-            `).join('');
-          }
+      function initScribbleCanvas() {
+        const canvas = document.getElementById('scribble-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const resize = () => {
+          const rect = canvas.getBoundingClientRect();
+          canvas.width = rect.width || 360;
+          canvas.height = rect.height || 224;
+          ctx.lineWidth = 2.5;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#0f172a';
+        };
+        const getPos = e => {
+          const r = canvas.getBoundingClientRect();
+          const pt = e.touches ? e.touches[0] : e;
+          return { x: pt.clientX - r.left, y: pt.clientY - r.top };
+        };
+        const start = e => {
+          scribbleDrawing = true; scribbleHasInk = true;
+          const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
+          e.preventDefault();
+        };
+        const move = e => {
+          if (!scribbleDrawing) return;
+          const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke();
+          e.preventDefault();
+        };
+        const stop = () => { scribbleDrawing = false; };
 
-          document.getElementById('convert-scope').value = detectSmartScope(rawText);
-          document.getElementById('convert-priority').value = detectSmartPriority(rawText);
-          const convertDue = document.getElementById('convert-due');
-          if (convertDue) {
-            convertDue.min = toLocalDateTimeInput(new Date());
-            convertDue.value = parseNaturalDateTime(rawText) || '';
-          }
+        canvas.addEventListener('mousedown', start);
+        canvas.addEventListener('mousemove', move);
+        window.addEventListener('mouseup', stop);
+        canvas.addEventListener('touchstart', start, { passive: false });
+        canvas.addEventListener('touchmove', move, { passive: false });
+        canvas.addEventListener('touchend', stop);
 
-          document.getElementById('note-convert-modal').classList.remove('hidden');
-          if (window.lucide) lucide.createIcons();
-        } else if (delBtn) {
-          notes = notes.filter(n => n.id !== delBtn.dataset.delNote);
-          saveNotes();
-          renderAll();
-          showToast('Note deleted');
-        }
-      });
+        const open = () => {
+          document.getElementById('scribble-modal')?.classList.remove('hidden');
+          resize(); scribbleHasInk = false;
+        };
+        document.getElementById('open-scribble-note-btn')?.addEventListener('click', open);
+        document.getElementById('open-scribble-task-btn')?.addEventListener('click', open);
+        document.getElementById('close-scribble-btn')?.addEventListener('click', () => document.getElementById('scribble-modal')?.classList.add('hidden'));
+        document.getElementById('clear-scribble-btn')?.addEventListener('click', () => { ctx.clearRect(0, 0, canvas.width, canvas.height); scribbleHasInk = false; });
+        document.getElementById('save-scribble-note-btn')?.addEventListener('click', () => {
+          if (!scribbleHasInk) { showToast('Draw something first'); return; }
+          notes.unshift({ id: 'n_' + Date.now(), text: 'Scribble', scribble: canvas.toDataURL('image/png'), createdAt: new Date().toISOString() });
+          saveNotes(); document.getElementById('scribble-modal')?.classList.add('hidden'); renderAll(); showToast('Scribble saved to Daily Note Sheet');
+        });
+        document.getElementById('save-scribble-task-btn')?.addEventListener('click', () => {
+          if (!scribbleHasInk) { showToast('Draw something first'); return; }
+          pendingAttachments.push({ name: 'Scribble.png', type: 'image', dataUrl: canvas.toDataURL('image/png') });
+          renderPendingAttachments();
+          document.getElementById('scribble-modal')?.classList.add('hidden');
+          setWorkspaceMode('task');
+          showToast('Scribble attached to Task');
+        });
+      }
 
-      document.getElementById('close-note-convert-modal')?.addEventListener('click', () => {
-        document.getElementById('note-convert-modal').classList.add('hidden');
-        activeConvertNoteId = null;
-      });
+      function handleURLTaskCapture() {
+        const params = new URLSearchParams(window.location.search);
+        const taskText = params.get('task');
+        if (!taskText) return;
+        const cleanText = taskText.trim();
+        if (!cleanText) return;
+        const parsed = params.get('due') ? new Date(params.get('due')) : parseNaturalDateTime(cleanText);
+        tasks.unshift({
+          id: 't_' + Date.now(),
+          text: cleanText,
+          scope: params.get('type') || detectSmartScope(cleanText),
+          priority: params.get('priority') || detectSmartPriority(cleanText),
+          due: parsed ? ensureFutureDate(parsed).toISOString() : '',
+          done: false,
+          attachments: [],
+          createdAt: new Date().toISOString()
+        });
+        saveTasks();
+        setWorkspaceMode('task');
+        showToast('Task captured from Siri!');
+        try { window.history.replaceState({}, document.title, window.location.pathname); } catch {}
+      }
 
-      document.getElementById('confirm-note-convert-btn')?.addEventListener('click', () => {
-        const idx = notes.findIndex(n => n.id === activeConvertNoteId);
-        if (idx === -1) return;
-        const n = notes[idx];
+      function bindEvents() {
+        // Options Dropdown
+        const optBtn = document.getElementById('options-menu-btn');
+        const optMenu = document.getElementById('options-dropdown');
+        optBtn?.addEventListener('click', e => { e.stopPropagation(); optMenu?.classList.toggle('hidden'); });
+        document.addEventListener('click', e => { if (!optMenu?.contains(e.target) && e.target !== optBtn) optMenu?.classList.add('hidden'); });
 
-        const selected = Array.from(document.querySelectorAll('[data-convert-idx]:checked'))
-          .map(cb => activeConvertCandidates[parseInt(cb.dataset.convertIdx, 10)])
-          .filter(Boolean);
+        document.getElementById('theme-select')?.addEventListener('change', e => { prefs.theme = e.target.value; savePrefs(); applyPrefs(); });
+        document.getElementById('look-toggle-btn')?.addEventListener('click', () => { prefs.look = prefs.look === 'dark' ? 'light' : 'dark'; savePrefs(); applyPrefs(); });
+        document.getElementById('alerts-toggle-btn')?.addEventListener('click', () => { prefs.alerts = !prefs.alerts; savePrefs(); applyPrefs(); });
+        document.getElementById('open-setup-btn')?.addEventListener('click', () => { optMenu?.classList.add('hidden'); document.getElementById('setup-modal')?.classList.remove('hidden'); });
 
-        if (!selected.length) {
-          showToast('Select at least one item to convert');
-          return;
-        }
+        // One-time Setup Save
+        document.getElementById('save-setup-btn')?.addEventListener('click', () => {
+          prefs.name = (document.getElementById('setup-name-input')?.value || 'Jitender').trim();
+          prefs.theme = document.getElementById('setup-theme-select')?.value || 'indigo';
+          savePrefs();
+          try { localStorage.setItem(STORAGE_SETUP_DONE, 'true'); } catch {}
+          applyPrefs();
+          document.getElementById('setup-modal')?.classList.add('hidden');
+          showToast('Preferences saved on this device');
+        });
 
-        const scope = document.getElementById('convert-scope').value;
-        const priority = document.getElementById('convert-priority').value;
-        let dueVal = document.getElementById('convert-due').value;
-        if (dueVal && new Date(dueVal) <= new Date()) {
-          dueVal = toLocalDateTimeInput(ensureFutureDateTime(new Date(dueVal)).date);
-        }
-
-        selected.forEach((text, i) => {
-          tasks.unshift({
-            id: 't_' + Date.now() + '_' + i,
-            text,
-            scope,
-            priority,
-            category: 'General',
-            due: dueVal || parseNaturalDateTime(text),
-            photoData: i === 0 ? (n.photoData || '') : '',
-            scribbleData: i === 0 ? (n.scribbleData || '') : '',
-            audioData: i === 0 ? (n.audioData || '') : '',
-            audioName: i === 0 ? (n.audioName || '') : '',
-            fileData: i === 0 ? (n.fileData || '') : '',
-            fileName: i === 0 ? (n.fileName || '') : '',
-            done: false,
-            createdAt: new Date().toISOString()
+        // Bottom Nav
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const tab = btn.dataset.tab;
+            document.getElementById('tab-tasks').classList.toggle('hidden', tab !== 'tasks');
+            document.getElementById('tab-reports').classList.toggle('hidden', tab !== 'reports');
+            document.querySelectorAll('.nav-tab-btn').forEach(b => {
+              const active = b.dataset.tab === tab;
+              b.classList.toggle('theme-accent-soft', active);
+              b.classList.toggle('theme-accent-text', active);
+              b.classList.toggle('font-bold', active);
+              b.classList.toggle('opacity-70', !active);
+            });
+            renderAll();
           });
         });
 
-        const keepOriginal = document.getElementById('convert-keep-note')?.checked;
-        if (!keepOriginal) {
-          notes.splice(idx, 1);
-          saveNotes();
-        }
+        // Unified Workspace Mode Switcher
+        document.querySelectorAll('.workspace-mode-btn').forEach(btn => btn.addEventListener('click', () => setWorkspaceMode(btn.dataset.workspaceMode)));
 
-        saveTasks();
-        renderAll();
-        document.getElementById('note-convert-modal').classList.add('hidden');
-        activeConvertNoteId = null;
-        showToast(`Created ${selected.length} task${selected.length > 1 ? 's' : ''} from note`);
-      });
-
-      const dueEl = document.getElementById('task-due');
-      if (dueEl) {
-        dueEl.min = toLocalDateTimeInput(new Date());
-        dueEl.addEventListener('change', () => {
-          if (!dueEl.value) return;
-          if (new Date(dueEl.value) <= new Date()) {
-            const bumped = ensureFutureDateTime(new Date(dueEl.value));
-            dueEl.value = toLocalDateTimeInput(bumped.date);
-            showToast('Cannot set a past time slot — moved forward');
-          }
+        // Note Formatting Toolbar
+        document.querySelectorAll('.note-fmt-btn').forEach(btn => {
+          btn.addEventListener('mousedown', e => {
+            e.preventDefault();
+            document.execCommand(btn.dataset.noteCmd, false, null);
+          });
         });
-      }
 
-      document.getElementById('attach-photo-btn')?.addEventListener('click', () => {
-        document.getElementById('attach-photo-input')?.click();
-      });
-      document.getElementById('attach-photo-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          pendingPhotoData = reader.result;
-          renderPendingAttachments();
-          showToast('Picture attached');
-        };
-        reader.readAsDataURL(file);
-        e.target.value = '';
-      });
+        // Auto-expand Note Editor
+        const inlineEd = document.getElementById('inline-note-editor');
+        inlineEd?.addEventListener('input', () => inlineEd.classList.toggle('is-expanded', (inlineEd.innerText || '').trim().length > 0));
+        inlineEd?.addEventListener('blur', () => { if (!(inlineEd.innerText || '').trim()) inlineEd.classList.remove('is-expanded'); });
+        document.getElementById('inline-note-clear-btn')?.addEventListener('click', () => { if (inlineEd) { inlineEd.innerHTML = ''; inlineEd.classList.remove('is-expanded'); } });
+        document.getElementById('inline-note-save-btn')?.addEventListener('click', () => saveStructuredNote(inlineEd, document.getElementById('inline-note-font'), false));
 
-      document.getElementById('attach-audio-btn')?.addEventListener('click', () => {
-        document.getElementById('attach-audio-input')?.click();
-      });
-      document.getElementById('attach-audio-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          pendingAudioData = reader.result;
-          pendingAudioName = file.name;
-          renderPendingAttachments();
-          showToast('Voice note attached');
-        };
-        reader.readAsDataURL(file);
-        e.target.value = '';
-      });
+        // Full-Screen Note Modal
+        document.getElementById('expand-note-editor-btn')?.addEventListener('click', () => {
+          const fsEd = document.getElementById('fullscreen-note-editor');
+          if (fsEd && inlineEd) fsEd.innerHTML = inlineEd.innerHTML;
+          document.getElementById('note-fullscreen-modal')?.classList.remove('hidden');
+        });
+        document.getElementById('close-fullscreen-note-btn')?.addEventListener('click', () => document.getElementById('note-fullscreen-modal')?.classList.add('hidden'));
+        document.getElementById('cancel-fullscreen-note-btn')?.addEventListener('click', () => document.getElementById('note-fullscreen-modal')?.classList.add('hidden'));
+        document.getElementById('save-fullscreen-note-btn')?.addEventListener('click', () => saveStructuredNote(document.getElementById('fullscreen-note-editor'), document.getElementById('fullscreen-note-font'), true));
 
-      document.getElementById('attach-file-btn')?.addEventListener('click', () => {
-        document.getElementById('attach-file-input')?.click();
-      });
-      document.getElementById('attach-file-input')?.addEventListener('change', (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          pendingFileData = reader.result;
-          pendingFileName = file.name;
-          renderPendingAttachments();
-          showToast(`Attached: ${file.name}`);
-        };
-        reader.readAsDataURL(file);
-        e.target.value = '';
-      });
+        // Task Input (Ctrl/Cmd + Enter adds task; plain Enter creates newline)
+        const taskInput = document.getElementById('task-input');
+        taskInput?.addEventListener('keydown', e => {
+          if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); addTask(); }
+        });
+        taskInput?.addEventListener('input', () => {
+          const val = taskInput.value.trim();
+          const prev = document.getElementById('smart-preview');
+          if (!val) { prev?.classList.add('hidden'); return; }
+          const sc = detectSmartScope(val);
+          const pr = detectSmartPriority(val);
+          const dt = parseNaturalDateTime(val);
+          prev.textContent = `Smart detect: ${sc} • ${pr}${dt ? ' • ' + dt.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}`;
+          prev.classList.remove('hidden');
+        });
 
-      document.getElementById('pending-attachments')?.addEventListener('click', (e) => {
-        if (e.target.id === 'remove-pending-scribble') {
-          pendingScribbleData = '';
-          renderPendingAttachments();
-        } else if (e.target.id === 'remove-pending-photo') {
-          pendingPhotoData = '';
-          renderPendingAttachments();
-        } else if (e.target.id === 'remove-pending-audio') {
-          pendingAudioData = '';
-          pendingAudioName = '';
-          renderPendingAttachments();
-        } else if (e.target.id === 'remove-pending-file') {
-          pendingFileData = '';
-          pendingFileName = '';
-          renderPendingAttachments();
-        }
-      });
+        document.getElementById('add-task-btn')?.addEventListener('click', addTask);
+        document.getElementById('save-as-note-btn')?.addEventListener('click', () => {
+          const val = (taskInput?.value || '').trim();
+          if (!val) { showToast('Type something first'); return; }
+          notes.unshift({ id: 'n_' + Date.now(), text: val, html: escapeHtml(val), createdAt: new Date().toISOString() });
+          saveNotes(); taskInput.value = ''; setWorkspaceMode('note'); renderAll(); showToast('Saved as Note');
+        });
 
-      document.getElementById('word-suggestions')?.addEventListener('click', (e) => {
-        const word = e.target.dataset?.word;
-        if (!word) return;
-        const input = document.getElementById('task-input');
-        const parts = input.value.split(/\s+/);
-        parts[parts.length - 1] = word;
-        input.value = parts.join(' ') + ' ';
-        input.focus();
-        updateWordSuggestions();
-      });
-      document.getElementById('task-input')?.addEventListener('input', (e) => {
-        updateWordSuggestions();
-        const val = e.target.value;
-        if (val.length > 3) {
-          document.getElementById('task-type').value = detectSmartScope(val);
-          document.getElementById('task-priority').value = detectSmartPriority(val);
-        }
-      });
+        // Attachments
+        document.getElementById('attach-photo-input')?.addEventListener('change', e => handleFileAttach(e.target, 'image'));
+        document.getElementById('attach-audio-input')?.addEventListener('change', e => handleFileAttach(e.target, 'audio'));
+        document.getElementById('attach-file-input')?.addEventListener('change', e => handleFileAttach(e.target, 'file'));
 
-      document.getElementById('search-input')?.addEventListener('input', renderTasks);
-      document.getElementById('filter-scope')?.addEventListener('change', renderTasks);
+        // Filters
+        ['search-input', 'filter-status', 'filter-scope'].forEach(id => {
+          document.getElementById(id)?.addEventListener('input', renderTasks);
+          document.getElementById(id)?.addEventListener('change', renderTasks);
+        });
 
-      document.getElementById('task-list')?.addEventListener('click', (e) => {
-        const toggleBtn = e.target.closest('[data-toggle]');
-        const delBtn = e.target.closest('[data-del]');
-        const icsBtn = e.target.closest('[data-ics]');
-        if (toggleBtn) {
-          const t = tasks.find(x => x.id === toggleBtn.dataset.toggle);
-          if (t) { t.done = !t.done; saveTasks(); renderAll(); }
-        } else if (delBtn) {
-          tasks = tasks.filter(x => x.id !== delBtn.dataset.del);
-          saveTasks(); renderAll(); showToast('Task deleted');
-        } else if (icsBtn) {
-          const t = tasks.find(x => x.id === icsBtn.dataset.ics);
-          if (t) downloadICS([t], 'jm-task.ics');
-        }
-      });
+        // Voice Input (Silent)
+        document.getElementById('voice-btn')?.addEventListener('click', () => {
+          const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+          if (!SR) { showToast('Voice recognition not supported in this browser'); return; }
+          const rec = new SR();
+          rec.lang = 'en-US';
+          const status = document.getElementById('voice-status');
+          status?.classList.remove('hidden');
+          rec.onresult = e => {
+            const transcript = e.results[0][0].transcript;
+            if (taskInput) taskInput.value = (taskInput.value ? taskInput.value + ' ' : '') + transcript;
+            taskInput?.dispatchEvent(new Event('input'));
+          };
+          rec.onend = () => status?.classList.add('hidden');
+          rec.onerror = () => { status?.classList.add('hidden'); showToast('Voice capture stopped'); };
+          rec.start();
+        });
 
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      document.getElementById('voice-btn')?.addEventListener('click', () => {
-        if (!SpeechRec) { showToast('Voice input not supported in this browser'); return; }
-        const rec = new SpeechRec();
-        rec.lang = 'en-IN';
-        const status = document.getElementById('voice-status');
-        status.classList.remove('hidden');
-        showToast('Voice recording started (silent)');
-        rec.onresult = (ev) => {
-          const spoken = ev.results[0][0].transcript;
-          const items = smartSplitTranscript(spoken);
-          items.forEach(item => {
+        // Convert Note to Task Modal
+        document.getElementById('close-convert-btn')?.addEventListener('click', () => document.getElementById('convert-note-modal')?.classList.add('hidden'));
+        document.getElementById('cancel-convert-btn')?.addEventListener('click', () => document.getElementById('convert-note-modal')?.classList.add('hidden'));
+        document.getElementById('confirm-convert-btn')?.addEventListener('click', () => {
+          const note = notes.find(n => n.id === activeConvertNoteId);
+          const selected = [...document.querySelectorAll('.convert-cand-chk:checked')].map(c => c.value);
+          if (!selected.length) { showToast('Select at least one line'); return; }
+          selected.forEach(line => {
+            const dt = parseNaturalDateTime(line);
             tasks.unshift({
-              id: 't_' + Date.now() + Math.random().toString(36).slice(2, 5),
-              text: item,
-              scope: detectSmartScope(item),
-              priority: detectSmartPriority(item),
-              category: 'General',
-              due: parseNaturalDateTime(item),
+              id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+              text: line,
+              scope: detectSmartScope(line),
+              priority: detectSmartPriority(line),
+              due: dt ? dt.toISOString() : '',
               done: false,
+              attachments: note?.scribble ? [{ name: 'Scribble.png', type: 'image', dataUrl: note.scribble }] : [],
               createdAt: new Date().toISOString()
             });
           });
-          saveTasks(); renderAll();
-          showToast(`Added ${items.length} task${items.length > 1 ? 's' : ''} from voice`);
-        };
-        rec.onend = () => {
-          status.classList.add('hidden');
-          showToast('Voice recording stopped (silent)');
-        };
-        rec.onerror = () => {
-          status.classList.add('hidden');
-          showToast('Voice capture stopped');
-        };
-        rec.start();
-      });
-
-      document.getElementById('voice-memo-btn')?.addEventListener('click', () => {
-        document.getElementById('voice-memo-modal').classList.remove('hidden');
-      });
-      document.getElementById('close-memo-modal')?.addEventListener('click', () => {
-        if (isMemoRecording && memoRecognition) {
-          try { memoRecognition.stop(); } catch {}
-        }
-        document.getElementById('voice-memo-modal').classList.add('hidden');
-      });
-      document.getElementById('memo-record-btn')?.addEventListener('click', () => {
-        if (!SpeechRec) { showToast('Voice input not supported in this browser'); return; }
-        const label = document.getElementById('memo-record-label');
-        if (isMemoRecording && memoRecognition) {
-          memoRecognition.stop();
-          return;
-        }
-        memoRecognition = new SpeechRec();
-        memoRecognition.lang = 'en-IN';
-        memoRecognition.continuous = true;
-        memoRecognition.interimResults = false;
-        isMemoRecording = true;
-        if (label) label.textContent = 'Stop Recording';
-        showToast('Voice memo recording started (silent)');
-        memoRecognition.onresult = (ev) => {
-          const box = document.getElementById('memo-transcript');
-          let appended = '';
-          for (let i = ev.resultIndex; i < ev.results.length; i++) {
-            appended += ev.results[i][0].transcript + ' ';
+          if (!document.getElementById('keep-original-note-chk')?.checked && activeConvertNoteId) {
+            notes = notes.filter(n => n.id !== activeConvertNoteId);
+            saveNotes();
           }
-          box.value = (box.value ? box.value.trim() + ' ' : '') + appended.trim();
-        };
-        memoRecognition.onend = () => {
-          isMemoRecording = false;
-          if (label) label.textContent = 'Start Recording';
-          showToast('Voice memo recording stopped (silent)');
-        };
-        memoRecognition.onerror = () => {
-          isMemoRecording = false;
-          if (label) label.textContent = 'Start Recording';
-        };
-        memoRecognition.start();
-      });
-      document.getElementById('memo-extract-btn')?.addEventListener('click', () => {
-        const raw = document.getElementById('memo-transcript').value.trim();
-        extractedMemoTasks = smartSplitTranscript(raw);
-        const list = document.getElementById('memo-extracted-list');
-        const addBtn = document.getElementById('memo-add-selected-btn');
-        if (!extractedMemoTasks.length) {
-          list.innerHTML = `<p class="text-[11px] opacity-70">No tasks detected yet.</p>`;
-          addBtn.classList.add('hidden');
-          return;
-        }
-        list.innerHTML = extractedMemoTasks.map((t, i) => `
-          <label class="flex items-center gap-2 p-2 rounded-lg border text-[11px]" style="border-color: var(--border-subtle);">
-            <input type="checkbox" checked data-memo-idx="${i}" class="rounded" />
-            <span>${escapeHtml(t)}</span>
-          </label>
-        `).join('');
-        addBtn.classList.remove('hidden');
-      });
-      document.getElementById('memo-add-selected-btn')?.addEventListener('click', () => {
-        document.querySelectorAll('[data-memo-idx]:checked').forEach(cb => {
-          const text = extractedMemoTasks[parseInt(cb.dataset.memoIdx, 10)];
-          if (text) tasks.unshift({
-            id: 't_' + Date.now() + Math.random().toString(36).slice(2, 5),
-            text, scope: detectSmartScope(text), priority: detectSmartPriority(text),
-            category: 'General', due: parseNaturalDateTime(text), done: false, createdAt: new Date().toISOString()
+          saveTasks();
+          document.getElementById('convert-note-modal')?.classList.add('hidden');
+          renderAll();
+          showToast(`Created ${selected.length} task${selected.length === 1 ? '' : 's'} from note`);
+        });
+
+        // Reports KPI Click Drill-Down
+        document.querySelectorAll('.kpi-card').forEach(btn => {
+          btn.addEventListener('click', () => { activeReportFilter = btn.dataset.kpi; renderReports(); });
+        });
+
+        // Export Outlook (.ics)
+        document.getElementById('export-ics-btn')?.addEventListener('click', () => {
+          const openItems = tasks.filter(t => !t.done);
+          if (!openItems.length) { showToast('No open tasks to export'); return; }
+          const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//JM Assistant//EN'];
+          openItems.forEach(t => {
+            const d = t.due ? new Date(t.due) : ensureFutureDate(new Date(Date.now() + 3600000));
+            const stamp = d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+            lines.push('BEGIN:VEVENT', `UID:${t.id}@jm-assistant`, `DTSTAMP:${stamp}`, `DTSTART:${stamp}`, `SUMMARY:${t.text.replace(/\n/g, ' ')}`, 'END:VEVENT');
           });
+          lines.push('END:VCALENDAR');
+          const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'jm_tasks.ics';
+          a.click();
+          showToast('Outlook (.ics) downloaded');
         });
-        saveTasks(); renderAll();
-        document.getElementById('voice-memo-modal').classList.add('hidden');
-        document.getElementById('memo-transcript').value = '';
-        document.getElementById('memo-extracted-list').innerHTML = '';
-        document.getElementById('memo-add-selected-btn').classList.add('hidden');
-        showToast('Memo tasks added');
-      });
 
-      document.getElementById('export-ics-all-btn')?.addEventListener('click', () => {
-        downloadICS(tasks.filter(t => !t.done), 'jm-open-tasks.ics');
-      });
-      document.getElementById('export-json-btn')?.addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob);
-        a.download = 'jm-tasks-backup.json';
-        a.click();
-        showToast('JSON backup exported');
-      });
-
-      const renderEmailChecklist = (predicate = () => true) => {
-        const box = document.getElementById('email-task-checklist');
-        if (!tasks.length) { box.innerHTML = `<p class="opacity-70">No tasks available.</p>`; return; }
-        box.innerHTML = tasks.map(t => `
-          <label class="flex items-center gap-2 p-2 rounded-lg border" style="border-color: var(--border-subtle);">
-            <input type="checkbox" data-email-id="${t.id}" ${predicate(t) ? 'checked' : ''} />
-            <span class="truncate">${escapeHtml(t.text)}</span>
-          </label>
-        `).join('');
-      };
-      document.getElementById('open-email-select-btn')?.addEventListener('click', () => {
-        renderEmailChecklist(t => !t.done);
-        document.getElementById('email-select-modal').classList.remove('hidden');
-      });
-      document.getElementById('close-email-modal')?.addEventListener('click', () => {
-        document.getElementById('email-select-modal').classList.add('hidden');
-      });
-      document.getElementById('email-sel-all')?.addEventListener('click', () => renderEmailChecklist(() => true));
-      document.getElementById('email-sel-open')?.addEventListener('click', () => renderEmailChecklist(t => !t.done));
-      document.getElementById('email-sel-high')?.addEventListener('click', () => renderEmailChecklist(t => !t.done && t.priority === 'High'));
-      document.getElementById('email-sel-clear')?.addEventListener('click', () => renderEmailChecklist(() => false));
-      document.getElementById('send-selected-email-btn')?.addEventListener('click', () => {
-        const ids = Array.from(document.querySelectorAll('[data-email-id]:checked')).map(c => c.dataset.emailId);
-        const chosen = tasks.filter(t => ids.includes(t.id));
-        if (!chosen.length) { showToast('Select at least one task'); return; }
-        const body = chosen.map((t, i) => `${i + 1}. [${t.priority}] ${t.text}${t.due ? ' (Due: ' + t.due.replace('T', ' ') + ')' : ''}`).join('\n');
-        window.location.href = `mailto:?subject=${encodeURIComponent("JM's Personal Assistant — Task Summary")}&body=${encodeURIComponent(body)}`;
-        document.getElementById('email-select-modal').classList.add('hidden');
-      });
-
-      document.querySelectorAll('.kpi-card-btn').forEach(btn => {
-        btn.addEventListener('click', () => renderReportDrilldown(btn.dataset.kpiFilter));
-      });
-      document.getElementById('close-report-drilldown')?.addEventListener('click', () => {
-        activeReportFilter = null;
-        document.getElementById('report-drilldown-card')?.classList.add('hidden');
-        document.querySelectorAll('.kpi-card-btn').forEach(b => {
-          b.style.borderColor = 'var(--border-subtle)';
+        // Email Report
+        document.getElementById('email-report-btn')?.addEventListener('click', () => {
+          const openItems = tasks.filter(t => !t.done).map((t, i) => `${i + 1}. [${t.priority}] ${t.text}`).join('\n');
+          const body = encodeURIComponent(`JM's Personal Assistant Report\n\nOpen Tasks (${tasks.filter(t => !t.done).length}):\n${openItems || 'None'}`);
+          window.location.href = `mailto:?subject=${encodeURIComponent('JM Assistant Task Report')}&body=${body}`;
         });
-      });
-    }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      handleURLTaskCapture();
-      startLiveClock();
-      bindEvents();
-      renderAll();
-      if (!prefs.setupDone) {
-        document.getElementById('setup-name').value = prefs.name || '';
-        document.getElementById('setup-modal').classList.remove('hidden');
+        // Backup JSON
+        document.getElementById('backup-json-btn')?.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({ tasks, notes, prefs }, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'jm_assistant_backup.json';
+          a.click();
+          showToast('Backup JSON downloaded');
+        });
       }
-    });
+
+      window.addEventListener('DOMContentLoaded', () => {
+        applyPrefs();
+        bindEvents();
+        initScribbleCanvas();
+        handleURLTaskCapture();
+        setWorkspaceMode('note');
+        renderAll();
+        try {
+          if (!localStorage.getItem(STORAGE_SETUP_DONE)) {
+            document.getElementById('setup-modal')?.classList.remove('hidden');
+          }
+        } catch {}
+      });
+    })();
   </script>
 </body>
 </html>
