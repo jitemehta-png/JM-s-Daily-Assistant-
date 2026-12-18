@@ -11,22 +11,52 @@
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
     :root {
-      --accent: #0f172a;
-      --accent-soft: #e2e8f0;
+      --accent: #4f46e5;
+      --accent-soft: #e0e7ff;
       --accent-text: #ffffff;
       --surface: #f8fafc;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
     }
-    [data-theme="indigo"] { --accent: #4f46e5; --accent-soft: #e0e7ff; --accent-text: #ffffff; }
-    [data-theme="emerald"] { --accent: #059669; --accent-soft: #d1fae5; --accent-text: #ffffff; }
-    [data-theme="rose"] { --accent: #e11d48; --accent-soft: #ffe4e6; --accent-text: #ffffff; }
-    [data-theme="amber"] { --accent: #d97706; --accent-soft: #fef3c7; --accent-text: #ffffff; }
-    [data-theme="slate"] { --accent: #0f172a; --accent-soft: #e2e8f0; --accent-text: #ffffff; }
+    [data-theme="indigo"] { --accent: #4f46e5; --accent-soft: #e0e7ff; }
+    [data-theme="emerald"] { --accent: #059669; --accent-soft: #d1fae5; }
+    [data-theme="rose"] { --accent: #e11d48; --accent-soft: #ffe4e6; }
+    [data-theme="amber"] { --accent: #d97706; --accent-soft: #fef3c7; }
+    [data-theme="slate"] { --accent: #0f172a; --accent-soft: #e2e8f0; }
+
+    /* 5 Distinct UI Styles */
+    body.style-modern { --surface: #f8fafc; --card-bg: #ffffff; --card-border: #e2e8f0; --text-main: #0f172a; --text-muted: #64748b; }
+    body.style-modern .card-ui { border-radius: 1.1rem; border: 1px solid var(--card-border); background: var(--card-bg); box-shadow: 0 3px 12px rgba(15,23,42,0.05); }
+
+    body.style-paper { --surface: #f6f1e9; --card-bg: #fffdf8; --card-border: #dfd3c3; --text-main: #2d241e; --text-muted: #7a6b5f; }
+    body.style-paper .card-ui { border-radius: 0.9rem; border: 1.5px solid #d6c5b3; background: var(--card-bg); box-shadow: 0 2px 0 rgba(139, 94, 60, 0.14); }
+    body.style-paper header, body.style-paper nav, body.style-paper footer { background: #fbf6ee !important; border-color: #dfd3c3 !important; }
+
+    body.style-dark { --surface: #111827; --card-bg: #1f2937; --card-border: #374151; --text-main: #f3f4f6; --text-muted: #9ca3af; background: #030712 !important; color: var(--text-main); }
+    body.style-dark .card-ui { border-radius: 1rem; border: 1px solid #374151; background: #1f2937; color: #f3f4f6; box-shadow: 0 4px 14px rgba(0,0,0,0.35); }
+    body.style-dark header, body.style-dark nav, body.style-dark footer, body.style-dark #options-dropdown,
+    body.style-dark .modal-surface { background: #1f2937 !important; border-color: #374151 !important; color: #f3f4f6 !important; }
+    body.style-dark input, body.style-dark textarea, body.style-dark select, body.style-dark .rich-editor {
+      background: #111827 !important; color: #f3f4f6 !important; border-color: #374151 !important;
+    }
+    body.style-dark .text-slate-900, body.style-dark .text-slate-800, body.style-dark .text-slate-700 { color: #f3f4f6 !important; }
+    body.style-dark .text-slate-600, body.style-dark .text-slate-500 { color: #9ca3af !important; }
+    body.style-dark .bg-slate-50, body.style-dark .bg-slate-100, body.style-dark .bg-slate-200\/80 { background: #111827 !important; }
+
+    body.style-classic { --surface: #f1f5f9; --card-bg: #ffffff; --card-border: #94a3b8; }
+    body.style-classic .card-ui { border-radius: 0.35rem; border: 1.5px solid #cbd5e1; background: #ffffff; box-shadow: none; }
+
+    body.style-compact { --surface: #f8fafc; --card-bg: #ffffff; --card-border: #e2e8f0; }
+    body.style-compact .card-ui { border-radius: 0.65rem; border: 1px solid #e2e8f0; background: #ffffff; padding: 0.55rem !important; box-shadow: none; }
+    body.style-compact main { gap: 0.5rem !important; }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background: #e2e8f0;
-      color: #0f172a;
+      color: var(--text-main);
       margin: 0;
       min-height: 100vh;
       display: flex;
@@ -41,37 +71,21 @@
       flex-direction: column;
       position: relative;
       box-shadow: 0 20px 50px rgba(15, 23, 42, 0.14);
+      transition: background 0.2s ease;
     }
     .accent-bg { background-color: var(--accent); color: var(--accent-text); }
     .accent-text { color: var(--accent); }
-    .accent-border { border-color: var(--accent); }
     .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent); }
 
-    .rich-editor {
-      min-height: 84px;
-      max-height: 260px;
-      overflow-y: auto;
-      outline: none;
-      line-height: 1.5;
-      transition: min-height 0.2s ease;
-    }
+    .rich-editor { min-height: 84px; max-height: 260px; overflow-y: auto; outline: none; line-height: 1.5; transition: min-height 0.2s ease; }
     .rich-editor.expanded { min-height: 175px; }
-    .rich-editor:empty:before {
-      content: attr(data-placeholder);
-      color: #94a3b8;
-      pointer-events: none;
-    }
+    .rich-editor:empty:before { content: attr(data-placeholder); color: #94a3b8; pointer-events: none; }
     .rich-editor ul, .note-body ul { list-style: disc; padding-left: 1.25rem; margin: 0.25rem 0; }
     .rich-editor ol, .note-body ol { list-style: decimal; padding-left: 1.25rem; margin: 0.25rem 0; }
     .font-note-sans { font-family: 'Plus Jakarta Sans', sans-serif; }
     .font-note-serif { font-family: Georgia, Cambria, serif; }
     .font-note-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-    .style-classic .card-ui { border-radius: 0.75rem; border: 1px solid #cbd5e1; box-shadow: none; }
-    .style-modern .card-ui { border-radius: 1.1rem; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
-
     #scribble-canvas { touch-action: none; cursor: crosshair; background: #ffffff; }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body data-theme="indigo" class="style-modern">
@@ -79,9 +93,7 @@
     <!-- HEADER -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shadow-sm font-extrabold text-sm tracking-tight">
-          JM
-        </div>
+        <div class="w-9 h-9 rounded-xl accent-bg flex items-center justify-center shadow-sm font-extrabold text-sm tracking-tight">JM</div>
         <div>
           <h1 class="text-sm font-extrabold leading-tight text-slate-900">JM's Personal Assistant</h1>
           <p id="header-date-sub" class="text-[11px] font-medium text-slate-500">Notes, Scribbles & Tasks</p>
@@ -94,7 +106,7 @@
           <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
           Options
         </button>
-        <div id="options-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5">
+        <div id="options-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-200 p-3 z-50 space-y-2.5">
           <div>
             <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">Color Theme</label>
             <select id="theme-select" class="w-full text-xs font-semibold border border-slate-200 rounded-lg px-2 py-1.5 bg-slate-50 outline-none">
@@ -105,34 +117,36 @@
               <option value="amber">Amber Warm</option>
             </select>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-xs font-semibold text-slate-600">UI Style</span>
-            <select id="style-select" class="text-xs font-semibold border border-slate-200 rounded-lg px-2 py-1 bg-slate-50 outline-none">
-              <option value="modern">Modern</option>
-              <option value="classic">Classic</option>
+          <div>
+            <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">UI Style & Look</label>
+            <select id="style-select" class="w-full text-xs font-semibold border border-slate-200 rounded-lg px-2 py-1.5 bg-slate-50 outline-none">
+              <option value="modern">Modern Glass (Default)</option>
+              <option value="paper">Paper / Warm Terracotta</option>
+              <option value="dark">Dark Executive</option>
+              <option value="classic">Classic Crisp Borders</option>
+              <option value="compact">Compact Dense</option>
             </select>
           </div>
           <label class="flex items-center justify-between text-xs font-semibold text-slate-600 cursor-pointer">
             <span>Alerts & Toasts</span>
             <input id="alerts-toggle" type="checkbox" checked class="accent-indigo-600 w-4 h-4 rounded" />
           </label>
-          <button type="button" id="copy-siri-url-btn" class="w-full text-left text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-slate-50 hover:bg-slate-100 border border-slate-200 flex items-center gap-1.5 text-slate-700">
-            <i data-lucide="mic" class="w-3.5 h-3.5 accent-text"></i>
-            Copy Siri Capture URL
-          </button>
 
-          <!-- CLOUD SYNC PANEL (FIREBASE) -->
-          <div id="jm-cloud-sync-panel" class="border-t border-slate-200 pt-2.5">
-            <div class="flex items-center justify-between text-xs mb-1.5">
+          <!-- CLOUD SYNC PANEL (FIREBASE PER-DOC) -->
+          <div id="jm-cloud-sync-panel" class="border-t border-slate-200 pt-2.5 space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
               <span class="font-bold text-slate-700 flex items-center gap-1">
                 <i data-lucide="cloud" class="w-3.5 h-3.5"></i> Cloud Sync
               </span>
               <span id="jm-sync-status" class="text-[11px] font-semibold text-slate-400">Local only</span>
             </div>
+            <button type="button" id="jm-force-sync-btn" onclick="window.jmPushAllLocal && window.jmPushAllLocal()" class="hidden w-full text-[11px] font-semibold py-1 px-2 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+              Sync Local Items Now
+            </button>
             <button type="button" id="jm-google-signin-btn" onclick="window.jmCloudSignIn && window.jmCloudSignIn()" class="w-full text-xs font-semibold py-1.5 px-2.5 rounded-lg bg-slate-900 text-white hover:bg-slate-800 transition">
               Sign in with Google
             </button>
-            <button type="button" id="jm-google-signout-btn" onclick="window.jmCloudSignOut && window.jmCloudSignOut()" class="hidden w-full text-xs font-semibold py-1.5 px-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition mt-1">
+            <button type="button" id="jm-google-signout-btn" onclick="window.jmCloudSignOut && window.jmCloudSignOut()" class="hidden w-full text-xs font-semibold py-1.5 px-2.5 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
               Sign out
             </button>
           </div>
@@ -142,7 +156,7 @@
 
     <!-- MAIN CONTENT -->
     <main class="flex-1 overflow-y-auto px-3.5 pt-3 pb-24 space-y-3">
-      <!-- TAB: WORKSPACE (UNIFIED NOTES + TASKS) -->
+      <!-- TAB: WORKSPACE -->
       <section id="tab-workspace" class="space-y-3">
         <!-- MODE SWITCHER -->
         <div class="grid grid-cols-2 gap-1 bg-slate-200/80 p-1 rounded-xl">
@@ -155,7 +169,7 @@
         </div>
 
         <!-- NOTE COMPOSER -->
-        <div id="note-composer-card" class="card-ui bg-white p-3 space-y-2.5">
+        <div id="note-composer-card" class="card-ui p-3 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <input id="inline-note-title" type="text" placeholder="Note heading / title (optional)" class="flex-1 text-xs font-bold text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 outline-none focus:border-indigo-400" />
             <button type="button" id="expand-note-btn" title="Full-screen editor" class="p-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-600">
@@ -163,7 +177,6 @@
             </button>
           </div>
 
-          <!-- RICH TOOLBAR -->
           <div class="flex items-center gap-1 flex-wrap bg-slate-50 border border-slate-200 rounded-lg p-1">
             <button type="button" data-cmd="bold" class="note-fmt-btn px-2 py-1 text-xs font-extrabold rounded hover:bg-slate-200">B</button>
             <button type="button" data-cmd="italic" class="note-fmt-btn px-2 py-1 text-xs italic font-semibold rounded hover:bg-slate-200">I</button>
@@ -179,11 +192,8 @@
           </div>
 
           <div id="inline-note-editor" contenteditable="true" data-placeholder="Start typing your note... (expands automatically)" class="rich-editor font-note-sans text-sm text-slate-800 bg-slate-50/70 border border-slate-200 rounded-xl p-2.5"></div>
-
-          <!-- PENDING ATTACHMENTS PREVIEW -->
           <div id="pending-note-attachments" class="flex flex-wrap gap-1.5 empty:hidden"></div>
 
-          <!-- ATTACH & ACTION BAR -->
           <div class="flex items-center justify-between gap-2 pt-0.5">
             <div class="flex items-center gap-1">
               <button type="button" id="note-open-scribble-btn" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
@@ -206,14 +216,13 @@
         </div>
 
         <!-- TASK COMPOSER -->
-        <div id="task-composer-card" class="hidden card-ui bg-white p-3 space-y-2.5">
+        <div id="task-composer-card" class="hidden card-ui p-3 space-y-2.5">
           <div class="relative">
-            <textarea id="task-input" rows="2" placeholder="Type a task (Ctrl/Cmd + Enter to add, plain Enter for new line)..." class="w-full text-sm text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200 rounded-xl p-2.5 outline-none focus:border-indigo-400 resize-none"></textarea>
+            <textarea id="task-input" rows="2" placeholder="Type a task (Ctrl/Cmd + Enter to add, plain Enter for new line)..." class="w-full text-sm text-slate-800 placeholder-slate-400 bg-slate-50 border border-slate-200 rounded-xl p-2.5 pr-10 outline-none focus:border-indigo-400 resize-none"></textarea>
             <button type="button" id="voice-dictate-btn" title="Voice input" class="absolute right-2 bottom-2 p-1.5 rounded-lg bg-white border border-slate-200 text-slate-600 hover:bg-slate-100">
               <i data-lucide="mic" class="w-3.5 h-3.5"></i>
             </button>
           </div>
-
           <div class="grid grid-cols-3 gap-1.5">
             <select id="task-scope" class="text-[11px] font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 outline-none">
               <option value="Work">Work</option>
@@ -226,9 +235,7 @@
             </select>
             <input id="task-due" type="datetime-local" class="text-[10px] font-semibold bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 outline-none" />
           </div>
-
           <div id="pending-task-attachments" class="flex flex-wrap gap-1.5 empty:hidden"></div>
-
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-1 flex-wrap">
               <button type="button" id="task-open-scribble-btn" class="px-2 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-semibold text-slate-700 flex items-center gap-1">
@@ -261,48 +268,44 @@
           </select>
         </div>
 
-        <!-- NOTES LIST (GROUPED BY DAY) -->
         <div id="notes-list-container" class="space-y-3"></div>
-
-        <!-- TASKS LIST -->
         <div id="tasks-list-container" class="hidden space-y-2"></div>
       </section>
 
       <!-- TAB: REPORTS -->
       <section id="tab-reports" class="hidden space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
-          <button type="button" data-kpi="all" class="kpi-card card-ui bg-white p-3 text-left hover:border-slate-400 transition">
+          <button type="button" data-kpi="all" class="kpi-card card-ui p-3 text-left hover:border-slate-400 transition">
             <p class="text-[11px] font-bold text-slate-400 uppercase">Total Tasks</p>
             <p id="kpi-total" class="text-2xl font-extrabold text-slate-900 mt-0.5">0</p>
           </button>
-          <button type="button" data-kpi="open" class="kpi-card card-ui bg-white p-3 text-left hover:border-slate-400 transition">
+          <button type="button" data-kpi="open" class="kpi-card card-ui p-3 text-left hover:border-slate-400 transition">
             <p class="text-[11px] font-bold text-slate-400 uppercase">Open</p>
             <p id="kpi-open" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
           </button>
-          <button type="button" data-kpi="done" class="kpi-card card-ui bg-white p-3 text-left hover:border-slate-400 transition">
+          <button type="button" data-kpi="done" class="kpi-card card-ui p-3 text-left hover:border-slate-400 transition">
             <p class="text-[11px] font-bold text-slate-400 uppercase">Done</p>
             <p id="kpi-done" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
           </button>
-          <button type="button" data-kpi="high" class="kpi-card card-ui bg-white p-3 text-left hover:border-slate-400 transition">
+          <button type="button" data-kpi="high" class="kpi-card card-ui p-3 text-left hover:border-slate-400 transition">
             <p class="text-[11px] font-bold text-slate-400 uppercase">High Priority</p>
             <p id="kpi-high" class="text-2xl font-extrabold text-rose-600 mt-0.5">0</p>
           </button>
         </div>
 
-        <!-- ACTIONS GRID (2-COLUMN, NO CLEAR ALL) -->
         <div class="grid grid-cols-2 gap-2">
-          <button type="button" id="export-ics-btn" class="card-ui bg-white py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:bg-slate-50">
+          <button type="button" id="export-ics-btn" class="card-ui py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:opacity-90">
             <i data-lucide="calendar-plus" class="w-4 h-4 accent-text"></i> Outlook (.ics)
           </button>
-          <button type="button" id="email-export-btn" class="card-ui bg-white py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:bg-slate-50">
+          <button type="button" id="email-export-btn" class="card-ui py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:opacity-90">
             <i data-lucide="mail" class="w-4 h-4 accent-text"></i> Email Summary
           </button>
-          <button type="button" id="backup-json-btn" class="card-ui bg-white py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:bg-slate-50 col-span-2">
+          <button type="button" id="backup-json-btn" class="card-ui py-2.5 px-3 text-xs font-bold text-slate-700 flex items-center justify-center gap-1.5 hover:opacity-90 col-span-2">
             <i data-lucide="download" class="w-4 h-4 accent-text"></i> Backup JSON (Notes & Tasks)
           </button>
         </div>
 
-        <div class="card-ui bg-white p-3">
+        <div class="card-ui p-3">
           <div class="flex items-center justify-between mb-2">
             <h3 id="drilldown-title" class="text-xs font-extrabold text-slate-800">Task Drill-Down (All)</h3>
             <span id="drilldown-count" class="text-[11px] font-semibold text-slate-400">0 items</span>
@@ -330,7 +333,7 @@
 
   <!-- MODAL: HD SCRIBBLE PAD -->
   <div id="scribble-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-[410px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
+    <div class="modal-surface w-full max-w-[410px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col">
       <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">HD Scribble Pad</h3>
         <button type="button" id="scribble-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -361,7 +364,7 @@
       <div class="p-2 bg-slate-100">
         <canvas id="scribble-canvas" class="w-full h-64 rounded-xl border border-slate-200 shadow-inner"></canvas>
       </div>
-      <div class="p-3 bg-white border-t border-slate-200 flex items-center justify-between gap-2">
+      <div class="p-3 border-t border-slate-200 flex items-center justify-between gap-2">
         <button type="button" id="scribble-clear-btn" class="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-100">Clear</button>
         <div class="flex items-center gap-1.5">
           <button type="button" id="scribble-save-note-btn" class="px-3 py-1.5 rounded-lg accent-bg text-xs font-bold">Save to Note</button>
@@ -373,7 +376,7 @@
 
   <!-- MODAL: FULL-SCREEN NOTE EDITOR -->
   <div id="fullscreen-note-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-2">
-    <div class="w-full max-w-[420px] h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div class="modal-surface w-full max-w-[420px] h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden">
       <div class="px-3.5 py-2.5 border-b border-slate-200 flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">Full Note Editor</h3>
         <button type="button" id="fs-note-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="minimize-2" class="w-4 h-4"></i></button>
@@ -391,7 +394,7 @@
 
   <!-- MODAL: EDIT NOTE -->
   <div id="edit-note-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
+    <div class="modal-surface w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">Edit Note</h3>
         <button type="button" id="edit-note-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -407,7 +410,7 @@
 
   <!-- MODAL: EDIT TASK -->
   <div id="edit-task-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
+    <div class="modal-surface w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">Edit Task</h3>
         <button type="button" id="edit-task-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
@@ -432,14 +435,13 @@
     </div>
   </div>
 
-  <!-- MODAL: INTELLIGENT NOTE TO TASK CONVERTER -->
+  <!-- MODAL: CONVERT NOTE TO TASK -->
   <div id="convert-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3">
-    <div class="w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
+    <div class="modal-surface w-full max-w-[400px] bg-white rounded-2xl shadow-2xl p-4 space-y-3">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold text-slate-800">Convert Note to Task(s)</h3>
         <button type="button" id="convert-close-btn" class="p-1 rounded-lg hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <p class="text-[11px] text-slate-500">Pick the lines you want to turn into tasks:</p>
       <div id="convert-items-list" class="max-h-44 overflow-y-auto space-y-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200"></div>
       <div class="grid grid-cols-2 gap-2">
         <select id="convert-scope" class="text-xs font-semibold bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5">
@@ -465,10 +467,10 @@
 
   <!-- MODAL: ONE-TIME SETUP -->
   <div id="setup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-[360px] bg-white rounded-2xl shadow-2xl p-5 space-y-3 text-center">
+    <div class="modal-surface w-full max-w-[360px] bg-white rounded-2xl shadow-2xl p-5 space-y-3 text-center">
       <div class="w-12 h-12 rounded-2xl accent-bg mx-auto flex items-center justify-center font-extrabold text-lg">JM</div>
       <h2 class="text-base font-extrabold text-slate-900">Welcome to JM's Personal Assistant</h2>
-      <p class="text-xs text-slate-500">Set your default color theme once—you can change it anytime from Options.</p>
+      <p class="text-xs text-slate-500">Pick your default theme and style once—change anytime from Options.</p>
       <select id="setup-theme-select" class="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 outline-none">
         <option value="indigo">Indigo Executive</option>
         <option value="slate">Slate Minimal</option>
@@ -476,40 +478,43 @@
         <option value="rose">Rose Accent</option>
         <option value="amber">Amber Warm</option>
       </select>
+      <select id="setup-style-select" class="w-full text-xs font-semibold border border-slate-200 rounded-xl px-3 py-2 bg-slate-50 outline-none">
+        <option value="modern">Modern Glass</option>
+        <option value="paper">Paper / Warm Terracotta</option>
+        <option value="dark">Dark Executive</option>
+        <option value="classic">Classic Crisp Borders</option>
+        <option value="compact">Compact Dense</option>
+      </select>
       <button type="button" id="setup-done-btn" class="w-full py-2.5 rounded-xl accent-bg text-xs font-bold">Start Using App</button>
     </div>
   </div>
 
-  <!-- TOAST -->
   <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-xl z-50"></div>
 
-  <!-- APP SCRIPT -->
+  <!-- APP LOGIC -->
   <script>
     const TASKS_KEY = "fieldpulse_tasks_v1";
     const NOTES_KEY = "jm_notes_v1";
     const PREFS_KEY = "jm_prefs_v1";
     const SETUP_KEY = "jm_setup_completed_v1";
 
-    let tasks = JSON.parse(localStorage.getItem(TASKS_KEY) || "[]");
-    let notes = JSON.parse(localStorage.getItem(NOTES_KEY) || "[]");
-    let prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{"theme":"indigo","style":"modern","alerts":true}');
-    let activeMode = "note";
-    let pendingNoteAttachments = [];
-    let pendingTaskAttachments = [];
-    let editingNoteId = null;
-    let editingTaskId = null;
-    let convertingNoteId = null;
-    let currentDrilldown = "all";
+    function safeParse(raw, fallback) {
+      try { return raw ? JSON.parse(raw) : fallback; } catch { return fallback; }
+    }
+
+    let tasks = safeParse(localStorage.getItem(TASKS_KEY), []);
+    let notes = safeParse(localStorage.getItem(NOTES_KEY), []);
+    let prefs = safeParse(localStorage.getItem(PREFS_KEY), { theme: "indigo", style: "modern", alerts: true });
+    let pendingNoteAttachments = [], pendingTaskAttachments = [];
+    let editingNoteId = null, editingTaskId = null, convertingNoteId = null, currentDrilldown = "all";
 
     const $ = (id) => document.getElementById(id);
 
     function showToast(msg) {
       if (!prefs.alerts) return;
-      const t = $("toast");
-      t.textContent = msg;
-      t.classList.remove("hidden");
+      const t = $("toast"); t.textContent = msg; t.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2300);
+      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
     }
 
     function escapeHtml(str) {
@@ -517,42 +522,36 @@
     }
 
     function formatStamp(ts) {
-      const d = new Date(ts || Date.now());
-      return d.toLocaleString("en-IN", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+      return new Date(ts || Date.now()).toLocaleString("en-IN", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
     }
 
     function toLocalDateTimeInput(d) {
-      const pad = (n) => String(n).padStart(2, "0");
-      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
     }
 
     function ensureFutureDateTime(val) {
-      const now = new Date();
-      now.setSeconds(0, 0);
       if (!val) return null;
+      const now = new Date(); now.setSeconds(0, 0);
       const picked = new Date(val);
       if (isNaN(picked.getTime())) return null;
-      if (picked <= now) {
-        picked.setDate(picked.getDate() + 1);
-        showToast("Past slot rolled forward to tomorrow");
-      }
+      if (picked <= now) { picked.setDate(picked.getDate() + 1); showToast("Past slot rolled to tomorrow"); }
       return picked.toISOString();
     }
 
-    function saveTasks() { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); }
-    function saveNotes() { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); }
+    function saveTasksLocal() { localStorage.setItem(TASKS_KEY, JSON.stringify(tasks)); }
+    function saveNotesLocal() { localStorage.setItem(NOTES_KEY, JSON.stringify(notes)); }
     function savePrefs() { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); }
 
     function applyPrefs() {
       document.body.setAttribute("data-theme", prefs.theme || "indigo");
-      document.body.className = prefs.style === "classic" ? "style-classic" : "style-modern";
+      document.body.className = `style-${prefs.style || "modern"}`;
       $("theme-select").value = prefs.theme || "indigo";
       $("style-select").value = prefs.style || "modern";
       $("alerts-toggle").checked = prefs.alerts !== false;
     }
 
     function setMode(mode) {
-      activeMode = mode;
       const isNote = mode === "note";
       $("mode-note-btn").className = `py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${isNote ? "bg-white shadow text-slate-900" : "text-slate-600"}`;
       $("mode-task-btn").className = `py-2 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition ${!isNote ? "bg-white shadow text-slate-900" : "text-slate-600"}`;
@@ -565,19 +564,11 @@
     }
 
     function renderPendingAttachments(list, containerId, target) {
-      const box = $(containerId);
-      box.innerHTML = list.map((att, idx) => {
-        if (att.type === "image" || att.type === "scribble") {
-          return `<div class="relative inline-flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-lg p-1">
-            <img src="${att.data}" class="w-10 h-10 object-cover rounded" />
-            <button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-[10px] font-bold text-rose-600 px-1">×</button>
-          </div>`;
-        }
-        return `<div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold">
-          <span>${escapeHtml(att.name)}</span>
-          <button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-rose-600 font-bold">×</button>
-        </div>`;
-      }).join("");
+      $(containerId).innerHTML = list.map((att, idx) =>
+        (att.type === "image" || att.type === "scribble")
+          ? `<div class="relative inline-flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-lg p-1"><img src="${att.data}" class="w-10 h-10 object-cover rounded" /><button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-[10px] font-bold text-rose-600 px-1">×</button></div>`
+          : `<div class="inline-flex items-center gap-1.5 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-[11px] font-semibold"><span>${escapeHtml(att.name)}</span><button type="button" onclick="removePendingAtt('${target}', ${idx})" class="text-rose-600 font-bold">×</button></div>`
+      ).join("");
     }
     window.removePendingAtt = (target, idx) => {
       if (target === "note") { pendingNoteAttachments.splice(idx, 1); renderPendingAttachments(pendingNoteAttachments, "pending-note-attachments", "note"); }
@@ -586,31 +577,30 @@
 
     function renderAttachmentsHtml(atts) {
       if (!atts || !atts.length) return "";
-      return `<div class="flex flex-wrap gap-1.5 mt-2">${atts.map((a) => {
-        if (a.type === "image" || a.type === "scribble") {
-          return `<img src="${a.data}" alt="${escapeHtml(a.name || "scribble")}" class="max-h-36 rounded-lg border border-slate-200 bg-white" />`;
-        }
-        return `<a href="${a.data}" download="${escapeHtml(a.name || "file")}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-200">📎 ${escapeHtml(a.name || "Attachment")}</a>`;
-      }).join("")}</div>`;
+      return `<div class="flex flex-wrap gap-1.5 mt-2">${atts.map((a) =>
+        (a.type === "image" || a.type === "scribble")
+          ? `<img src="${a.data}" alt="${escapeHtml(a.name || "scribble")}" class="max-h-36 rounded-lg border border-slate-200 bg-white" />`
+          : `<a href="${a.data}" download="${escapeHtml(a.name || "file")}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-200">📎 ${escapeHtml(a.name || "Attachment")}</a>`
+      ).join("")}</div>`;
     }
 
     function renderNotes() {
       const q = ($("search-input").value || "").trim().toLowerCase();
       const filtered = notes.filter((n) => !q || (n.title || "").toLowerCase().includes(q) || (n.html || "").toLowerCase().includes(q));
       if (!filtered.length) {
-        $("notes-list-container").innerHTML = `<div class="card-ui bg-white p-6 text-center text-xs text-slate-400">No notes yet. Start typing or tap Scribble above.</div>`;
+        $("notes-list-container").innerHTML = `<div class="card-ui p-6 text-center text-xs text-slate-400">No notes yet. Start typing or tap Scribble above.</div>`;
         return;
       }
       const groups = {};
-      filtered.sort((a, b) => b.createdAt - a.createdAt).forEach((n) => {
-        const day = new Date(n.createdAt).toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+      filtered.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).forEach((n) => {
+        const day = new Date(n.createdAt || Date.now()).toLocaleDateString("en-IN", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
         (groups[day] = groups[day] || []).push(n);
       });
       $("notes-list-container").innerHTML = Object.entries(groups).map(([day, items]) => `
         <div class="space-y-2">
           <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 px-1">${escapeHtml(day)}</div>
           ${items.map((n) => `
-            <article onclick="openEditNote('${n.id}')" class="card-ui bg-white p-3 cursor-pointer hover:border-slate-300 transition">
+            <article onclick="openEditNote('${n.id}')" class="card-ui p-3 cursor-pointer hover:border-slate-300 transition">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   ${n.title ? `<h4 class="text-xs font-extrabold text-slate-900 mb-0.5">${escapeHtml(n.title)}</h4>` : ""}
@@ -618,15 +608,13 @@
                 </div>
                 <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
                   <button type="button" onclick="openConvertModal('${n.id}')" class="px-2 py-1 rounded-lg accent-soft-bg text-[10px] font-bold">To Task</button>
-                  <button type="button" onclick="deleteNote('${n.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" title="Delete">✕</button>
+                  <button type="button" onclick="deleteNote('${n.id}')" class="p-1 rounded-lg text-slate-400 hover:text-rose-600" title="Delete">✕</button>
                 </div>
               </div>
               ${n.html ? `<div class="note-body font-note-${n.font || "sans"} text-xs text-slate-700 mt-1.5 whitespace-pre-wrap">${n.html}</div>` : ""}
               ${renderAttachmentsHtml(n.attachments)}
-            </article>
-          `).join("")}
-        </div>
-      `).join("");
+            </article>`).join("")}
+        </div>`).join("");
     }
     window.renderNotes = renderNotes;
 
@@ -639,15 +627,14 @@
         if (filter === "done") return t.done;
         if (filter === "high") return t.priority === "High";
         return true;
-      }).sort((a, b) => b.createdAt - a.createdAt);
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 
       if (!filtered.length) {
-        $("tasks-list-container").innerHTML = `<div class="card-ui bg-white p-6 text-center text-xs text-slate-400">No tasks match your view.</div>`;
+        $("tasks-list-container").innerHTML = `<div class="card-ui p-6 text-center text-xs text-slate-400">No tasks match your view.</div>`;
         return;
       }
-
       $("tasks-list-container").innerHTML = filtered.map((t) => `
-        <article onclick="openEditTask('${t.id}')" class="card-ui bg-white p-3 cursor-pointer hover:border-slate-300 transition ${t.done ? "opacity-65" : ""}">
+        <article onclick="openEditTask('${t.id}')" class="card-ui p-3 cursor-pointer hover:border-slate-300 transition ${t.done ? "opacity-65" : ""}">
           <div class="flex items-start gap-2.5">
             <input type="checkbox" ${t.done ? "checked" : ""} onclick="event.stopPropagation(); toggleTask('${t.id}')" class="mt-0.5 w-4 h-4 accent-indigo-600 cursor-pointer" />
             <div class="flex-1 min-w-0">
@@ -662,21 +649,15 @@
             </div>
             <button type="button" onclick="event.stopPropagation(); deleteTask('${t.id}')" class="p-1 text-slate-400 hover:text-rose-600">✕</button>
           </div>
-        </article>
-      `).join("");
+        </article>`).join("");
     }
     window.renderTasks = renderTasks;
 
     function renderReports() {
-      const total = tasks.length;
-      const done = tasks.filter((t) => t.done).length;
-      const open = total - done;
-      const high = tasks.filter((t) => t.priority === "High").length;
-      $("kpi-total").textContent = total;
-      $("kpi-open").textContent = open;
-      $("kpi-done").textContent = done;
-      $("kpi-high").textContent = high;
-
+      $("kpi-total").textContent = tasks.length;
+      $("kpi-open").textContent = tasks.filter((t) => !t.done).length;
+      $("kpi-done").textContent = tasks.filter((t) => t.done).length;
+      $("kpi-high").textContent = tasks.filter((t) => t.priority === "High").length;
       const list = tasks.filter((t) => {
         if (currentDrilldown === "open") return !t.done;
         if (currentDrilldown === "done") return t.done;
@@ -686,28 +667,44 @@
       $("drilldown-title").textContent = `Task Drill-Down (${currentDrilldown.toUpperCase()})`;
       $("drilldown-count").textContent = `${list.length} item${list.length === 1 ? "" : "s"}`;
       $("report-drilldown-list").innerHTML = list.length
-        ? list.map((t) => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-            <span class="${t.done ? "line-through text-slate-400" : "text-slate-800"} font-medium truncate">${escapeHtml(t.text)}</span>
-            <span class="text-[10px] font-bold text-slate-500 shrink-0">${escapeHtml(t.priority)}</span>
-          </div>`).join("")
+        ? list.map((t) => `<div class="p-2 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2"><span class="${t.done ? "line-through text-slate-400" : "text-slate-800"} font-medium truncate">${escapeHtml(t.text)}</span><span class="text-[10px] font-bold text-slate-500 shrink-0">${escapeHtml(t.priority)}</span></div>`).join("")
         : `<p class="text-slate-400 text-center py-3">No items in this bucket.</p>`;
     }
     window.renderReports = renderReports;
 
-    // CRUD
+    // CRUD (wired to per-document cloud hooks)
     function addNote(title, html, font, attachments) {
-      notes.unshift({ id: "n_" + Date.now(), title: (title || "").trim(), html: html || "", font: font || "sans", attachments: attachments || [], createdAt: Date.now() });
-      saveNotes(); renderNotes(); showToast("Note saved");
+      const item = { id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), title: (title || "").trim(), html: html || "", font: font || "sans", attachments: attachments || [], createdAt: Date.now() };
+      notes.unshift(item); saveNotesLocal(); renderNotes();
+      window.jmSyncNote?.(item);
+      showToast("Note saved");
     }
     function addTask(text, scope, priority, dueVal, attachments) {
       const clean = (text || "").trim();
       if (!clean && !(attachments && attachments.length)) return;
-      tasks.unshift({ id: "t_" + Date.now(), text: clean || "Attached item", scope: scope || "Work", priority: priority || "Medium", due: ensureFutureDateTime(dueVal), done: false, attachments: attachments || [], createdAt: Date.now() });
-      saveTasks(); renderTasks(); renderReports(); showToast("Task added");
+      const item = { id: "t_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6), text: clean || "Attached item", scope: scope || "Work", priority: priority || "Medium", due: ensureFutureDateTime(dueVal), done: false, attachments: attachments || [], createdAt: Date.now() };
+      tasks.unshift(item); saveTasksLocal(); renderTasks(); renderReports();
+      window.jmSyncTask?.(item);
+      showToast("Task added");
     }
-    window.toggleTask = (id) => { const t = tasks.find((x) => x.id === id); if (!t) return; t.done = !t.done; t.updatedAt = Date.now(); saveTasks(); renderTasks(); renderReports(); };
-    window.deleteTask = (id) => { tasks = tasks.filter((x) => x.id !== id); saveTasks(); renderTasks(); renderReports(); showToast("Task deleted"); };
-    window.deleteNote = (id) => { notes = notes.filter((x) => x.id !== id); saveNotes(); renderNotes(); showToast("Note deleted"); };
+    window.toggleTask = (id) => {
+      const t = tasks.find((x) => x.id === id); if (!t) return;
+      t.done = !t.done; t.updatedAt = Date.now();
+      saveTasksLocal(); renderTasks(); renderReports();
+      window.jmSyncTask?.(t);
+    };
+    window.deleteTask = (id) => {
+      tasks = tasks.filter((x) => x.id !== id);
+      saveTasksLocal(); renderTasks(); renderReports();
+      window.jmDeleteTask?.(id);
+      showToast("Task deleted");
+    };
+    window.deleteNote = (id) => {
+      notes = notes.filter((x) => x.id !== id);
+      saveNotesLocal(); renderNotes();
+      window.jmDeleteNote?.(id);
+      showToast("Note deleted");
+    };
 
     window.openEditNote = (id) => {
       const n = notes.find((x) => x.id === id); if (!n) return;
@@ -725,19 +722,18 @@
       const tmp = document.createElement("div"); tmp.innerHTML = n.html || "";
       const plainLines = (tmp.innerText || n.title || "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
       const lines = plainLines.length ? plainLines : [n.title || "Follow up on note"];
-      $("convert-items-list").innerHTML = lines.map((l, i) => `
-        <label class="flex items-start gap-2 text-xs text-slate-700 bg-white p-2 rounded-lg border border-slate-200 cursor-pointer">
-          <input type="checkbox" checked value="${escapeHtml(l)}" class="convert-line-cb mt-0.5 w-4 h-4 accent-indigo-600" />
-          <span>${escapeHtml(l)}</span>
-        </label>`).join("");
+      $("convert-items-list").innerHTML = lines.map((l) => `<label class="flex items-start gap-2 text-xs text-slate-700 bg-white p-2 rounded-lg border border-slate-200 cursor-pointer"><input type="checkbox" checked value="${escapeHtml(l)}" class="convert-line-cb mt-0.5 w-4 h-4 accent-indigo-600" /><span>${escapeHtml(l)}</span></label>`).join("");
       $("convert-modal").classList.remove("hidden");
     };
 
-    // SCRIBBLE CANVAS (HIGH-DPI + SMOOTH + ERASER + MULTI-COLOR)
-    let scribbleTarget = "note";
+    // Expose state setters for Firebase real-time listener
+    window.__jmApplyRemoteNotes = (remoteNotes) => { notes = remoteNotes; saveNotesLocal(); renderNotes(); };
+    window.__jmApplyRemoteTasks = (remoteTasks) => { tasks = remoteTasks; saveTasksLocal(); renderTasks(); renderReports(); };
+    window.__jmGetLocalData = () => ({ tasks, notes });
+
+    // HIGH-DPI SCRIBBLE PAD (COMPRESSED JPEG ON WHITE BG)
     let isDrawing = false, scribbleTool = "pen", penColor = "#0f172a", lastX = 0, lastY = 0;
-    const canvas = $("scribble-canvas");
-    const ctx = canvas.getContext("2d");
+    const canvas = $("scribble-canvas"), ctx = canvas.getContext("2d");
 
     function initScribbleCanvas() {
       const rect = canvas.getBoundingClientRect();
@@ -745,28 +741,28 @@
       canvas.width = Math.max(300, rect.width) * dpr;
       canvas.height = Math.max(240, rect.height) * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, rect.width, rect.height);
       ctx.lineCap = "round"; ctx.lineJoin = "round";
+    }
+    function exportScribbleDataUrl() {
+      return canvas.toDataURL("image/jpeg", 0.72);
     }
     function getPos(e) {
       const r = canvas.getBoundingClientRect();
       const p = e.touches ? e.touches[0] : e;
       return { x: p.clientX - r.left, y: p.clientY - r.top };
     }
-    function startDraw(e) {
-      e.preventDefault(); isDrawing = true;
-      const p = getPos(e); lastX = p.x; lastY = p.y;
-    }
+    function startDraw(e) { e.preventDefault(); isDrawing = true; const p = getPos(e); lastX = p.x; lastY = p.y; }
     function moveDraw(e) {
       if (!isDrawing) return; e.preventDefault();
       const p = getPos(e);
-      ctx.globalCompositeOperation = scribbleTool === "eraser" ? "destination-out" : "source-over";
-      ctx.strokeStyle = penColor;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = scribbleTool === "eraser" ? "#ffffff" : penColor;
       ctx.lineWidth = Number($("scribble-size").value || 4);
-      ctx.beginPath();
-      ctx.moveTo(lastX, lastY);
+      ctx.beginPath(); ctx.moveTo(lastX, lastY);
       ctx.quadraticCurveTo(lastX, lastY, (lastX + p.x) / 2, (lastY + p.y) / 2);
-      ctx.stroke();
-      lastX = p.x; lastY = p.y;
+      ctx.stroke(); lastX = p.x; lastY = p.y;
     }
     function endDraw() { isDrawing = false; }
 
@@ -777,63 +773,33 @@
     canvas.addEventListener("touchmove", moveDraw, { passive: false });
     window.addEventListener("touchend", endDraw);
 
-    function openScribble(target) {
-      scribbleTarget = target;
-      $("scribble-modal").classList.remove("hidden");
-      setTimeout(initScribbleCanvas, 30);
-    }
-
-    // FILE HELPERS
     function handleFileSelect(input, list, containerId, target) {
       const file = input.files && input.files[0]; if (!file) return;
+      if (file.size > 650 * 1024) { showToast("Keep files under 650 KB for fast cloud sync"); input.value = ""; return; }
       const reader = new FileReader();
       reader.onload = (ev) => {
-        const type = file.type.startsWith("image/") ? "image" : "file";
-        list.push({ type, name: file.name, data: ev.target.result });
+        list.push({ type: file.type.startsWith("image/") ? "image" : "file", name: file.name, data: ev.target.result });
         renderPendingAttachments(list, containerId, target);
       };
-      reader.readAsDataURL(file);
-      input.value = "";
+      reader.readAsDataURL(file); input.value = "";
     }
 
-    // SIRI URL AUTO-CAPTURE
-    function handleURLTaskCapture() {
-      const params = new URLSearchParams(window.location.search);
-      const t = params.get("task");
-      if (t) {
-        addTask(t, params.get("scope") || "Work", params.get("priority") || "Medium", params.get("due") || "", []);
-        setMode("task");
-        window.history.replaceState({}, document.title, window.location.pathname);
-      }
-    }
-
-    // INIT & BIND EVENTS
     document.addEventListener("DOMContentLoaded", () => {
       $("header-date-sub").textContent = new Date().toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
       applyPrefs();
       if (!localStorage.getItem(SETUP_KEY)) $("setup-modal").classList.remove("hidden");
-      setMode("note");
-      renderNotes(); renderTasks(); renderReports();
-      handleURLTaskCapture();
-      lucide.createIcons();
+      setMode("note"); renderNotes(); renderTasks(); renderReports(); lucide.createIcons();
 
-      // Options menu
       $("options-menu-btn").onclick = (e) => { e.stopPropagation(); $("options-dropdown").classList.toggle("hidden"); };
       document.addEventListener("click", (e) => { if (!e.target.closest("#options-dropdown") && !e.target.closest("#options-menu-btn")) $("options-dropdown").classList.add("hidden"); });
       $("theme-select").onchange = (e) => { prefs.theme = e.target.value; savePrefs(); applyPrefs(); };
-      $("style-select").onchange = (e) => { prefs.style = e.target.value; savePrefs(); applyPrefs(); };
+      $("style-select").onchange = (e) => { prefs.style = e.target.value; savePrefs(); applyPrefs(); showToast("UI style updated"); };
       $("alerts-toggle").onchange = (e) => { prefs.alerts = e.target.checked; savePrefs(); };
-      $("copy-siri-url-btn").onclick = () => {
-        const url = `${window.location.origin}${window.location.pathname}?task=`;
-        navigator.clipboard?.writeText(url);
-        showToast("Siri URL copied!");
-      };
       $("setup-done-btn").onclick = () => {
-        prefs.theme = $("setup-theme-select").value; savePrefs(); applyPrefs();
-        localStorage.setItem(SETUP_KEY, "1"); $("setup-modal").classList.add("hidden");
+        prefs.theme = $("setup-theme-select").value; prefs.style = $("setup-style-select").value;
+        savePrefs(); applyPrefs(); localStorage.setItem(SETUP_KEY, "1"); $("setup-modal").classList.add("hidden");
       };
 
-      // Mode & tabs
       $("mode-note-btn").onclick = () => setMode("note");
       $("mode-task-btn").onclick = () => setMode("task");
       document.querySelectorAll(".nav-tab-btn").forEach((btn) => {
@@ -849,7 +815,6 @@
         };
       });
 
-      // Rich editor formatting & auto-expand
       document.querySelectorAll(".note-fmt-btn").forEach((btn) => {
         btn.onclick = () => { $("inline-note-editor").focus(); document.execCommand(btn.dataset.cmd, false, null); };
       });
@@ -862,14 +827,12 @@
         pendingNoteAttachments = []; renderPendingAttachments([], "pending-note-attachments", "note");
       };
       $("inline-note-save-btn").onclick = () => {
-        const html = $("inline-note-editor").innerHTML.trim();
-        const title = $("inline-note-title").value.trim();
+        const html = $("inline-note-editor").innerHTML.trim(), title = $("inline-note-title").value.trim();
         if (!html && !title && !pendingNoteAttachments.length) return showToast("Write a note first");
         addNote(title, html, $("inline-note-font").value, [...pendingNoteAttachments]);
         $("inline-note-clear-btn").click();
       };
 
-      // Full-screen note modal
       $("expand-note-btn").onclick = () => { $("fs-note-title").value = $("inline-note-title").value; $("fs-note-editor").innerHTML = $("inline-note-editor").innerHTML; $("fullscreen-note-modal").classList.remove("hidden"); };
       $("fs-note-close-btn").onclick = $("fs-note-cancel-btn").onclick = () => $("fullscreen-note-modal").classList.add("hidden");
       $("fs-note-save-btn").onclick = () => {
@@ -878,7 +841,6 @@
         $("inline-note-clear-btn").click(); $("fullscreen-note-modal").classList.add("hidden");
       };
 
-      // Task controls
       $("add-task-btn").onclick = () => {
         addTask($("task-input").value, $("task-scope").value, $("task-priority").value, $("task-due").value, [...pendingTaskAttachments]);
         $("task-input").value = ""; $("task-due").value = ""; pendingTaskAttachments = []; renderPendingAttachments([], "pending-task-attachments", "task");
@@ -887,7 +849,6 @@
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); $("add-task-btn").click(); }
       });
 
-      // Voice dictation
       $("voice-dictate-btn").onclick = () => {
         const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (!SR) return showToast("Voice input not supported on this browser");
@@ -896,52 +857,44 @@
         rec.start(); showToast("Listening...");
       };
 
-      // Search & Filter
       $("search-input").oninput = () => { renderNotes(); renderTasks(); };
       $("task-filter").onchange = renderTasks;
-
-      // Attachments & Scribble triggers
       $("note-photo-input").onchange = (e) => handleFileSelect(e.target, pendingNoteAttachments, "pending-note-attachments", "note");
       $("note-file-input").onchange = (e) => handleFileSelect(e.target, pendingNoteAttachments, "pending-note-attachments", "note");
       $("task-photo-input").onchange = (e) => handleFileSelect(e.target, pendingTaskAttachments, "pending-task-attachments", "task");
       $("task-file-input").onchange = (e) => handleFileSelect(e.target, pendingTaskAttachments, "pending-task-attachments", "task");
-      $("note-open-scribble-btn").onclick = () => openScribble("note");
-      $("task-open-scribble-btn").onclick = () => openScribble("task");
+      $("note-open-scribble-btn").onclick = () => { $("scribble-modal").classList.remove("hidden"); setTimeout(initScribbleCanvas, 30); };
+      $("task-open-scribble-btn").onclick = () => { $("scribble-modal").classList.remove("hidden"); setTimeout(initScribbleCanvas, 30); };
 
-      // Scribble controls
       $("scribble-close-btn").onclick = () => $("scribble-modal").classList.add("hidden");
-      $("scribble-clear-btn").onclick = () => ctx.clearRect(0, 0, canvas.width, canvas.height);
+      $("scribble-clear-btn").onclick = () => initScribbleCanvas();
       $("tool-pen-btn").onclick = () => { scribbleTool = "pen"; $("tool-pen-btn").className = "px-2.5 py-1 rounded-lg text-[11px] font-bold accent-bg"; $("tool-eraser-btn").className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700"; };
       $("tool-eraser-btn").onclick = () => { scribbleTool = "eraser"; $("tool-eraser-btn").className = "px-2.5 py-1 rounded-lg text-[11px] font-bold accent-bg"; $("tool-pen-btn").className = "px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-700"; };
-      document.querySelectorAll(".pen-color-btn").forEach((b) => {
-        b.onclick = () => { penColor = b.dataset.color; scribbleTool = "pen"; $("scribble-custom-color").value = penColor; };
-      });
+      document.querySelectorAll(".pen-color-btn").forEach((b) => { b.onclick = () => { penColor = b.dataset.color; scribbleTool = "pen"; $("scribble-custom-color").value = penColor; }; });
       $("scribble-custom-color").oninput = (e) => { penColor = e.target.value; scribbleTool = "pen"; };
       $("scribble-save-note-btn").onclick = () => {
-        const data = canvas.toDataURL("image/png");
-        addNote("Scribble", "", "sans", [{ type: "scribble", name: "scribble.png", data }]);
-        ctx.clearRect(0, 0, canvas.width, canvas.height); $("scribble-modal").classList.add("hidden");
+        addNote("Scribble", "", "sans", [{ type: "scribble", name: "scribble.jpg", data: exportScribbleDataUrl() }]);
+        $("scribble-modal").classList.add("hidden");
       };
       $("scribble-save-task-btn").onclick = () => {
-        const data = canvas.toDataURL("image/png");
-        pendingTaskAttachments.push({ type: "scribble", name: "scribble.png", data });
+        pendingTaskAttachments.push({ type: "scribble", name: "scribble.jpg", data: exportScribbleDataUrl() });
         renderPendingAttachments(pendingTaskAttachments, "pending-task-attachments", "task");
-        setMode("task"); ctx.clearRect(0, 0, canvas.width, canvas.height); $("scribble-modal").classList.add("hidden");
+        setMode("task"); $("scribble-modal").classList.add("hidden");
       };
 
-      // Edit Note / Task / Convert Modals
       $("edit-note-close-btn").onclick = $("edit-note-cancel-btn").onclick = () => $("edit-note-modal").classList.add("hidden");
       $("edit-note-save-btn").onclick = () => {
         const n = notes.find((x) => x.id === editingNoteId); if (!n) return;
         n.title = $("edit-note-title").value.trim(); n.html = $("edit-note-body").innerHTML; n.updatedAt = Date.now();
-        saveNotes(); renderNotes(); $("edit-note-modal").classList.add("hidden"); showToast("Note updated");
+        saveNotesLocal(); renderNotes(); window.jmSyncNote?.(n); $("edit-note-modal").classList.add("hidden"); showToast("Note updated");
       };
       $("edit-task-close-btn").onclick = $("edit-task-cancel-btn").onclick = () => $("edit-task-modal").classList.add("hidden");
       $("edit-task-save-btn").onclick = () => {
         const t = tasks.find((x) => x.id === editingTaskId); if (!t) return;
         t.text = $("edit-task-text").value.trim(); t.scope = $("edit-task-scope").value; t.priority = $("edit-task-priority").value;
         if ($("edit-task-due").value) t.due = ensureFutureDateTime($("edit-task-due").value);
-        t.updatedAt = Date.now(); saveTasks(); renderTasks(); renderReports(); $("edit-task-modal").classList.add("hidden"); showToast("Task updated");
+        t.updatedAt = Date.now(); saveTasksLocal(); renderTasks(); renderReports(); window.jmSyncTask?.(t);
+        $("edit-task-modal").classList.add("hidden"); showToast("Task updated");
       };
       $("convert-close-btn").onclick = $("convert-cancel-btn").onclick = () => $("convert-modal").classList.add("hidden");
       $("convert-confirm-btn").onclick = () => {
@@ -952,7 +905,6 @@
         $("convert-modal").classList.add("hidden"); showToast(`${selected.length} task(s) created`);
       };
 
-      // Reports KPI & exports
       document.querySelectorAll(".kpi-card").forEach((c) => { c.onclick = () => { currentDrilldown = c.dataset.kpi; renderReports(); }; });
       $("backup-json-btn").onclick = () => {
         const blob = new Blob([JSON.stringify({ tasks, notes, exportedAt: new Date().toISOString() }, null, 2)], { type: "application/json" });
@@ -975,11 +927,11 @@
     });
   </script>
 
-  <!-- FIREBASE CLOUD SYNC (v13.5.1) -->
+  <!-- FIREBASE PER-DOCUMENT CLOUD SYNC (v13.5.1) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBLAd_Os8lSfbmLkqo5n1fA55tY8v1QnXI",
@@ -994,61 +946,82 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    getRedirectResult(auth).catch(() => {});
 
-    let currentUser = null, unsubscribeSync = null, isApplyingRemote = false;
+    let currentUser = null, unsubTasks = null, unsubNotes = null;
     const setStatus = (txt, cls) => {
       const el = document.getElementById("jm-sync-status");
       if (el) { el.textContent = txt; el.className = `text-[11px] font-semibold ${cls}`; }
     };
 
-    window.jmPushToCloud = async () => {
-      if (!currentUser || isApplyingRemote) return;
-      try {
-        setStatus("Syncing...", "text-amber-600");
-        await setDoc(doc(db, "users", currentUser.uid, "appData", "state"), {
-          tasks: localStorage.getItem("fieldpulse_tasks_v1") || "[]",
-          notes: localStorage.getItem("jm_notes_v1") || "[]",
-          updatedAt: Date.now()
-        }, { merge: true });
-        setStatus("Synced", "text-emerald-600");
-      } catch (e) {
-        console.error(e); setStatus("Sync error", "text-rose-600");
-      }
+    window.jmSyncTask = async (task) => {
+      if (!currentUser || !task?.id) return;
+      try { setStatus("Syncing...", "text-amber-600"); await setDoc(doc(db, "users", currentUser.uid, "tasks", task.id), task, { merge: true }); setStatus(`Synced (${currentUser.email.split("@")[0]})`, "text-emerald-600"); }
+      catch (e) { console.error("Task sync error:", e); setStatus("Sync error", "text-rose-600"); }
+    };
+    window.jmDeleteTask = async (id) => {
+      if (!currentUser || !id) return;
+      try { await deleteDoc(doc(db, "users", currentUser.uid, "tasks", id)); } catch (e) { console.error(e); }
+    };
+    window.jmSyncNote = async (note) => {
+      if (!currentUser || !note?.id) return;
+      try { setStatus("Syncing...", "text-amber-600"); await setDoc(doc(db, "users", currentUser.uid, "notes", note.id), note, { merge: true }); setStatus(`Synced (${currentUser.email.split("@")[0]})`, "text-emerald-600"); }
+      catch (e) { console.error("Note sync error:", e); setStatus("Sync error", "text-rose-600"); }
+    };
+    window.jmDeleteNote = async (id) => {
+      if (!currentUser || !id) return;
+      try { await deleteDoc(doc(db, "users", currentUser.uid, "notes", id)); } catch (e) { console.error(e); }
     };
 
-    const origSetItem = localStorage.setItem.bind(localStorage);
-    localStorage.setItem = function (k, v) {
-      origSetItem(k, v);
-      if (!isApplyingRemote && (k === "fieldpulse_tasks_v1" || k === "jm_notes_v1")) window.jmPushToCloud();
+    window.jmPushAllLocal = async () => {
+      if (!currentUser) return;
+      const { tasks: localTasks, notes: localNotes } = window.__jmGetLocalData();
+      setStatus("Uploading...", "text-amber-600");
+      for (const t of localTasks) await window.jmSyncTask(t);
+      for (const n of localNotes) await window.jmSyncNote(n);
+      setStatus(`Synced (${currentUser.email.split("@")[0]})`, "text-emerald-600");
     };
 
     window.jmCloudSignIn = async () => {
       try { await signInWithPopup(auth, provider); }
-      catch (e) { console.error(e); setStatus("Sign-in failed", "text-rose-600"); }
+      catch (err) {
+        if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(auth, provider);
+        } else {
+          console.error(err); setStatus("Sign-in failed", "text-rose-600");
+        }
+      }
     };
     window.jmCloudSignOut = () => signOut(auth);
 
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && currentUser) setStatus(`Synced (${currentUser.email.split("@")[0]})`, "text-emerald-600");
+    });
+
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
-      if (unsubscribeSync) { unsubscribeSync(); unsubscribeSync = null; }
+      if (unsubTasks) { unsubTasks(); unsubTasks = null; }
+      if (unsubNotes) { unsubNotes(); unsubNotes = null; }
       const inBtn = document.getElementById("jm-google-signin-btn");
       const outBtn = document.getElementById("jm-google-signout-btn");
+      const forceBtn = document.getElementById("jm-force-sync-btn");
       if (!user) {
         setStatus("Local only", "text-slate-400");
-        inBtn?.classList.remove("hidden"); outBtn?.classList.add("hidden");
+        inBtn?.classList.remove("hidden"); outBtn?.classList.add("hidden"); forceBtn?.classList.add("hidden");
         return;
       }
       setStatus("Connecting...", "text-amber-600");
-      inBtn?.classList.add("hidden"); outBtn?.classList.remove("hidden");
+      inBtn?.classList.add("hidden"); outBtn?.classList.remove("hidden"); forceBtn?.classList.remove("hidden");
 
-      unsubscribeSync = onSnapshot(doc(db, "users", user.uid, "appData", "state"), (snap) => {
-        if (!snap.exists()) { window.jmPushToCloud(); return; }
-        const data = snap.data();
-        isApplyingRemote = true;
-        if (data.tasks !== undefined) { origSetItem("fieldpulse_tasks_v1", data.tasks); tasks = JSON.parse(data.tasks || "[]"); }
-        if (data.notes !== undefined) { origSetItem("jm_notes_v1", data.notes); notes = JSON.parse(data.notes || "[]"); }
-        isApplyingRemote = false;
-        window.renderTasks?.(); window.renderNotes?.(); window.renderReports?.();
+      unsubTasks = onSnapshot(collection(db, "users", user.uid, "tasks"), (snap) => {
+        const list = snap.docs.map((d) => d.data());
+        window.__jmApplyRemoteTasks(list);
+        setStatus(`Synced (${user.email.split("@")[0]})`, "text-emerald-600");
+      }, () => setStatus("Offline", "text-rose-600"));
+
+      unsubNotes = onSnapshot(collection(db, "users", user.uid, "notes"), (snap) => {
+        const list = snap.docs.map((d) => d.data());
+        window.__jmApplyRemoteNotes(list);
         setStatus(`Synced (${user.email.split("@")[0]})`, "text-emerald-600");
       }, () => setStatus("Offline", "text-rose-600"));
     });
