@@ -746,13 +746,13 @@
     let recordingChunks = [];
     let recordingTarget = null;
 
-    // Editable Vector Ink state
+    // Vector Scribble state
     let scribbleTarget = "note";
-    let editingInkContext = null; // { targetType: 'note'|'task'|'pending-note'|'pending-task'|'edit-note', ownerId, attIndex }
+    let editingInkContext = null;
     let vectorStrokes = [];
     let redoStack = [];
-    let activeStroke = null;
     let isDrawing = false;
+    let activeStroke = null;
     let scribbleTool = "pen";
     let penColor = "#0f172a";
     let paperTemplate = "blank";
@@ -764,10 +764,11 @@
     function showToast(msg) {
       if (!prefs.alerts) return;
       const t = $("toast");
+      if (!t) return;
       t.textContent = msg;
       t.classList.remove("hidden");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2600);
+      window.__toastTimer = setTimeout(() => t.classList.add("hidden"), 2400);
     }
 
     function escapeHtml(str) {
@@ -776,16 +777,53 @@
       }[m]));
     }
 
-    function formatStamp(ts) {
-      return new Date(ts || Date.now()).toLocaleString("en-IN", {
-        weekday: "short", day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit"
-      }).replace(",", "");
-    }
-
     function formatShortStamp(ts) {
       return new Date(ts || Date.now()).toLocaleString("en-IN", {
-        weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit"
+        day: "numeric", month: "short", hour: "numeric", minute: "2-digit"
       });
+    }
+
+    // Format compact stamp for revision logs: "Sat, 19 Dec 2026 • 9:10 PM"
+    function formatRevisionStamp(ts) {
+      const d = new Date(ts || Date.now());
+      const datePart = d.toLocaleDateString("en-IN", {
+        weekday: "short", day: "numeric", month: "short", year: "numeric"
+      }).replace(",", "");
+      const timePart = d.toLocaleTimeString("en-IN", {
+        hour: "numeric", minute: "2-digit"
+      });
+      return `${datePart} • ${timePart}`;
+    }
+
+    // Strict active-item helpers so archived items NEVER leak into Dashboard, KPIs, Search, or Reports
+    function getArchivedOriginalIds() {
+      const set = new Set();
+      (archive || []).forEach((a) => {
+        if (a?.payload?.id) set.add(a.payload.id);
+      });
+      return set;
+    }
+
+    function getActiveNotes() {
+      const archivedIds = getArchivedOriginalIds();
+      return (notes || []).filter((n) => n && n.id && !n.archived && !archivedIds.has(n.id));
+    }
+
+    function getActiveTasks() {
+      const archivedIds = getArchivedOriginalIds();
+      return (tasks || []).filter((t) => t && t.id && !t.archived && !archivedIds.has(t.id));
+    }
+
+    function recordNoteRevision(note) {
+      if (!note) return;
+      const now = Date.now();
+      note.updatedAt = now;
+      if (!Array.isArray(note.revisions)) note.revisions = [];
+      note.revisions.push({ ts: now, label: formatRevisionStamp(now) });
+      // Keep the latest 25 revisions to keep Firestore documents lightweight
+      if (note.revisions.length > 25) {
+        note.revisions = note.revisions.slice(-25);
+      }
     }
 
     function toLocalDateTimeInput(d) {
@@ -906,7 +944,8 @@
 
     function renderNotes() {
       const q = ($("search-input").value || "").trim().toLowerCase();
-      const filtered = notes.filter((n) => !q || (n.title || "").toLowerCase().includes(q) || (n.html || "").toLowerCase().includes(q));
+      const activeNotes = getActiveNotes();
+      const filtered = activeNotes.filter((n) => !q || (n.title || "").toLowerCase().includes(q) || (n.html || "").toLowerCase().includes(q));
       if (!filtered.length) {
         $("notes-list-container").innerHTML = `<div class="card-ui p-6 text-center text-xs text-slate-400">No notes yet. Start typing, record a voice note, or tap Ink / Scribble above.</div>`;
         return;
@@ -920,12 +959,26 @@
         <div class="space-y-2.5">
           <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 px-1">${escapeHtml(day)}</div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-          ${items.map((n) => `
+          ${items.map((n) => {
+            const revList = Array.isArray(n.revisions) ? n.revisions : [];
+            const lastRevLabel = n.updatedAt
+              ? (revList.length ? revList[revList.length - 1].label : formatRevisionStamp(n.updatedAt))
+              : "";
+            const revHistoryHtml = revList.length > 0
+              ? `<details class="mt-1.5 text-[10px] text-slate-500" onclick="event.stopPropagation()">
+                   <summary class="cursor-pointer font-semibold hover:text-indigo-600 select-none">Revision log (${revList.length})</summary>
+                   <ul class="mt-1 pl-3 list-disc space-y-0.5 text-[10px] text-slate-400">
+                     ${revList.slice().reverse().map((r) => `<li>Edited: ${escapeHtml(r.label || formatRevisionStamp(r.ts))}</li>`).join("")}
+                   </ul>
+                 </details>`
+              : "";
+            return `
             <article onclick="openEditNote('${n.id}')" class="card-ui p-3 cursor-pointer hover:border-slate-300 transition flex flex-col">
               <div class="flex items-start justify-between gap-2">
                 <div class="min-w-0 flex-1">
                   ${n.title ? `<h4 class="text-xs sm:text-sm font-extrabold text-slate-900 mb-0.5">${escapeHtml(n.title)}</h4>` : ""}
-                  <p class="text-[10px] font-medium text-slate-400">${formatStamp(n.createdAt)}${n.updatedAt ? ` • Edited: ${formatShortStamp(n.updatedAt)}` : ""}</p>
+                  <p class="text-[10px] font-medium text-slate-400">${formatRevisionStamp(n.createdAt)}</p>
+                  ${lastRevLabel ? `<p class="text-[10px] font-semibold text-indigo-600 mt-0.5">Edited: ${escapeHtml(lastRevLabel)}</p>` : ""}
                 </div>
                 <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
                   <button type="button" onclick="openConvertModal('${n.id}')" class="px-2 py-1 rounded-lg accent-soft-bg text-[10px] font-bold">To Task</button>
@@ -934,7 +987,9 @@
               </div>
               ${n.html ? `<div class="note-body font-note-${n.font || "sans"} text-xs text-slate-700 mt-1.5 whitespace-pre-wrap">${n.html}</div>` : ""}
               ${renderAttachmentsHtml(n.attachments, "note", n.id)}
-            </article>`).join("")}
+              ${revHistoryHtml}
+            </article>`;
+          }).join("")}
           </div>
         </div>`).join("");
     }
@@ -943,7 +998,8 @@
     function renderTasks() {
       const q = ($("search-input").value || "").trim().toLowerCase();
       const filter = $("task-filter").value;
-      const filtered = tasks.filter((t) => {
+      const activeTasks = getActiveTasks();
+      const filtered = activeTasks.filter((t) => {
         if (q && !(t.text || "").toLowerCase().includes(q)) return false;
         if (filter === "open") return !t.done;
         if (filter === "done") return t.done;
@@ -965,7 +1021,7 @@
                 <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${escapeHtml(t.scope || "Work")}</span>
                 <span class="px-1.5 py-0.5 rounded ${t.priority === "High" ? "bg-rose-100 text-rose-700" : t.priority === "Low" ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700"}">${escapeHtml(t.priority || "Medium")}</span>
                 ${t.due ? `<span class="text-indigo-600">Due: ${formatShortStamp(t.due)}</span>` : ""}
-                <span class="text-slate-400 font-medium">${formatStamp(t.createdAt)}${t.updatedAt ? ` • Edited: ${formatShortStamp(t.updatedAt)}` : ""}</span>
+                <span class="text-slate-400 font-medium">${formatRevisionStamp(t.createdAt)}${t.updatedAt ? ` • Edited: ${formatShortStamp(t.updatedAt)}` : ""}</span>
               </div>
               ${renderAttachmentsHtml(t.attachments, "task", t.id)}
             </div>
@@ -995,11 +1051,13 @@
     window.renderArchive = renderArchive;
 
     function renderReports() {
-      $("kpi-total").textContent = tasks.length;
-      $("kpi-open").textContent = tasks.filter((t) => !t.done).length;
-      $("kpi-done").textContent = tasks.filter((t) => t.done).length;
-      $("kpi-high").textContent = tasks.filter((t) => t.priority === "High").length;
-      const list = tasks.filter((t) => {
+      // Strictly exclude archived items from all KPI cards and drill-down reports
+      const activeTasks = getActiveTasks();
+      $("kpi-total").textContent = activeTasks.length;
+      $("kpi-open").textContent = activeTasks.filter((t) => !t.done).length;
+      $("kpi-done").textContent = activeTasks.filter((t) => t.done).length;
+      $("kpi-high").textContent = activeTasks.filter((t) => t.priority === "High").length;
+      const list = activeTasks.filter((t) => {
         if (currentDrilldown === "open") return !t.done;
         if (currentDrilldown === "done") return t.done;
         if (currentDrilldown === "high") return t.priority === "High";
@@ -1024,13 +1082,15 @@
 
     // CRUD + SOFT DELETE TO ARCHIVE
     function addNote(title, html, font, attachments) {
+      const now = Date.now();
       const item = {
-        id: "n_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+        id: "n_" + now + "_" + Math.random().toString(36).slice(2, 6),
         title: (title || "").trim(),
         html: html || "",
         font: font || "sans",
         attachments: attachments || [],
-        createdAt: Date.now()
+        revisions: [],
+        createdAt: now
       };
       notes.unshift(item); saveNotesLocal(); renderNotes(); window.jmSyncNote?.(item); showToast("Note saved");
     }
@@ -1063,10 +1123,13 @@
       const entry = archive.find((x) => x.id === archId); if (!entry) return;
       archive = archive.filter((x) => x.id !== archId);
       saveArchiveLocal(); window.jmDeleteArchive?.(archId);
+      const restored = { ...entry.payload, archived: false };
       if (entry.type === "note") {
-        notes.unshift(entry.payload); saveNotesLocal(); renderNotes(); window.jmSyncNote?.(entry.payload);
+        notes = notes.filter((n) => n.id !== restored.id);
+        notes.unshift(restored); saveNotesLocal(); renderNotes(); window.jmSyncNote?.(restored);
       } else {
-        tasks.unshift(entry.payload); saveTasksLocal(); renderTasks(); window.jmSyncTask?.(entry.payload);
+        tasks = tasks.filter((t) => t.id !== restored.id);
+        tasks.unshift(restored); saveTasksLocal(); renderTasks(); window.jmSyncTask?.(restored);
       }
       renderReports(); showToast(`${entry.type === "note" ? "Note" : "Task"} restored`);
     };
@@ -1504,7 +1567,7 @@
         n.html = $("edit-note-body").innerHTML;
         n.font = $("edit-note-font").value;
         n.attachments = [...editNoteAttachments];
-        n.updatedAt = Date.now();
+        recordNoteRevision(n);
         saveNotesLocal(); renderNotes(); window.jmSyncNote?.(n);
         $("edit-note-modal").classList.add("hidden"); showToast("Note updated");
       };
@@ -1560,7 +1623,7 @@
         if (editingInkContext) {
           if (editingInkContext.targetType === "note") {
             const n = notes.find((x) => x.id === editingInkContext.ownerId);
-            if (n) { n.attachments[editingInkContext.attIdx] = inkAtt; n.updatedAt = Date.now(); saveNotesLocal(); renderNotes(); window.jmSyncNote?.(n); }
+            if (n) { n.attachments[editingInkContext.attIdx] = inkAtt; recordNoteRevision(n); saveNotesLocal(); renderNotes(); window.jmSyncNote?.(n); }
           } else if (editingInkContext.targetType === "task") {
             const t = tasks.find((x) => x.id === editingInkContext.ownerId);
             if (t) { t.attachments[editingInkContext.attIdx] = inkAtt; t.updatedAt = Date.now(); saveTasksLocal(); renderTasks(); window.jmSyncTask?.(t); }
@@ -1739,6 +1802,12 @@
       if (!user) {
         setStatus("Local only", "text-slate-400");
         inBtn?.classList.remove("hidden"); outBtn?.classList.add("hidden"); forceBtn?.classList.add("hidden");
+        return;
+      }
+      // Strict client-side email restriction
+      if (user.email !== "jncmehta@gmail.com") {
+        setStatus("Unauthorized email", "text-rose-600");
+        signOut(auth);
         return;
       }
       setStatus("Connecting...", "text-amber-600");
