@@ -367,9 +367,42 @@
     function loadState() {
       try {
         const raw = localStorage.getItem(STORE_KEY);
-        if (!raw) return structuredClone(defaultState);
-        const parsed = JSON.parse(raw);
-        return { ...defaultState, ...parsed, notes: parsed.notes || [], tasks: parsed.tasks || [], archive: parsed.archive || [] };
+        const base = raw ? { ...defaultState, ...JSON.parse(raw) } : structuredClone(defaultState);
+        base.notes = base.notes || [];
+        base.tasks = base.tasks || [];
+        base.archive = base.archive || [];
+
+        // Auto-recover older notes/tasks from any previous localStorage key
+        let recovered = 0;
+        const mergeArr = (target, incoming, key = "id") => {
+          if (!Array.isArray(incoming)) return;
+          const seen = new Set(target.map((x) => x && x[key]).filter(Boolean));
+          incoming.forEach((item) => {
+            if (!item || typeof item !== "object") return;
+            const id = item[key] || item.createdAt || JSON.stringify(item).slice(0, 40);
+            if (!seen.has(id)) {
+              target.push(item);
+              seen.add(id);
+              recovered++;
+            }
+          });
+        };
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k || k === STORE_KEY) continue;
+          try {
+            const val = JSON.parse(localStorage.getItem(k) || "");
+            if (val && typeof val === "object") {
+              mergeArr(base.tasks, val.tasks, "id");
+              mergeArr(base.notes, val.notes, "id");
+              mergeArr(base.archive, val.archive, "archivedAt");
+            }
+          } catch {}
+        }
+        if (recovered > 0) {
+          setTimeout(() => window.showToast?.(`Recovered ${recovered} older item(s)!`), 600);
+        }
+        return base;
       } catch {
         return structuredClone(defaultState);
       }
@@ -1156,7 +1189,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, doc, getDoc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBLAd_Os8lSfbmLkqo5n1fA55tY8v1QnXI",
@@ -1272,6 +1305,16 @@
         const items = snap.docs.map((d) => d.data());
         window.jmMergeCloudState?.(null, null, items);
       }, onErr("archive")));
+
+      // Also check legacy single-document storage at users/{uid}
+      getDoc(doc(db, "users", currentUid)).then((snap) => {
+        if (!snap.exists()) return;
+        const d = snap.data() || {};
+        if (d.tasks || d.notes || d.archive) {
+          window.jmMergeCloudState?.(d.tasks || null, d.notes || null, d.archive || null);
+          window.showToast?.("Merged legacy cloud backup!");
+        }
+      }).catch(() => {});
     });
 
     $id("btn-cloud-signin")?.addEventListener("click", async () => {
