@@ -1623,7 +1623,8 @@
         ].join("\n");
 
         const subject = `JM Assistant Summary — ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`;
-        const mailtoUrl = `mailto:jncmehta@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        const recipient = window.__jmCurrentUserEmail || "";
+        const mailtoUrl = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
         if (mailtoUrl.length > 1900) {
           const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
@@ -1632,7 +1633,7 @@
           a.download = "jm_assistant_summary.txt";
           a.click();
           showToast("Summary is long — downloaded jm_assistant_summary.txt to attach");
-          window.location.href = `mailto:jncmehta@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Please find the full Tasks & Notes summary attached (jm_assistant_summary.txt).")}`;
+          window.location.href = `mailto:${encodeURIComponent(recipient)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Please find the full Tasks & Notes summary attached (jm_assistant_summary.txt).")}`;
         } else {
           window.location.href = mailtoUrl;
           showToast("Opening email draft with Tasks & Notes");
@@ -1670,6 +1671,7 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
     let currentUser = null, unsubTasks = null, unsubNotes = null, unsubArchive = null;
     const setStatus = (txt, cls) => {
@@ -1794,6 +1796,7 @@
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
+      window.__jmCurrentUserEmail = user?.email || "";
       if (unsubTasks) { unsubTasks(); unsubTasks = null; }
       if (unsubNotes) { unsubNotes(); unsubNotes = null; }
       if (unsubArchive) { unsubArchive(); unsubArchive = null; }
@@ -1803,12 +1806,6 @@
       if (!user) {
         setStatus("Local only", "text-slate-400");
         inBtn?.classList.remove("hidden"); outBtn?.classList.add("hidden"); forceBtn?.classList.add("hidden");
-        return;
-      }
-      if ((user.email || "").toLowerCase() !== "jncmehta@gmail.com") {
-        setStatus("Unauthorized email", "text-rose-600");
-        window.showToast?.(`Unauthorized email: ${user.email}`);
-        signOut(auth);
         return;
       }
       setStatus("Connecting...", "text-amber-600");
