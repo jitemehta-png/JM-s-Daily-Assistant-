@@ -1124,11 +1124,22 @@
     function renderAll() { renderFocusStrip(); renderTasks(); renderNotes(); if (!$("view-reports").classList.contains("hidden")) renderReports(); }
     renderAll();
 
-    // ==================== CLOUD SYNC HOOKS (READY FOR FIREBASE CONFIG) ====================
+    // ==================== CLOUD SYNC SAFE MERGE HOOKS ====================
+    function mergeById(localArr, remoteArr, idKey = "id") {
+      const map = new Map();
+      (localArr || []).forEach((item) => { if (item && item[idKey]) map.set(item[idKey], item); });
+      (remoteArr || []).forEach((item) => { if (item && item[idKey]) map.set(item[idKey], item); });
+      return Array.from(map.values()).sort((a, b) => {
+        const ta = new Date(b.createdAt || b.archivedAt || 0).getTime();
+        const tb = new Date(a.createdAt || a.archivedAt || 0).getTime();
+        return ta - tb;
+      });
+    }
+
     window.jmMergeCloudState = (remoteTasks, remoteNotes, remoteArchive) => {
-      if (Array.isArray(remoteTasks)) state.tasks = remoteTasks;
-      if (Array.isArray(remoteNotes)) state.notes = remoteNotes;
-      if (Array.isArray(remoteArchive)) state.archive = remoteArchive;
+      if (Array.isArray(remoteTasks)) state.tasks = mergeById(state.tasks, remoteTasks, "id");
+      if (Array.isArray(remoteNotes)) state.notes = mergeById(state.notes, remoteNotes, "id");
+      if (Array.isArray(remoteArchive)) state.archive = mergeById(state.archive, remoteArchive, "archivedAt");
       saveState();
       renderAll();
     };
@@ -1147,8 +1158,6 @@
     import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-    // REPLACE THESE VALUES WITH YOUR REAL FIREBASE PROJECT CONFIG:
-    // Firebase Console -> Project Settings -> General -> Your apps -> Web app
     const firebaseConfig = {
       apiKey: "AIzaSyBLAd_Os8lSfbmLkqo5n1fA55tY8v1QnXI",
       authDomain: "jm-s-personal-assistant.firebaseapp.com",
@@ -1159,8 +1168,6 @@
     };
 
     const $id = (id) => document.getElementById(id);
-    const isConfigured = firebaseConfig.apiKey && !firebaseConfig.apiKey.startsWith("YOUR_");
-
     const setStatus = (msg, cls = "text-slate-500") => {
       const el = $id("cloud-status");
       if (!el) return;
@@ -1168,121 +1175,122 @@
       el.className = `text-[10px] font-medium mt-0.5 truncate ${cls}`;
     };
 
-    if (!isConfigured) {
-      setStatus("Local Mode (Add Firebase config)", "text-amber-600");
-      $id("btn-cloud-signin")?.addEventListener("click", () => {
-        window.showToast?.("Add your real Firebase config in the module script first");
-      });
-    } else {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const db = getFirestore(app);
-      const provider = new GoogleAuthProvider();
-      provider.setCustomParameters({ prompt: "select_account" });
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
 
-      let currentUid = null;
-      let unsubs = [];
+    let currentUid = null;
+    let unsubs = [];
+    const clearUnsubs = () => { unsubs.forEach((u) => u()); unsubs = []; };
 
-      const clearUnsubs = () => { unsubs.forEach((u) => u()); unsubs = []; };
+    window._jmCloudSyncTask = async (t) => {
+      if (!currentUid || !t?.id) return;
+      try { await setDoc(doc(db, "users", currentUid, "tasks", t.id), t); }
+      catch (err) { window.showToast?.(`Task sync error: ${err?.code || err?.message}`); }
+    };
+    window._jmCloudDeleteTask = async (id) => {
+      if (!currentUid || !id) return;
+      try { await deleteDoc(doc(db, "users", currentUid, "tasks", id)); } catch {}
+    };
+    window._jmCloudSyncNote = async (n) => {
+      if (!currentUid || !n?.id) return;
+      try { await setDoc(doc(db, "users", currentUid, "notes", n.id), n); }
+      catch (err) { window.showToast?.(`Note sync error: ${err?.code || err?.message}`); }
+    };
+    window._jmCloudDeleteNote = async (id) => {
+      if (!currentUid || !id) return;
+      try { await deleteDoc(doc(db, "users", currentUid, "notes", id)); } catch {}
+    };
+    window._jmCloudSyncArchive = async (a) => {
+      if (!currentUid || !a?.archivedAt) return;
+      try { await setDoc(doc(db, "users", currentUid, "archive", a.archivedAt.replace(/[^a-zA-Z0-9]/g, "_")), a); } catch {}
+    };
+    window._jmCloudDeleteArchive = async (archivedAt) => {
+      if (!currentUid || !archivedAt) return;
+      try { await deleteDoc(doc(db, "users", currentUid, "archive", archivedAt.replace(/[^a-zA-Z0-9]/g, "_"))); } catch {}
+    };
 
-      window._jmCloudSyncTask = async (t) => {
-        if (!currentUid || !t?.id) return;
-        try { await setDoc(doc(db, "users", currentUid, "tasks", t.id), t); } catch {}
-      };
-      window._jmCloudDeleteTask = async (id) => {
-        if (!currentUid || !id) return;
-        try { await deleteDoc(doc(db, "users", currentUid, "tasks", id)); } catch {}
-      };
-      window._jmCloudSyncNote = async (n) => {
-        if (!currentUid || !n?.id) return;
-        try { await setDoc(doc(db, "users", currentUid, "notes", n.id), n); } catch {}
-      };
-      window._jmCloudDeleteNote = async (id) => {
-        if (!currentUid || !id) return;
-        try { await deleteDoc(doc(db, "users", currentUid, "notes", id)); } catch {}
-      };
-      window._jmCloudSyncArchive = async (a) => {
-        if (!currentUid || !a?.archivedAt) return;
-        try { await setDoc(doc(db, "users", currentUid, "archive", a.archivedAt.replace(/[^a-zA-Z0-9]/g, "_")), a); } catch {}
-      };
-      window._jmCloudDeleteArchive = async (archivedAt) => {
-        if (!currentUid || !archivedAt) return;
-        try { await deleteDoc(doc(db, "users", currentUid, "archive", archivedAt.replace(/[^a-zA-Z0-9]/g, "_"))); } catch {}
-      };
-
-      const pushAllLocal = async () => {
-        if (!currentUid) return;
-        const st = window.jmGetLocalState?.() || { tasks: [], notes: [], archive: [] };
-        setStatus("Syncing...", "text-blue-600");
-        try {
-          await Promise.all([
-            ...st.tasks.map((t) => window._jmCloudSyncTask(t)),
-            ...st.notes.map((n) => window._jmCloudSyncNote(n)),
-            ...st.archive.map((a) => window._jmCloudSyncArchive(a))
-          ]);
-          setStatus("Cloud Synced", "text-emerald-600");
-          window.showToast?.("All local items synced to Google Cloud!");
-        } catch {
-          setStatus("Sync error", "text-rose-600");
-          window.showToast?.("Could not sync items");
-        }
-      };
-
-      getRedirectResult(auth).catch(() => {});
-
-      onAuthStateChanged(auth, (user) => {
-        clearUnsubs();
-        if (!user) {
-          currentUid = null;
-          window.jmCurrentUserEmail = "";
-          setStatus("Local Mode", "text-slate-500");
-          $id("auth-user-pill")?.classList.add("hidden");
-          $id("btn-cloud-signin")?.classList.remove("hidden");
-          $id("btn-cloud-sync-all")?.classList.add("hidden");
-          $id("btn-cloud-signout")?.classList.add("hidden");
-          return;
-        }
-        currentUid = user.uid;
-        window.jmCurrentUserEmail = user.email || "";
+    const pushAllLocal = async () => {
+      if (!currentUid) return;
+      const st = window.jmGetLocalState?.() || { tasks: [], notes: [], archive: [] };
+      setStatus("Syncing...", "text-blue-600");
+      try {
+        await Promise.all([
+          ...st.tasks.map((t) => window._jmCloudSyncTask(t)),
+          ...st.notes.map((n) => window._jmCloudSyncNote(n)),
+          ...st.archive.map((a) => window._jmCloudSyncArchive(a))
+        ]);
         setStatus("Cloud Synced", "text-emerald-600");
-        const pill = $id("auth-user-pill");
-        if (pill) { pill.textContent = user.email || user.displayName || "Signed in"; pill.classList.remove("hidden"); }
-        $id("btn-cloud-signin")?.classList.add("hidden");
-        $id("btn-cloud-sync-all")?.classList.remove("hidden");
-        $id("btn-cloud-signout")?.classList.remove("hidden");
+        window.showToast?.("All local items synced to Google Cloud!");
+      } catch (err) {
+        setStatus("Sync error", "text-rose-600");
+        window.showToast?.(`Sync failed: ${err?.code || err?.message}`);
+      }
+    };
 
-        unsubs.push(onSnapshot(collection(db, "users", currentUid, "tasks"), (snap) => {
-          const items = snap.docs.map((d) => d.data());
-          if (items.length) window.jmMergeCloudState?.(items, null, null);
-        }));
-        unsubs.push(onSnapshot(collection(db, "users", currentUid, "notes"), (snap) => {
-          const items = snap.docs.map((d) => d.data());
-          if (items.length) window.jmMergeCloudState?.(null, items, null);
-        }));
-        unsubs.push(onSnapshot(collection(db, "users", currentUid, "archive"), (snap) => {
-          const items = snap.docs.map((d) => d.data());
-          if (items.length) window.jmMergeCloudState?.(null, null, items);
-        }));
-      });
+    getRedirectResult(auth).catch(() => {});
 
-      $id("btn-cloud-signin")?.addEventListener("click", async () => {
-        try {
-          await signInWithPopup(auth, provider);
-          window.showToast?.("Signed in with Google!");
-        } catch (err) {
-          if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
-            await signInWithRedirect(auth, provider);
-          } else {
-            window.showToast?.(`Sign-in error: ${err?.code || err?.message}`);
-          }
+    onAuthStateChanged(auth, (user) => {
+      clearUnsubs();
+      if (!user) {
+        currentUid = null;
+        window.jmCurrentUserEmail = "";
+        setStatus("Local Mode", "text-slate-500");
+        $id("auth-user-pill")?.classList.add("hidden");
+        $id("btn-cloud-signin")?.classList.remove("hidden");
+        $id("btn-cloud-sync-all")?.classList.add("hidden");
+        $id("btn-cloud-signout")?.classList.add("hidden");
+        return;
+      }
+      currentUid = user.uid;
+      window.jmCurrentUserEmail = user.email || "";
+      setStatus("Cloud Synced", "text-emerald-600");
+      const pill = $id("auth-user-pill");
+      if (pill) { pill.textContent = user.email || user.displayName || "Signed in"; pill.classList.remove("hidden"); }
+      $id("btn-cloud-signin")?.classList.add("hidden");
+      $id("btn-cloud-sync-all")?.classList.remove("hidden");
+      $id("btn-cloud-signout")?.classList.remove("hidden");
+
+      const onErr = (label) => (err) => {
+        setStatus("Read error", "text-rose-600");
+        window.showToast?.(`Cloud ${label} error: ${err?.code || err?.message}`);
+      };
+
+      unsubs.push(onSnapshot(collection(db, "users", currentUid, "tasks"), (snap) => {
+        const items = snap.docs.map((d) => d.data());
+        window.jmMergeCloudState?.(items, null, null);
+      }, onErr("tasks")));
+
+      unsubs.push(onSnapshot(collection(db, "users", currentUid, "notes"), (snap) => {
+        const items = snap.docs.map((d) => d.data());
+        window.jmMergeCloudState?.(null, items, null);
+      }, onErr("notes")));
+
+      unsubs.push(onSnapshot(collection(db, "users", currentUid, "archive"), (snap) => {
+        const items = snap.docs.map((d) => d.data());
+        window.jmMergeCloudState?.(null, null, items);
+      }, onErr("archive")));
+    });
+
+    $id("btn-cloud-signin")?.addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, provider);
+        window.showToast?.("Signed in with Google!");
+      } catch (err) {
+        if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(auth, provider);
+        } else {
+          window.showToast?.(`Sign-in error: ${err?.code || err?.message}`);
         }
-      });
-      $id("btn-cloud-sync-all")?.addEventListener("click", pushAllLocal);
-      $id("btn-cloud-signout")?.addEventListener("click", async () => {
-        await signOut(auth);
-        window.showToast?.("Signed out");
-      });
-    }
+      }
+    });
+    $id("btn-cloud-sync-all")?.addEventListener("click", pushAllLocal);
+    $id("btn-cloud-signout")?.addEventListener("click", async () => {
+      await signOut(auth);
+      window.showToast?.("Signed out");
+    });
   </script>
 </body>
 </html>
