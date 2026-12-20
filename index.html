@@ -1563,8 +1563,54 @@
         const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "jm_assistant_backup.json"; a.click();
       };
       $("email-export-btn").onclick = () => {
-        const body = getActiveTasks().map((t) => `[${t.done ? "x" : " "}] (${t.priority}) ${t.text}`).join("\n");
-        window.location.href = `mailto:jncmehta@gmail.com?subject=${encodeURIComponent("JM Tasks Summary")}&body=${encodeURIComponent(body)}`;
+        const activeTasks = getActiveTasks();
+        const activeNotes = getActiveNotes();
+
+        const taskLines = activeTasks.length
+          ? activeTasks.map((t) => {
+              const tags = (t.tags || []).length ? ` [${t.tags.map((g) => "#" + g).join(" ")}]` : "";
+              const due = t.due ? ` | Due: ${formatShortStamp(t.due)}` : "";
+              return `[${t.done ? "x" : " "}] (${t.priority || "Medium"}) ${t.text}${tags}${due}`;
+            })
+          : ["(No active tasks)"];
+
+        const noteLines = activeNotes.length
+          ? activeNotes.map((n, i) => {
+              const tmp = document.createElement("div");
+              tmp.innerHTML = n.html || "";
+              const plain = (tmp.innerText || "").trim();
+              const title = n.title ? `${n.title}` : `Note #${i + 1}`;
+              const tags = (n.tags || []).length ? ` [${n.tags.map((g) => "#" + g).join(" ")}]` : "";
+              const attCount = (n.attachments || []).length ? ` (${n.attachments.length} attachment${n.attachments.length > 1 ? "s" : ""})` : "";
+              return `• ${title}${tags}${attCount}\n  Created: ${formatShortStamp(n.createdAt)}\n  ${plain || "(Ink / Media note)"}`;
+            })
+          : ["(No active notes)"];
+
+        const body = [
+          `JM's Personal Assistant — Summary (${formatShortStamp(Date.now())})`,
+          "",
+          `=== ACTIVE TASKS (${activeTasks.length}) ===`,
+          ...taskLines,
+          "",
+          `=== ACTIVE NOTES (${activeNotes.length}) ===`,
+          ...noteLines
+        ].join("\n");
+
+        const subject = `JM Assistant Summary — ${new Date().toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`;
+        const mailtoUrl = `mailto:jncmehta@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+        if (mailtoUrl.length > 1900) {
+          const blob = new Blob([body], { type: "text/plain;charset=utf-8" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = "jm_assistant_summary.txt";
+          a.click();
+          showToast("Summary is long — downloaded jm_assistant_summary.txt to attach");
+          window.location.href = `mailto:jncmehta@gmail.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent("Please find the full Tasks & Notes summary attached (jm_assistant_summary.txt).")}`;
+        } else {
+          window.location.href = mailtoUrl;
+          showToast("Opening email draft with Tasks & Notes");
+        }
       };
       $("export-ics-btn").onclick = () => {
         const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//JM Assistant//EN"];
@@ -1609,65 +1655,10 @@
       const msg = err?.message || String(err);
       console.error(`${label}:`, code, msg);
       setStatus(`Error: ${code}`, "text-rose-600");
-      window.showToast?.(`${label} (${code}): ${msg}`);
-    };
-
-    getRedirectResult(auth).catch((err) => reportError("Redirect sign-in error", err));
-
-    window.jmSyncTask = async (task) => {
-      if (!currentUser || !task?.id) return;
-      try {
-        setStatus("Syncing...", "text-amber-600");
-        await setDoc(doc(db, "users", currentUser.uid, "tasks", task.id), task, { merge: true });
-        setStatus(`Synced (${currentUser.email.split("@")[0]})`, "text-emerald-600");
-      } catch (e) { reportError("Task sync failed", e); }
-    };
-    window.jmDeleteTask = async (id) => {
-      if (!currentUser || !id) return;
-      try { await deleteDoc(doc(db, "users", currentUser.uid, "tasks", id)); } catch (e) { reportError("Task delete failed", e); }
-    };
-    window.jmSyncNote = async (note) => {
-      if (!currentUser || !note?.id) return;
-      try {
-        setStatus("Syncing...", "text-amber-600");
-        await setDoc(doc(db, "users", currentUser.uid, "notes", note.id), note, { merge: true });
-        setStatus(`Synced (${currentUser.email.split("@")[0]})`, "text-emerald-600");
-      } catch (e) { reportError("Note sync failed", e); }
-    };
-    window.jmDeleteNote = async (id) => {
-      if (!currentUser || !id) return;
-      try { await deleteDoc(doc(db, "users", currentUser.uid, "notes", id)); } catch (e) { reportError("Note delete failed", e); }
-    };
-    window.jmSyncArchive = async (entry) => {
-      if (!currentUser || !entry?.id) return;
-      try { await setDoc(doc(db, "users", currentUser.uid, "archive", entry.id), entry, { merge: true }); } catch (e) { reportError("Archive sync failed", e); }
-    };
-    window.jmDeleteArchive = async (id) => {
-      if (!currentUser || !id) return;
-      try { await deleteDoc(doc(db, "users", currentUser.uid, "archive", id)); } catch (e) { reportError("Archive delete failed", e); }
-    };
-    window.jmPushAllLocal = async () => {
-      if (!currentUser) { window.showToast?.("Sign in with Google first to sync"); return; }
-      const { tasks: localTasks = [], notes: localNotes = [], archive: localArchive = [] } = window.__jmGetLocalData?.() || {};
-      setStatus("Uploading...", "text-amber-600");
-      try {
-        for (const t of localTasks) await window.jmSyncTask(t);
-        for (const n of localNotes) await window.jmSyncNote(n);
-        for (const a of localArchive) await window.jmSyncArchive(a);
-        setStatus(`Synced (${currentUser.email.split("@")[0]})`, "text-emerald-600");
-        window.showToast?.("All local items synced to cloud");
-      } catch (e) { reportError("Bulk sync failed", e); }
-    };
-    window.jmCloudSignIn = async () => {
-      try {
-        setStatus("Signing in...", "text-amber-600");
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        if (err?.code === "auth/popup-blocked" || err?.code === "auth/operation-not-supported-in-this-environment") {
-          try { await signInWithRedirect(auth, provider); } catch (redirErr) { reportError("Redirect sign-in failed", redirErr); }
-        } else {
-          reportError("Sign-in failed", err);
-        }
+      if (code === "auth/unauthorized-domain") {
+        window.showToast?.(`Add "${window.location.hostname || "this domain"}" in Firebase Console → Authentication → Settings → Authorized domains`);
+      } else {
+        window.showToast?.(`${label} (${code}): ${msg}`);
       }
     };
     window.jmCloudSignOut = async () => {
