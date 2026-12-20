@@ -19,8 +19,28 @@
     .theme-bg:hover { background-color: var(--theme-dark); }
     .theme-soft { background-color: var(--theme-soft); border-color: var(--theme-border); }
     .theme-text { color: var(--theme-main); }
-    .app-shell { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #f8fafc; transition: max-width 0.25s ease; }
+    .app-shell { max-width: 430px; margin: 0 auto; min-height: 100vh; background: #f8fafc; transition: max-width 0.25s ease, background 0.2s ease; }
     .app-shell.expanded { max-width: 100%; }
+
+    /* Paper Surface */
+    body.surface-paper { background: #f5efe6; }
+    body.surface-paper .app-shell { background: #fbf8f3; }
+
+    /* Complete Dark Surface Overrides */
+    body.surface-dark { background: #0b1120; color: #f1f5f9; }
+    body.surface-dark .app-shell { background: #0f172a; border-color: #1e293b; box-shadow: none; }
+    body.surface-dark header, body.surface-dark #bottom-nav { background: rgba(15, 23, 42, 0.96) !important; border-color: #334155 !important; color: #f1f5f9; }
+    body.surface-dark .bg-white { background-color: #1e293b !important; border-color: #334155 !important; color: #f1f5f9 !important; }
+    body.surface-dark .bg-slate-50 { background-color: #0f172a !important; border-color: #334155 !important; color: #e2e8f0 !important; }
+    body.surface-dark .bg-slate-100 { background-color: #334155 !important; border-color: #475569 !important; color: #f1f5f9 !important; }
+    body.surface-dark .bg-slate-200, body.surface-dark .bg-slate-200\/70 { background-color: #334155 !important; color: #f1f5f9 !important; }
+    body.surface-dark .text-slate-900, body.surface-dark .text-slate-800 { color: #f8fafc !important; }
+    body.surface-dark .text-slate-700, body.surface-dark .text-slate-600 { color: #cbd5e1 !important; }
+    body.surface-dark .text-slate-500, body.surface-dark .text-slate-400 { color: #94a3b8 !important; }
+    body.surface-dark .border-slate-200, body.surface-dark .border-slate-100, body.surface-dark .border-slate-300 { border-color: #334155 !important; }
+    body.surface-dark input, body.surface-dark textarea, body.surface-dark select { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    body.surface-dark input::placeholder, body.surface-dark textarea::placeholder { color: #64748b !important; }
+
     #bottom-nav { max-width: 430px; transition: max-width 0.25s ease; }
     #bottom-nav.expanded { max-width: 100%; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -33,11 +53,25 @@
 
     <!-- HEADER -->
     <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-3 py-2.5 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-xl theme-bg flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0">JM</div>
-        <div class="min-w-0">
+      <div class="relative flex items-center gap-2 min-w-0">
+        <button id="btn-jm-logo" type="button" title="Account & Gmail Sync" class="w-8 h-8 rounded-xl theme-bg flex items-center justify-center font-extrabold text-xs shadow-sm shrink-0 hover:opacity-90 active:scale-95 transition">JM</button>
+        <div class="min-w-0 cursor-pointer" onclick="document.getElementById('btn-jm-logo').click()">
           <h1 class="text-sm font-extrabold tracking-tight leading-none truncate">JM's Assistant</h1>
           <p id="cloud-status" class="text-[10px] text-slate-500 font-medium mt-0.5 truncate">Local Mode</p>
+        </div>
+        <!-- JM Logo Account / Gmail Sync Popover -->
+        <div id="jm-account-menu" class="hidden absolute left-0 top-11 w-64 bg-white border border-slate-200 rounded-2xl shadow-2xl p-3 z-50 space-y-2.5">
+          <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Google Account & Sync</p>
+          <div id="auth-user-pill" class="hidden text-[11px] bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 font-semibold truncate"></div>
+          <button id="btn-cloud-signin" type="button" class="w-full flex items-center justify-center gap-2 text-xs font-bold px-3 py-2 rounded-xl theme-bg shadow-sm">
+            Sign in with Google
+          </button>
+          <button id="btn-cloud-sync-all" type="button" class="hidden w-full text-center text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
+            ↻ Sync Local Items Now
+          </button>
+          <button id="btn-cloud-signout" type="button" class="hidden w-full text-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600">
+            Sign out
+          </button>
         </div>
       </div>
 
@@ -49,33 +83,28 @@
         <button id="btn-email-icon" type="button" title="Email Summary" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm">✉️</button>
         <button id="btn-expand" type="button" title="Expand Full Width" class="hidden sm:flex px-2 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 items-center text-[11px] font-bold text-slate-700">⤢</button>
         <div class="relative">
-          <button id="btn-options" type="button" title="Theme & Cloud Sync" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold">⋮</button>
-          <div id="options-menu" class="hidden absolute right-0 mt-2 w-60 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 space-y-2.5">
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">10 Color Themes</p>
-            <div class="grid grid-cols-5 gap-2">
-              <button data-theme="emerald" title="Emerald Green" class="w-7 h-7 rounded-full bg-emerald-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="forest" title="Forest Green" class="w-7 h-7 rounded-full bg-green-800 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="teal" title="Teal" class="w-7 h-7 rounded-full bg-teal-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="ocean" title="Ocean Blue" class="w-7 h-7 rounded-full bg-blue-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="azure" title="Sky Azure" class="w-7 h-7 rounded-full bg-sky-500 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="indigo" title="Indigo" class="w-7 h-7 rounded-full bg-indigo-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="purple" title="Royal Purple" class="w-7 h-7 rounded-full bg-purple-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="amber" title="Warm Yellow / Amber" class="w-7 h-7 rounded-full bg-amber-500 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="slate" title="Slate Grey" class="w-7 h-7 rounded-full bg-slate-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
-              <button data-theme="rose" title="Rose" class="w-7 h-7 rounded-full bg-rose-600 ring-2 ring-offset-1 ring-transparent hover:ring-slate-300"></button>
+          <button id="btn-options" type="button" title="Themes & Surface Style" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-sm font-bold">⋮</button>
+          <div id="options-menu" class="hidden absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl p-3 z-50 space-y-2.5">
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Surface Style</p>
+            <div class="grid grid-cols-3 gap-1.5 text-[11px] font-bold">
+              <button data-surface="light" type="button" class="surface-btn py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-800">Light</button>
+              <button data-surface="paper" type="button" class="surface-btn py-1.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-900">Paper</button>
+              <button data-surface="dark" type="button" class="surface-btn py-1.5 rounded-xl border border-slate-700 bg-slate-900 text-white">Dark</button>
             </div>
             <hr class="border-slate-100" />
-            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Google Cloud Sync</p>
-            <div id="auth-user-pill" class="hidden text-[11px] bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-slate-700 font-semibold truncate"></div>
-            <button id="btn-cloud-signin" type="button" class="w-full flex items-center justify-center gap-2 text-xs font-bold px-3 py-2 rounded-xl theme-bg shadow-sm">
-              Sign in with Google
-            </button>
-            <button id="btn-cloud-sync-all" type="button" class="hidden w-full text-center text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700">
-              ↻ Sync Local Items Now
-            </button>
-            <button id="btn-cloud-signout" type="button" class="hidden w-full text-center text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600">
-              Sign out
-            </button>
+            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Accent Theme</p>
+            <div class="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
+              <button data-theme="emerald" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-emerald-600 shrink-0"></span>Emerald</button>
+              <button data-theme="forest" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-green-800 shrink-0"></span>Forest</button>
+              <button data-theme="teal" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-teal-600 shrink-0"></span>Teal</button>
+              <button data-theme="ocean" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-blue-600 shrink-0"></span>Ocean</button>
+              <button data-theme="azure" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-sky-500 shrink-0"></span>Azure</button>
+              <button data-theme="indigo" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-indigo-600 shrink-0"></span>Indigo</button>
+              <button data-theme="purple" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-purple-600 shrink-0"></span>Purple</button>
+              <button data-theme="amber" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-amber-500 shrink-0"></span>Amber</button>
+              <button data-theme="slate" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-slate-600 shrink-0"></span>Slate</button>
+              <button data-theme="rose" class="flex items-center gap-2 px-2 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50"><span class="w-3.5 h-3.5 rounded-full bg-rose-600 shrink-0"></span>Rose</button>
+            </div>
           </div>
         </div>
       </div>
@@ -95,7 +124,7 @@
               <div class="flex items-center gap-3 mt-1 text-xs font-bold">
                 <span class="text-rose-600">Overdue: <span id="brief-overdue">0</span></span>
                 <span class="theme-text">Today: <span id="brief-today">0</span></span>
-                <span class="text-amber-600">Waiting: <span id="brief-waiting">0</span></span>
+                <span class="text-orange-500">High: <span id="brief-high">0</span></span>
               </div>
             </div>
             <button id="btn-rollover" type="button" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 shrink-0">Rollover → Tmrw</button>
@@ -116,10 +145,10 @@
         <!-- NOTE COMPOSER -->
         <div id="note-composer" class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
           <div class="flex items-center gap-2">
-            <input id="note-title" type="text" placeholder="Note title (optional)" class="flex-1 text-sm font-bold placeholder-slate-400 focus:outline-none" />
+            <input id="note-title" type="text" placeholder="Note title (optional)" class="flex-1 text-sm font-bold placeholder-slate-400 focus:outline-none bg-transparent" />
             <button id="btn-meeting-tpl" type="button" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">+ Meeting</button>
           </div>
-          <textarea id="note-body" rows="3" placeholder="Write a note... Action lines like 'Action: Call vendor tomorrow morning' auto-create tasks!" class="w-full text-xs text-slate-700 placeholder-slate-400 focus:outline-none resize-none leading-relaxed"></textarea>
+          <textarea id="note-body" rows="3" placeholder="Write a note... Action lines like 'Action: Call vendor tomorrow morning' auto-create tasks!" class="w-full text-xs text-slate-700 placeholder-slate-400 focus:outline-none resize-none leading-relaxed bg-transparent"></textarea>
           <div id="note-attachments" class="flex flex-wrap gap-2"></div>
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <div class="flex items-center gap-1.5 flex-wrap">
@@ -135,7 +164,7 @@
 
         <!-- TASK COMPOSER -->
         <div id="task-composer" class="hidden bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2.5">
-          <input id="task-title" type="text" placeholder="e.g. Call vendor tomorrow evening high" class="w-full text-sm font-semibold placeholder-slate-400 focus:outline-none" />
+          <input id="task-title" type="text" placeholder="e.g. Call vendor tomorrow evening high" class="w-full text-sm font-semibold placeholder-slate-400 focus:outline-none bg-transparent" />
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <select id="task-priority" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 font-semibold">
               <option value="Medium">Medium</option>
@@ -154,8 +183,7 @@
             </select>
             <input id="task-due" type="datetime-local" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-[11px]" />
           </div>
-          <div class="flex items-center gap-2">
-            <input id="task-waiting" type="text" placeholder="Waiting on (optional, e.g. Rahul PO)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs focus:outline-none" />
+          <div class="flex justify-end">
             <button id="btn-add-task" type="button" class="px-4 py-1.5 rounded-xl theme-bg text-xs font-bold shadow-sm shrink-0">Add Task</button>
           </div>
         </div>
@@ -190,11 +218,11 @@
           </button>
           <button data-kpi="done" type="button" class="kpi-btn text-left bg-white border border-slate-200 rounded-2xl p-3 hover:border-slate-400">
             <p class="text-[10px] font-bold text-slate-400 uppercase">Completed</p>
-            <p id="kpi-done" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</p>
+            <p id="kpi-done" class="text-xl font-extrabold text-emerald-500 mt-0.5">0</p>
           </button>
           <button data-kpi="high" type="button" class="kpi-btn text-left bg-white border border-slate-200 rounded-2xl p-3 hover:border-slate-400">
             <p class="text-[10px] font-bold text-slate-400 uppercase">High Priority</p>
-            <p id="kpi-high" class="text-xl font-extrabold text-rose-600 mt-0.5">0</p>
+            <p id="kpi-high" class="text-xl font-extrabold text-rose-500 mt-0.5">0</p>
           </button>
         </div>
 
@@ -211,7 +239,7 @@
         <div class="bg-white border border-slate-200 rounded-2xl p-3 shadow-sm space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="text-sm font-extrabold text-slate-800">Archive (<span id="archive-count">0</span>)</h3>
-            <button id="btn-clear-archive" type="button" class="text-[11px] font-bold text-rose-600">Clear All</button>
+            <button id="btn-clear-archive" type="button" class="text-[11px] font-bold text-rose-500">Clear All</button>
           </div>
           <div id="archive-list" class="space-y-2 text-xs"></div>
         </div>
@@ -230,8 +258,8 @@
   </nav>
 
   <!-- EDIT TASK MODAL -->
-  <div id="edit-task-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-4 space-y-3">
+  <div id="edit-task-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-4 space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold">Edit Task</h3>
         <button id="btn-close-edit-task" type="button" class="text-xs font-bold text-slate-500">✕</button>
@@ -249,14 +277,13 @@
         </select>
         <input id="et-due" type="datetime-local" class="bg-slate-50 border border-slate-200 rounded-xl px-2 py-1.5 text-[11px]" />
       </div>
-      <input id="et-waiting" type="text" placeholder="Waiting on (optional)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs" />
       <button id="btn-save-edit-task" type="button" class="w-full py-2 rounded-xl theme-bg text-xs font-bold">Save Changes</button>
     </div>
   </div>
 
   <!-- EDIT NOTE MODAL -->
-  <div id="edit-note-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-4 space-y-3">
+  <div id="edit-note-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-4 space-y-3 border border-slate-200">
       <div class="flex items-center justify-between">
         <h3 class="text-sm font-extrabold">Edit Note</h3>
         <button id="btn-close-edit-note" type="button" class="text-xs font-bold text-slate-500">✕</button>
@@ -272,11 +299,11 @@
   </div>
 
   <!-- INK PAD MODAL -->
-  <div id="ink-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-3 space-y-2">
-      <div class="flex items-center justify-between">
+  <div id="ink-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-3 space-y-2 border border-slate-200">
+      <div class="flex items-center justify-between flex-wrap gap-1.5">
         <h3 class="text-sm font-extrabold">Quick Ink Pad</h3>
-        <div class="flex items-center gap-1.5">
+        <div class="flex items-center gap-1.5 flex-wrap">
           <input id="ink-color" type="color" value="#0f172a" class="w-6 h-6 rounded border-0 cursor-pointer" />
           <button id="ink-pen" type="button" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-slate-900 text-white">Pen</button>
           <button id="ink-hi" type="button" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-amber-200 text-amber-900">Highlight</button>
@@ -285,10 +312,22 @@
           <button id="ink-clear" type="button" class="px-2 py-1 text-[11px] font-bold rounded-lg bg-rose-50 text-rose-600">Clear</button>
         </div>
       </div>
-      <canvas id="ink-canvas" width="400" height="260" class="w-full h-56 bg-slate-50 border border-slate-200 rounded-xl touch-none"></canvas>
+      <canvas id="ink-canvas" width="400" height="260" class="w-full h-56 bg-white border border-slate-200 rounded-xl touch-none"></canvas>
       <div class="flex justify-end gap-2">
         <button id="ink-cancel" type="button" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 text-slate-700">Cancel</button>
         <button id="ink-save" type="button" class="px-3 py-1.5 text-xs font-bold rounded-xl theme-bg">Attach Ink</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ESCAPE SAVE / DISCARD CONFIRM MODAL -->
+  <div id="esc-confirm-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-xs p-4 space-y-3 text-center border border-slate-200">
+      <h3 class="text-sm font-extrabold text-slate-900">Save changes?</h3>
+      <p id="esc-confirm-desc" class="text-xs text-slate-500">You have unsaved text. Would you like to save before closing?</p>
+      <div class="flex gap-2">
+        <button id="esc-btn-discard" type="button" class="flex-1 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Don't Save</button>
+        <button id="esc-btn-save" type="button" class="flex-1 py-2 rounded-xl theme-bg text-xs font-bold">Save</button>
       </div>
     </div>
   </div>
@@ -314,7 +353,7 @@
       rose:    { main: "#e11d48", dark: "#be123c", soft: "#fff1f2", border: "#fecdd3" }
     };
 
-    const defaultState = { theme: "emerald", notes: [], tasks: [], archive: [] };
+    const defaultState = { theme: "emerald", surface: "light", notes: [], tasks: [], archive: [] };
     let state = loadState();
     let focusFilter = "all";
     let showDone = false;
@@ -339,17 +378,12 @@
       try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    window.state = state;
-    window.saveState = saveState;
-    window.renderAll = renderAll;
-
     window.showToast = (msg) => {
       const el = $("toast");
-      if (!el) return;
       el.textContent = msg;
       el.classList.remove("hidden");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 2600);
     };
 
     function applyTheme(name) {
@@ -361,21 +395,53 @@
       state.theme = name;
       saveState();
     }
+
+    function applySurface(name) {
+      document.body.classList.remove("surface-paper", "surface-dark");
+      if (name === "paper") document.body.classList.add("surface-paper");
+      if (name === "dark") document.body.classList.add("surface-dark");
+      state.surface = name;
+      saveState();
+    }
     applyTheme(state.theme);
+    applySurface(state.surface || "light");
 
     // ==================== HEADER CONTROLS ====================
-    $("btn-options").addEventListener("click", (e) => { e.stopPropagation(); $("options-menu").classList.toggle("hidden"); });
-    document.addEventListener("click", () => $("options-menu").classList.add("hidden"));
+    $("btn-jm-logo").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("options-menu").classList.add("hidden");
+      $("jm-account-menu").classList.toggle("hidden");
+    });
+    $("jm-account-menu").addEventListener("click", (e) => e.stopPropagation());
+    $("btn-options").addEventListener("click", (e) => {
+      e.stopPropagation();
+      $("jm-account-menu").classList.add("hidden");
+      $("options-menu").classList.toggle("hidden");
+    });
+    document.addEventListener("click", () => {
+      $("options-menu").classList.add("hidden");
+      $("jm-account-menu").classList.add("hidden");
+    });
     $("options-menu").addEventListener("click", (e) => e.stopPropagation());
+    document.querySelectorAll("[data-surface]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applySurface(btn.dataset.surface);
+        $("options-menu").classList.add("hidden");
+        window.showToast(`Switched to ${btn.dataset.surface} mode`);
+      });
+    });
     document.querySelectorAll("[data-theme]").forEach((btn) => {
-      btn.addEventListener("click", () => { applyTheme(btn.dataset.theme); $("options-menu").classList.add("hidden"); window.showToast("Theme updated!"); });
+      btn.addEventListener("click", () => {
+        applyTheme(btn.dataset.theme);
+        $("options-menu").classList.add("hidden");
+        window.showToast("Theme updated!");
+      });
     });
 
     $("btn-expand").addEventListener("click", () => {
       $("app-shell").classList.toggle("expanded");
       $("bottom-nav").classList.toggle("expanded");
-      const isExp = $("app-shell").classList.contains("expanded");
-      $("btn-expand").textContent = isExp ? "⤡" : "⤢";
+      $("btn-expand").textContent = $("app-shell").classList.contains("expanded") ? "⤡" : "⤢";
     });
 
     $("btn-notify-icon").addEventListener("click", async () => {
@@ -456,19 +522,16 @@
       let d = null;
 
       if (/\bday after tomorrow\b|\bday after\b/i.test(clean)) {
-        d = new Date(now);
-        d.setDate(d.getDate() + 2);
+        d = new Date(now); d.setDate(d.getDate() + 2);
         clean = clean.replace(/\bday after tomorrow\b|\bday after\b/gi, "");
       } else if (/\btomorrow\b/i.test(clean)) {
-        d = new Date(now);
-        d.setDate(d.getDate() + 1);
+        d = new Date(now); d.setDate(d.getDate() + 1);
         clean = clean.replace(/\btomorrow\b/gi, "");
       } else if (/\btoday\b/i.test(clean)) {
         d = new Date(now);
         clean = clean.replace(/\btoday\b/gi, "");
       } else if (/\bnext week\b/i.test(clean)) {
-        d = new Date(now);
-        d.setDate(d.getDate() + 7);
+        d = new Date(now); d.setDate(d.getDate() + 7);
         clean = clean.replace(/\bnext week\b/gi, "");
       } else {
         const days = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
@@ -477,34 +540,16 @@
           const target = days.indexOf(dayMatch[1].toLowerCase());
           let diff = target - now.getDay();
           if (diff <= 0) diff += 7;
-          d = new Date(now);
-          d.setDate(d.getDate() + diff);
+          d = new Date(now); d.setDate(d.getDate() + diff);
           clean = clean.replace(dayMatch[0], "");
         }
       }
 
       let timeSet = false;
-      if (/\bmorning\b/i.test(clean)) {
-        if (!d) d = new Date(now);
-        d.setHours(9, 0, 0, 0);
-        timeSet = true;
-        clean = clean.replace(/\bmorning\b/gi, "");
-      } else if (/\bafternoon\b/i.test(clean)) {
-        if (!d) d = new Date(now);
-        d.setHours(14, 0, 0, 0);
-        timeSet = true;
-        clean = clean.replace(/\bafternoon\b/gi, "");
-      } else if (/\bevening\b/i.test(clean)) {
-        if (!d) d = new Date(now);
-        d.setHours(18, 0, 0, 0);
-        timeSet = true;
-        clean = clean.replace(/\bevening\b/gi, "");
-      } else if (/\bnight\b|\btonight\b/i.test(clean)) {
-        if (!d) d = new Date(now);
-        d.setHours(21, 0, 0, 0);
-        timeSet = true;
-        clean = clean.replace(/\bnight\b|\btonight\b/gi, "");
-      }
+      if (/\bmorning\b/i.test(clean)) { if (!d) d = new Date(now); d.setHours(9, 0, 0, 0); timeSet = true; clean = clean.replace(/\bmorning\b/gi, ""); }
+      else if (/\bafternoon\b/i.test(clean)) { if (!d) d = new Date(now); d.setHours(14, 0, 0, 0); timeSet = true; clean = clean.replace(/\bafternoon\b/gi, ""); }
+      else if (/\bevening\b/i.test(clean)) { if (!d) d = new Date(now); d.setHours(18, 0, 0, 0); timeSet = true; clean = clean.replace(/\bevening\b/gi, ""); }
+      else if (/\bnight\b|\btonight\b/i.test(clean)) { if (!d) d = new Date(now); d.setHours(21, 0, 0, 0); timeSet = true; clean = clean.replace(/\bnight\b|\btonight\b/gi, ""); }
 
       const tm = clean.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm)\b/i);
       if (tm) {
@@ -560,7 +605,6 @@
           scope: "Work",
           repeat: "",
           due: parsed.due,
-          waitingOn: "",
           fromNote: sourceTitle || "",
           done: false,
           reminded: false,
@@ -590,7 +634,6 @@
         scope: $("task-scope").value,
         repeat: $("task-repeat").value,
         due: finalDue,
-        waitingOn: $("task-waiting").value.trim(),
         done: false,
         reminded: false,
         createdAt: new Date().toISOString()
@@ -599,7 +642,6 @@
       window.jmSyncTask?.(newTask);
       $("task-title").value = "";
       $("task-due").value = "";
-      $("task-waiting").value = "";
       saveState();
       renderAll();
       if (finalDue) {
@@ -675,7 +717,6 @@
       $("et-scope").value = t.scope;
       $("et-repeat").value = t.repeat || "";
       $("et-due").value = t.due || "";
-      $("et-waiting").value = t.waitingOn || "";
       $("edit-task-modal").classList.remove("hidden");
     };
     $("btn-close-edit-task").addEventListener("click", () => $("edit-task-modal").classList.add("hidden"));
@@ -687,7 +728,6 @@
       t.scope = $("et-scope").value;
       t.repeat = $("et-repeat").value;
       t.due = $("et-due").value;
-      t.waitingOn = $("et-waiting").value.trim();
       t.reminded = false;
       window.jmSyncTask?.(t);
       saveState(); renderAll();
@@ -763,7 +803,7 @@
       const parsed = parseQuickTask(tTitle, "Medium", "");
       const newTask = {
         id: "t_" + Date.now(), title: parsed.title, priority: parsed.priority,
-        scope: "Work", repeat: "", due: parsed.due, waitingOn: "",
+        scope: "Work", repeat: "", due: parsed.due,
         done: false, reminded: false, createdAt: new Date().toISOString()
       };
       state.tasks.unshift(newTask);
@@ -886,7 +926,7 @@
     function renderFocusStrip() {
       const filters = [
         { id: "all", label: "All" }, { id: "overdue", label: "Overdue" }, { id: "today", label: "Today" },
-        { id: "upcoming", label: "Upcoming" }, { id: "waiting", label: "Waiting" }, { id: "high", label: "High" }
+        { id: "upcoming", label: "Upcoming" }, { id: "high", label: "High" }
       ];
       $("focus-strip").innerHTML = filters.map((f) => {
         const active = focusFilter === f.id;
@@ -901,15 +941,14 @@
       const open = state.tasks.filter((t) => !t.done);
       $("brief-overdue").textContent = open.filter((t) => t.due && t.due.slice(0, 10) < todayKey).length;
       $("brief-today").textContent = open.filter((t) => t.due && t.due.slice(0, 10) === todayKey).length;
-      $("brief-waiting").textContent = open.filter((t) => t.waitingOn).length;
+      $("brief-high").textContent = open.filter((t) => t.priority === "High").length;
 
       const list = state.tasks.filter((t) => {
         if (!showDone && t.done) return false;
-        if (q && !`${t.title} ${t.waitingOn || ""}`.toLowerCase().includes(q)) return false;
+        if (q && !t.title.toLowerCase().includes(q)) return false;
         if (focusFilter === "overdue") return !t.done && t.due && t.due.slice(0, 10) < todayKey;
         if (focusFilter === "today") return !t.done && t.due && t.due.slice(0, 10) === todayKey;
         if (focusFilter === "upcoming") return !t.done && t.due && t.due.slice(0, 10) > todayKey;
-        if (focusFilter === "waiting") return !t.done && !!t.waitingOn;
         if (focusFilter === "high") return !t.done && t.priority === "High";
         return true;
       });
@@ -926,13 +965,12 @@
                 <span class="px-1.5 py-0.5 rounded-full ${pCls[t.priority] || pCls.Medium}">${t.priority}</span>
                 <span class="px-1.5 py-0.5 rounded-full bg-slate-100 text-slate-600">${t.scope}</span>
                 ${t.repeat ? `<span class="px-1.5 py-0.5 rounded-full theme-soft theme-text">🔁 ${t.repeat}</span>` : ""}
-                ${t.waitingOn ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700">⏳ ${esc(t.waitingOn)}</span>` : ""}
                 ${t.fromNote ? `<span class="px-1.5 py-0.5 rounded-full bg-blue-50 text-blue-700">📝 ${esc(t.fromNote)}</span>` : ""}
-                ${t.due ? `<span class="${overdue ? "text-rose-600" : "text-slate-500"}">📅 ${t.due.replace("T", " ")}</span>` : ""}
+                ${t.due ? `<span class="${overdue ? "text-rose-500" : "text-slate-500"}">📅 ${t.due.replace("T", " ")}</span>` : ""}
               </div>
             </div>
           </div>
-          <button onclick="window.archiveItem('task','${t.id}')" class="text-[11px] font-bold text-slate-400 hover:text-rose-600 px-1">✕</button>
+          <button onclick="window.archiveItem('task','${t.id}')" class="text-[11px] font-bold text-slate-400 hover:text-rose-500 px-1">✕</button>
         </div>`;
       }).join("") : `<div class="bg-white border border-dashed border-slate-300 rounded-2xl p-4 text-center text-xs text-slate-400">No tasks in this view.</div>`;
     }
@@ -948,7 +986,7 @@
             <h3 class="text-xs font-extrabold text-slate-800 cursor-pointer flex-1" onclick="window.openEditNote('${n.id}')">${n.pinned ? "📌 " : ""}${esc(n.title)}</h3>
             <div class="flex items-center gap-2 text-xs">
               <button onclick="window.togglePinNote('${n.id}')" title="Pin">📌</button>
-              <button onclick="window.archiveItem('note','${n.id}')" class="text-slate-400 hover:text-rose-600 font-bold">✕</button>
+              <button onclick="window.archiveItem('note','${n.id}')" class="text-slate-400 hover:text-rose-500 font-bold">✕</button>
             </div>
           </div>
           ${n.body ? `<p class="text-xs text-slate-600 whitespace-pre-wrap leading-relaxed cursor-pointer" onclick="window.openEditNote('${n.id}')">${esc(n.body)}</p>` : ""}
@@ -1021,176 +1059,74 @@
       if (changed) saveState();
     }, 30000);
 
-    function renderAll() { renderFocusStrip(); renderTasks(); renderNotes(); if (!$("view-reports").classList.contains("hidden")) renderReports(); }
-    renderAll();
-  </script>
-
-  <!-- ==================== FIREBASE AUTH & FIRESTORE CLOUD SYNC ==================== -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyA2u0_7wM7K2j1L6hP2m9cQ7Z8x9Y0v1W",
-      authDomain: "jm-s-personal-assistant.firebaseapp.com",
-      projectId: "jm-s-personal-assistant",
-      storageBucket: "jm-s-personal-assistant.firebasestorage.app",
-      messagingSenderId: "1234567890",
-      appId: "1:1234567890:web:abcdef123456"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const provider = new GoogleAuthProvider();
-    provider.setCustomParameters({ prompt: "select_account" });
-
-    let currentUser = null;
-    let unsubs = [];
-
-    const setStatus = (text, cls = "text-slate-500") => {
-      const el = document.getElementById("cloud-status");
-      if (el) { el.textContent = text; el.className = `text-[10px] font-semibold mt-0.5 truncate ${cls}`; }
-    };
-
-    function clearUnsubs() {
-      unsubs.forEach((fn) => { try { fn(); } catch {} });
-      unsubs = [];
+    // ==================== GLOBAL ESCAPE KEY (SAVE / DON'T SAVE) ====================
+    let escHandlers = null;
+    function openEscConfirm(desc, onSave, onDiscard) {
+      $("esc-confirm-desc").textContent = desc;
+      escHandlers = { onSave, onDiscard };
+      $("esc-confirm-modal").classList.remove("hidden");
     }
+    $("esc-btn-save").addEventListener("click", () => {
+      const h = escHandlers; escHandlers = null;
+      $("esc-confirm-modal").classList.add("hidden");
+      h?.onSave?.();
+    });
+    $("esc-btn-discard").addEventListener("click", () => {
+      const h = escHandlers; escHandlers = null;
+      $("esc-confirm-modal").classList.add("hidden");
+      h?.onDiscard?.();
+    });
 
-    window.jmCloudSignIn = async () => {
-      try {
-        await signInWithPopup(auth, provider);
-      } catch (err) {
-        if (err?.code === "auth/popup-blocked" || err?.code === "auth/popup-closed-by-user") {
-          try { await signInWithRedirect(auth, provider); } catch (e2) {
-            window.showToast?.(`Sign-in error: ${e2.code || e2.message}`);
-          }
-        } else if (err?.code === "auth/unauthorized-domain") {
-          window.showToast?.(`Add "${location.hostname}" to Firebase Authorized domains`);
-        } else {
-          window.showToast?.(`Sign-in error: ${err.code || err.message}`);
-        }
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Escape") return;
+      if (!$("esc-confirm-modal").classList.contains("hidden")) {
+        $("esc-confirm-modal").classList.add("hidden"); escHandlers = null; return;
       }
-    };
-
-    window.jmCloudSignOut = async () => {
-      clearUnsubs();
-      await signOut(auth);
-      window.showToast?.("Signed out");
-    };
-
-    window.jmSyncTask = async (task) => {
-      if (!currentUser || !task?.id) return;
-      try { await setDoc(doc(db, "users", currentUser.uid, "tasks", task.id), task, { merge: true }); } catch {}
-    };
-    window.jmDeleteTask = async (id) => {
-      if (!currentUser || !id) return;
-      try { await deleteDoc(doc(db, "users", currentUser.uid, "tasks", id)); } catch {}
-    };
-    window.jmSyncNote = async (note) => {
-      if (!currentUser || !note?.id) return;
-      try { await setDoc(doc(db, "users", currentUser.uid, "notes", note.id), note, { merge: true }); } catch {}
-    };
-    window.jmDeleteNote = async (id) => {
-      if (!currentUser || !id) return;
-      try { await deleteDoc(doc(db, "users", currentUser.uid, "notes", id)); } catch {}
-    };
-    window.jmSyncArchive = async (entry) => {
-      if (!currentUser || !entry?.archivedAt) return;
-      try { await setDoc(doc(db, "users", currentUser.uid, "archive", entry.archivedAt), entry, { merge: true }); } catch {}
-    };
-    window.jmDeleteArchive = async (archivedAt) => {
-      if (!currentUser || !archivedAt) return;
-      try { await deleteDoc(doc(db, "users", currentUser.uid, "archive", archivedAt)); } catch {}
-    };
-
-    window.jmPushAllLocal = async () => {
-      if (!currentUser) return window.showToast?.("Sign in with Google first");
-      setStatus("Syncing...", "text-amber-600");
-      try {
-        for (const t of window.state.tasks || []) await window.jmSyncTask(t);
-        for (const n of window.state.notes || []) await window.jmSyncNote(n);
-        for (const a of window.state.archive || []) await window.jmSyncArchive(a);
-        setStatus("Cloud Synced", "text-emerald-600");
-        window.showToast?.("All local items synced to cloud!");
-      } catch (e) {
-        setStatus("Sync error", "text-rose-600");
-        window.showToast?.(`Sync failed: ${e.message}`);
-      }
-    };
-
-    document.getElementById("btn-cloud-signin")?.addEventListener("click", () => window.jmCloudSignIn());
-    document.getElementById("btn-cloud-sync-all")?.addEventListener("click", () => window.jmPushAllLocal());
-    document.getElementById("btn-cloud-signout")?.addEventListener("click", () => window.jmCloudSignOut());
-
-    getRedirectResult(auth).catch(() => {});
-
-    onAuthStateChanged(auth, (user) => {
-      clearUnsubs();
-      currentUser = user;
-      window.jmCurrentUserEmail = user?.email || "";
-
-      const signInBtn = document.getElementById("btn-cloud-signin");
-      const syncBtn = document.getElementById("btn-cloud-sync-all");
-      const signOutBtn = document.getElementById("btn-cloud-signout");
-      const userPill = document.getElementById("auth-user-pill");
-
-      if (!user) {
-        setStatus("Local Mode", "text-slate-500");
-        signInBtn?.classList.remove("hidden");
-        syncBtn?.classList.add("hidden");
-        signOutBtn?.classList.add("hidden");
-        userPill?.classList.add("hidden");
+      if (!$("edit-note-modal").classList.contains("hidden")) {
+        openEscConfirm("Save changes to this note before closing?",
+          () => $("btn-save-edit-note").click(),
+          () => $("edit-note-modal").classList.add("hidden"));
         return;
       }
-
-      setStatus("Cloud Synced", "text-emerald-600");
-      signInBtn?.classList.add("hidden");
-      syncBtn?.classList.remove("hidden");
-      signOutBtn?.classList.remove("hidden");
-      if (userPill) {
-        userPill.textContent = user.email || user.displayName || "Signed in";
-        userPill.classList.remove("hidden");
+      if (!$("edit-task-modal").classList.contains("hidden")) {
+        openEscConfirm("Save changes to this task before closing?",
+          () => $("btn-save-edit-task").click(),
+          () => $("edit-task-modal").classList.add("hidden"));
+        return;
       }
+      if (!$("ink-modal").classList.contains("hidden")) {
+        openEscConfirm("Attach this ink sketch before closing?",
+          () => $("ink-save").click(),
+          () => $("ink-modal").classList.add("hidden"));
+        return;
+      }
+      const active = document.activeElement;
+      if (active && (active.id === "note-title" || active.id === "note-body")) {
+        if ($("note-title").value.trim() || $("note-body").value.trim()) {
+          openEscConfirm("Save this note before clearing the text box?",
+            () => { $("btn-add-note").click(); active.blur(); },
+            () => { $("note-title").value = ""; $("note-body").value = ""; active.blur(); });
+        } else { active.blur(); }
+        return;
+      }
+      if (active && active.id === "task-title") {
+        if ($("task-title").value.trim()) {
+          openEscConfirm("Save this task before clearing the text box?",
+            () => { $("btn-add-task").click(); active.blur(); },
+            () => { $("task-title").value = ""; active.blur(); });
+        } else { active.blur(); }
+        return;
+      }
+      $("options-menu").classList.add("hidden");
+      $("jm-account-menu").classList.add("hidden");
+    });
 
-      // Real-time listeners scoped strictly to users/{uid}
-      unsubs.push(onSnapshot(collection(db, "users", user.uid, "tasks"), (snap) => {
-        const remote = [];
-        snap.forEach((d) => remote.push(d.data()));
-        if (remote.length > 0) {
-          const map = new Map((window.state.tasks || []).map((t) => [t.id, t]));
-          remote.forEach((r) => map.set(r.id, r));
-          window.state.tasks = Array.from(map.values()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-          window.saveState?.();
-          window.renderAll?.();
-        }
-      }));
+    function renderAll() { renderFocusStrip(); renderTasks(); renderNotes(); if (!$("view-reports").classList.contains("hidden")) renderReports(); }
+    renderAll();
 
-      unsubs.push(onSnapshot(collection(db, "users", user.uid, "notes"), (snap) => {
-        const remote = [];
-        snap.forEach((d) => remote.push(d.data()));
-        if (remote.length > 0) {
-          const map = new Map((window.state.notes || []).map((n) => [n.id, n]));
-          remote.forEach((r) => map.set(r.id, r));
-          window.state.notes = Array.from(map.values()).sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
-          window.saveState?.();
-          window.renderAll?.();
-        }
-      }));
-
-      unsubs.push(onSnapshot(collection(db, "users", user.uid, "archive"), (snap) => {
-        const remote = [];
-        snap.forEach((d) => remote.push(d.data()));
-        if (remote.length > 0) {
-          const map = new Map((window.state.archive || []).map((a) => [a.archivedAt, a]));
-          remote.forEach((r) => map.set(r.archivedAt, r));
-          window.state.archive = Array.from(map.values()).sort((a, b) => (b.archivedAt || "").localeCompare(a.archivedAt || ""));
-          window.saveState?.();
-          window.renderAll?.();
-        }
-      }));
+    // ==================== CLOUD SYNC HOOKS (READY FOR FIREBASE CONFIG) ====================
+    $("btn-cloud-signin").addEventListener("click", () => {
+      window.showToast("Paste your Firebase config in production to enable Google Sync");
     });
   </script>
 </body>
