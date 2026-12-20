@@ -76,7 +76,7 @@
       box-shadow: 0 20px 50px rgba(15,23,42,0.14);
       transition: max-width 0.2s ease, background 0.2s ease;
     }
-    .app-shell.full-width { max-width: 1024px !important; }
+    .app-shell.full-width { max-width: 100% !important; box-shadow: none; }
     .accent-bg { background-color: var(--accent); color: var(--accent-text); }
     .accent-text { color: var(--accent); }
     .accent-soft-bg { background-color: var(--accent-soft); color: var(--accent); }
@@ -727,7 +727,7 @@
       const bNav = $("bottom-nav");
       if (bNav) {
         bNav.classList.toggle("max-w-[430px]", !prefs.fullWidth);
-        bNav.classList.toggle("max-w-[1024px]", Boolean(prefs.fullWidth));
+        bNav.classList.toggle("max-w-full", Boolean(prefs.fullWidth));
       }
     }
 
