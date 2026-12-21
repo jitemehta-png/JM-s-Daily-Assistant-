@@ -443,12 +443,6 @@
         </div>
         <div class="min-w-0">
           <h1 class="text-sm font-bold leading-tight truncate">JM's Personal Assistant</h1>
-          <div class="flex items-center gap-1.5 min-w-0">
-            <span id="syncStatusPill" class="inline-flex items-center gap-1 text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0" style="background: var(--bg-elevated); color: var(--text-muted); border: 1px solid var(--border);">
-              Setup Needed
-            </span>
-            <p id="syncStatusText" class="text-[11px] truncate" style="color: var(--text-muted);">Local storage ready</p>
-          </div>
         </div>
       </div>
 
@@ -465,7 +459,7 @@
         </button>
 
         <!-- Cache / Sync Refresh -->
-        <button id="syncRefreshBtn" class="btn-icon" title="Refresh / Sync" aria-label="Refresh or Sync">
+        <button id="syncRefreshBtn" class="btn-icon" title="Cache Refresh" aria-label="Cache Refresh">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
         </button>
 
@@ -641,7 +635,8 @@
         theme: 'indigo',
         surface: 'light',
         expanded: false,
-        firebaseBannerDismissed: false
+        firebaseBannerDismissed: false,
+        notificationsEnabled: true
       },
       tasks: [
         {
@@ -2198,25 +2193,68 @@
       document.getElementById('themeBtn').addEventListener('click', openThemeModal);
       document.getElementById('backupBtn').addEventListener('click', openBackupModal);
       document.getElementById('googleAuthBtn').addEventListener('click', () => FirebaseAdapter.openAuthModal());
-      document.getElementById('syncRefreshBtn').addEventListener('click', () => FirebaseAdapter.syncNow());
+      document.getElementById('syncRefreshBtn').addEventListener('click', async () => {
+        showToast('Refreshing cache…', 'info');
+        try {
+          if ('caches' in window) {
+            const keys = await caches.keys();
+            await Promise.all(keys.map(k => caches.delete(k)));
+          }
+          if ('serviceWorker' in navigator) {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            await Promise.all(regs.map(r => r.update()));
+          }
+        } catch (err) {
+          console.warn('Cache refresh warning:', err);
+        }
+        setTimeout(() => window.location.reload(), 250);
+      });
       document.getElementById('emailSummaryBtn').addEventListener('click', generateEmailSummary);
       document.getElementById('remindersBtn').addEventListener('click', () => {
         const due = appState.tasks.filter(t => !t.archived && !t.completed && t.dueLabel);
-        openCustomModal(`
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-base">Upcoming Reminders</h3>
-            <button id="rClose" class="btn-icon">✕</button>
-          </div>
-          <div class="space-y-2">
-            ${due.length ? due.map(t => `
-              <div class="surface-card p-3 flex items-center justify-between gap-2">
-                <span class="text-sm font-medium truncate">${escapeHTML(t.title)}</span>
-                <span class="badge-pill shrink-0">${escapeHTML(t.dueLabel)}</span>
+        const notifEnabled = appState.settings.notificationsEnabled !== false;
+        const renderRemindersModal = () => {
+          const isOn = appState.settings.notificationsEnabled !== false;
+          openCustomModal(`
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base">Notifications &amp; Reminders</h3>
+              <button id="rClose" class="btn-icon">✕</button>
+            </div>
+            <div class="surface-card p-3 mb-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-sm font-semibold">Notifications</div>
+                <div class="text-[11px]" style="color: var(--text-muted);">${isOn ? 'Enabled' : 'Disabled'}</div>
               </div>
-            `).join('') : `<p class="text-sm text-center py-4" style="color: var(--text-muted);">No scheduled reminders.</p>`}
-          </div>
-        `);
-        document.getElementById('rClose').addEventListener('click', () => closeModal(true));
+              <button type="button" id="toggleNotifBtn" class="${isOn ? 'btn-primary' : 'btn-ghost'} text-xs px-3 py-1.5">
+                ${isOn ? 'Disable' : 'Enable'}
+              </button>
+            </div>
+            <div class="space-y-2">
+              ${due.length ? due.map(t => `
+                <div class="surface-card p-3 flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium truncate">${escapeHTML(t.title)}</span>
+                  <span class="badge-pill shrink-0">${escapeHTML(t.dueLabel)}</span>
+                </div>
+              `).join('') : `<p class="text-sm text-center py-4" style="color: var(--text-muted);">No scheduled reminders.</p>`}
+            </div>
+          `);
+          document.getElementById('rClose').addEventListener('click', () => closeModal(true));
+          document.getElementById('toggleNotifBtn').addEventListener('click', async () => {
+            const nextState = !(appState.settings.notificationsEnabled !== false);
+            if (nextState && 'Notification' in window && Notification.permission === 'default') {
+              try {
+                await Notification.requestPermission();
+              } catch (err) {
+                console.warn('Notification permission request failed:', err);
+              }
+            }
+            appState.settings.notificationsEnabled = nextState;
+            saveState();
+            showToast(nextState ? 'Notifications enabled' : 'Notifications disabled', 'info');
+            renderRemindersModal();
+          });
+        };
+        renderRemindersModal();
       });
 
       // Quick-Add Bar with live natural-language preview
