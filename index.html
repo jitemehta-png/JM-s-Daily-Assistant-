@@ -813,15 +813,12 @@
         <div style="border-top:1px solid var(--border);padding-top:12px;">
           <span class="field-label">Email Sync (Cross-Device)</span>
           <p id="syncStatusText" style="margin:0 0 8px;font-size:0.78rem;color:var(--text-secondary);">
-            Sign in with your email to sync tasks and notes across devices.
+            Sign in with your Google email to sync tasks and notes across devices.
           </p>
           <div id="authSignedOutBox" style="display:flex;flex-direction:column;gap:8px;">
-            <input type="email" id="syncEmailInput" class="field-input" placeholder="you@example.com" autocomplete="email" />
-            <input type="password" id="syncPasswordInput" class="field-input" placeholder="Password (min 6 chars)" autocomplete="current-password" />
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <button type="button" class="btn-primary" id="emailSignInBtn">Sign In &amp; Sync</button>
-              <button type="button" class="btn-secondary" id="emailSignUpBtn">Create Account</button>
-            </div>
+            <button type="button" class="btn-primary" id="googleSignInBtn" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+              <span>Continue with Google Email</span>
+            </button>
           </div>
           <div id="authSignedInBox" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
             <span id="signedInEmailLabel" style="font-size:0.8rem;font-weight:700;color:var(--text-primary);"></span>
@@ -1729,44 +1726,19 @@
         });
       });
 
-      // Email Sync Buttons
-      document.getElementById('emailSignInBtn').addEventListener('click', async () => {
-        const email = document.getElementById('syncEmailInput').value.trim();
-        const password = document.getElementById('syncPasswordInput').value;
-        if (!email || !password) {
-          showToast('Enter both email and password');
-          return;
-        }
+      // Email Sync Buttons (Google Sign-In)
+      document.getElementById('googleSignInBtn').addEventListener('click', async () => {
         if (!cloudSync.auth) {
-          showToast('Add Firebase config to enable live email sync');
-          updateSyncUI('Firebase is not initialized on this page yet. Use JSON Backup or attach your Firebase config.');
+          showToast('Add Firebase config to enable Google email sync');
+          updateSyncUI('Firebase is not initialized on this page yet. Attach your Firebase config or use JSON Backup.');
           return;
         }
         try {
-          await cloudSync.auth.signInWithEmailAndPassword(email, password);
+          const provider = new window.firebase.auth.GoogleAuthProvider();
+          await cloudSync.auth.signInWithPopup(provider);
           await pushAllToCloud();
         } catch (err) {
-          showToast(err.message || 'Sign in failed');
-        }
-      });
-
-      document.getElementById('emailSignUpBtn').addEventListener('click', async () => {
-        const email = document.getElementById('syncEmailInput').value.trim();
-        const password = document.getElementById('syncPasswordInput').value;
-        if (!email || password.length < 6) {
-          showToast('Enter a valid email and 6+ character password');
-          return;
-        }
-        if (!cloudSync.auth) {
-          showToast('Add Firebase config to enable live email sync');
-          updateSyncUI('Firebase is not initialized on this page yet. Use JSON Backup or attach your Firebase config.');
-          return;
-        }
-        try {
-          await cloudSync.auth.createUserWithEmailAndPassword(email, password);
-          await pushAllToCloud();
-        } catch (err) {
-          showToast(err.message || 'Account creation failed');
+          showToast(err.message || 'Google sign-in failed');
         }
       });
 
