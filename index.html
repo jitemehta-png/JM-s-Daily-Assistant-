@@ -2,601 +2,403 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JM's Personal Assistant</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Firebase Compat SDK v10 (loaded safely; app falls back to localStorage if offline) -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" defer></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" defer></script>
+  <!-- Firebase v10 Compat SDK (optional cloud sync with safe offline fallback) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
-  <!-- ===================================================================== -->
-  <!-- SECTION 1: Design Tokens & Theme CSS                                  -->
-  <!-- ===================================================================== -->
   <style>
     :root {
-      --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-
-      /* Default Accent: Indigo */
-      --accent: #4f46e5;
-      --accent-hover: #4338ca;
-      --accent-soft: #eef2ff;
-      --accent-text: #3730a3;
-      --accent-ring: rgba(79, 70, 229, 0.25);
-
-      /* Default Surface: Light */
-      --bg-app: #f1f5f9;
-      --bg-surface: #ffffff;
-      --bg-elevated: #f8fafc;
-      --bg-input: #f8fafc;
-      --border: #e2e8f0;
-      --border-strong: #cbd5e1;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-elevated: #f8fafc;
       --text-primary: #0f172a;
       --text-secondary: #475569;
-      --text-muted: #94a3b8;
-      --shadow-card: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.14);
-      --danger: #dc2626;
-      --danger-soft: #fef2f2;
-      --success: #059669;
-      --success-soft: #ecfdf5;
-      --warning: #d97706;
-      --warning-soft: #fffbeb;
-    }
-
-    /* 3 Surface Modes */
-    [data-surface="light"] {
-      --bg-app: #eef2f6;
-      --bg-surface: #ffffff;
-      --bg-elevated: #f8fafc;
-      --bg-input: #f8fafc;
+      --text-muted: #64748b;
       --border: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --accent-text: #ffffff;
+      --danger: #ef4444;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.08);
     }
 
     [data-surface="paper"] {
-      --bg-app: #ebe5d8;
-      --bg-surface: #fbf8f1;
-      --bg-elevated: #f4efe3;
-      --bg-input: #f4efe3;
-      --border: #dfd6c3;
-      --border-strong: #cbbda3;
+      --bg: #f5efe6;
+      --surface: #fcfaf6;
+      --surface-elevated: #f1e9dc;
       --text-primary: #292524;
       --text-secondary: #57534e;
-      --text-muted: #8c8273;
-      --shadow-card: 0 1px 2px rgba(41, 37, 36, 0.06);
+      --text-muted: #78716c;
+      --border: #e7dfd1;
+      --shadow: 0 8px 24px -8px rgba(41, 37, 36, 0.08);
     }
 
     [data-surface="dark"] {
-      --bg-app: #090d16;
-      --bg-surface: #111827;
-      --bg-elevated: #1e293b;
-      --bg-input: #0f172a;
-      --border: #1f2937;
-      --border-strong: #334155;
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-elevated: #1e293b;
       --text-primary: #f8fafc;
       --text-secondary: #cbd5e1;
-      --text-muted: #64748b;
-      --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.35);
-      --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.55);
-      --danger-soft: rgba(220, 38, 38, 0.16);
-      --success-soft: rgba(5, 150, 105, 0.16);
-      --warning-soft: rgba(217, 119, 6, 0.16);
+      --text-muted: #94a3b8;
+      --border: #263244;
+      --shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.45);
     }
 
-    /* 10 Color Themes */
-    [data-theme="indigo"]  { --accent: #4f46e5; --accent-hover: #4338ca; --accent-soft: #eef2ff; --accent-text: #3730a3; --accent-ring: rgba(79,70,229,0.28); }
-    [data-theme="ocean"]   { --accent: #0284c7; --accent-hover: #0369a1; --accent-soft: #e0f2fe; --accent-text: #075985; --accent-ring: rgba(2,132,199,0.28); }
-    [data-theme="emerald"] { --accent: #059669; --accent-hover: #047857; --accent-soft: #d1fae5; --accent-text: #065f46; --accent-ring: rgba(5,150,105,0.28); }
-    [data-theme="amber"]   { --accent: #d97706; --accent-hover: #b45309; --accent-soft: #fef3c7; --accent-text: #92400e; --accent-ring: rgba(217,119,6,0.28); }
-    [data-theme="rose"]    { --accent: #e11d48; --accent-hover: #be123c; --accent-soft: #ffe4e6; --accent-text: #9f1239; --accent-ring: rgba(225,29,72,0.28); }
-    [data-theme="slate"]   { --accent: #475569; --accent-hover: #334155; --accent-soft: #e2e8f0; --accent-text: #1e293b; --accent-ring: rgba(71,85,105,0.28); }
-    [data-theme="teal"]    { --accent: #0d9488; --accent-hover: #0f766e; --accent-soft: #ccfbf1; --accent-text: #115e59; --accent-ring: rgba(13,148,136,0.28); }
-    [data-theme="violet"]  { --accent: #7c3aed; --accent-hover: #6d28d9; --accent-soft: #ede9fe; --accent-text: #5b21b6; --accent-ring: rgba(124,58,237,0.28); }
-    [data-theme="coral"]   { --accent: #ea580c; --accent-hover: #c2410c; --accent-soft: #ffedd5; --accent-text: #9a3412; --accent-ring: rgba(234,88,12,0.28); }
-    [data-theme="forest"]  { --accent: #15803d; --accent-hover: #166534; --accent-soft: #dcfce7; --accent-text: #14532d; --accent-ring: rgba(21,128,61,0.28); }
-
-    /* Dark mode soft tint adjustments */
-    [data-surface="dark"] [data-theme], [data-surface="dark"] {
-      --accent-soft: color-mix(in srgb, var(--accent) 22%, transparent);
-      --accent-text: color-mix(in srgb, var(--accent) 70%, #ffffff);
-    }
-
-    /* ===================================================================== */
-    <!-- SECTION 2: Layout & Component Styles                                  -->
-    /* ===================================================================== */
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
-      font-family: var(--font-sans);
-      background: var(--bg-app);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
       color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
       min-height: 100vh;
-      overflow-x: hidden;
-      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .app-shell {
+    #appShell {
       width: 100%;
       max-width: 430px;
       min-height: 100vh;
       margin: 0 auto;
-      background: var(--bg-surface);
+      background: var(--bg);
       display: flex;
       flex-direction: column;
-      border-left: 1px solid var(--border);
-      border-right: 1px solid var(--border);
-      box-shadow: var(--shadow-card);
-      transition: max-width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+      transition: max-width 0.25s ease;
       position: relative;
     }
 
-    .app-shell.expanded {
-      max-width: 100%;
-      border-left: none;
-      border-right: none;
+    #appShell.expanded-view {
+      max-width: 1180px;
     }
 
     .surface-card {
-      background: var(--bg-surface);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      box-shadow: var(--shadow-card);
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
     }
-    .surface-card:hover {
-      border-color: var(--border-strong);
-    }
-
-    .btn-icon {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--bg-elevated);
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      position: relative;
-      flex-shrink: 0;
-    }
-    .btn-icon:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .btn-primary {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #ffffff;
-      font-weight: 600;
-      font-size: 0.875rem;
-      border: none;
-      cursor: pointer;
-      transition: background-color 0.15s ease, transform 0.1s ease;
-    }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:active { transform: scale(0.98); }
-
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 10px;
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-      border: 1px solid var(--border);
-      font-weight: 500;
-      font-size: 0.82rem;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-    .btn-ghost:hover { border-color: var(--border-strong); }
 
     .input-base {
       width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: 11px;
+      background: var(--surface-elevated);
       color: var(--text-primary);
-      font-family: var(--font-sans);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
     .input-base:focus {
       border-color: var(--accent);
-      box-shadow: 0 0 0 3px var(--accent-ring);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
-    .input-base::placeholder { color: var(--text-muted); }
 
-    .tab-btn {
-      flex: 1;
-      padding: 10px 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-secondary);
+    .btn-primary {
+      background: var(--accent);
+      color: var(--accent-text);
       border: none;
-      background: transparent;
-      border-bottom: 2.5px solid transparent;
+      border-radius: 12px;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+      padding: 0.55rem 0.9rem;
+    }
+
+    .btn-primary:hover { opacity: 0.92; }
+    .btn-primary:active { transform: scale(0.98); }
+
+    .btn-ghost {
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0.45rem 0.75rem;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--accent);
+      color: var(--text-primary);
+    }
+
+    .btn-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.15s ease, color 0.15s ease;
     }
-    .tab-btn.active {
+
+    .btn-icon:hover {
+      border-color: var(--accent);
       color: var(--accent);
-      border-bottom-color: var(--accent);
     }
 
     .badge-pill {
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.72rem;
+      font-size: 11px;
       font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
       background: var(--accent-soft);
-      color: var(--accent-text);
-    }
-
-    .auto-textarea {
-      width: 100%;
-      resize: none;
-      overflow: hidden;
-      min-height: 76px;
-      line-height: 1.55;
-      background: transparent;
-      border: none;
-      color: var(--text-primary);
-      outline: none;
-      font-size: 0.9rem;
-    }
-
-    .task-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-    .app-shell.expanded .task-grid {
-      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
-    }
-
-    .notes-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    .app-shell.expanded .notes-grid {
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-      animation: fadeIn 0.16s ease;
-    }
-    .modal-panel {
-      width: 100%;
-      max-width: 540px;
-      max-height: 92vh;
-      overflow-y: auto;
-      background: var(--bg-surface);
+      color: var(--accent);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      box-shadow: var(--shadow-pop);
-      padding: 18px;
-      animation: slideUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .recording-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #ef4444;
+      animation: pulseDot 1s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    @keyframes highlightPulse {
+      0% { box-shadow: 0 0 0 0 var(--accent); border-color: var(--accent); }
+      50% { box-shadow: 0 0 0 6px var(--accent-soft); border-color: var(--accent); }
+      100% { box-shadow: var(--shadow); border-color: var(--border); }
+    }
+
+    .highlight-pulse {
+      animation: highlightPulse 1.4s ease;
     }
 
     #inkCanvas {
-      touch-action: none;
-      background: #ffffff;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
       width: 100%;
       height: 220px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      touch-action: none;
       cursor: crosshair;
       display: block;
     }
 
-    .toast-container {
+    .tab-btn {
+      flex: 1;
+      padding: 0.6rem 0.5rem;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    #modalOverlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    #modalOverlay.open { display: flex; }
+
+    #modalCard {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.35);
+    }
+
+    #toastContainer {
       position: fixed;
       bottom: 20px;
       left: 50%;
       transform: translateX(-50%);
-      z-index: 80;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      width: min(92vw, 380px);
+      z-index: 80;
+      width: calc(100% - 32px);
+      max-width: 380px;
       pointer-events: none;
     }
-    .toast-item {
-      pointer-events: auto;
-      background: #0f172a;
-      color: #f8fafc;
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      animation: slideUp 0.2s ease;
-    }
-    .toast-item.success { border-left: 4px solid #10b981; }
-    .toast-item.error   { border-left: 4px solid #ef4444; }
-    .toast-item.info    { border-left: 4px solid var(--accent); }
-
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-    @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
-    @keyframes reportHighlightPulse {
-      0%   { box-shadow: 0 0 0 0 var(--accent-ring); border-color: var(--accent); background: var(--accent-soft); }
-      50%  { box-shadow: 0 0 0 6px transparent; border-color: var(--accent); background: var(--accent-soft); }
-      100% { box-shadow: var(--shadow-card); border-color: var(--border); background: var(--bg-surface); }
-    }
-    .report-stat-btn {
-      width: 100%;
-      text-align: left;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-    }
-    .report-stat-btn:hover {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent-ring);
-      transform: translateY(-1px);
-    }
-    .report-stat-btn.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: 0 0 0 2px var(--accent-ring);
-    }
-    .report-highlight {
-      animation: reportHighlightPulse 1.8s ease-out 2;
-    }
-    .recording-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      background: #ef4444;
-      animation: pulseDot 1s infinite;
-      display: inline-block;
-    }
-
-    .pin-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
-      flex-shrink: 0;
-    }
-    .pin-btn:hover { background: var(--accent-soft); color: var(--accent); }
-    .pin-btn.pinned {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: color-mix(in srgb, var(--accent) 30%, transparent);
-    }
-
-    .hidden { display: none !important; }
   </style>
 </head>
-<body data-theme="indigo" data-surface="light">
-
-  <!-- ===================================================================== -->
-  <!-- SECTION 3: App Shell & Navigation Markup                              -->
-  <!-- ===================================================================== -->
-  <div id="appShell" class="app-shell">
-
-    <!-- Firebase Setup Banner (shown cleanly when window.FIREBASE_CONFIG is missing) -->
-    <div id="firebaseBanner" class="hidden px-3 py-2 text-xs flex items-center justify-between gap-2" style="background: var(--warning-soft); color: var(--text-primary); border-bottom: 1px solid var(--border);">
-      <span class="leading-snug">
-        <strong>Offline-first mode:</strong> Set <code>window.FIREBASE_CONFIG</code> (projectId: <code>jm-s-personal-assistant</code>) to enable Google Sign-In &amp; Firestore sync.
-      </span>
-      <button id="dismissFirebaseBanner" class="text-xs font-semibold px-2 py-1 rounded-md" style="background: var(--bg-surface); border: 1px solid var(--border);">OK</button>
-    </div>
-
-    <!-- Header -->
-    <header class="sticky top-0 z-30 px-3.5 py-3 flex items-center justify-between gap-2" style="background: var(--bg-surface); border-bottom: 1px solid var(--border);">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm text-white shrink-0 shadow-sm" style="background: var(--accent);">
-          JM
+<body>
+  <div id="appShell">
+    <!-- SECTION 1: Header -->
+    <header class="sticky top-0 z-30 px-4 pt-3 pb-2" style="background: var(--bg);">
+      <div class="surface-card px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0" style="background: var(--accent); color: var(--accent-text);">JM</div>
+          <h1 class="font-bold text-sm truncate">JM's Personal Assistant</h1>
         </div>
-        <div class="min-w-0">
-          <h1 class="text-sm font-bold leading-tight truncate">JM's Personal Assistant</h1>
-        </div>
-      </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Google Sign-In / Account Button -->
-        <button id="googleAuthBtn" class="btn-icon" title="Google Sign-In &amp; Sync" aria-label="Google Sign-In and Sync">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </button>
-
-        <!-- Reminders Bell -->
-        <button id="remindersBtn" class="btn-icon" title="Reminders" aria-label="Reminders">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-          <span id="reminderBadge" class="hidden absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-[10px] font-bold text-white flex items-center justify-center" style="background: var(--danger);">0</span>
-        </button>
-
-        <!-- Cache / Sync Refresh -->
-        <button id="syncRefreshBtn" class="btn-icon" title="Cache Refresh" aria-label="Cache Refresh">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><polyline points="21 3 21 8 16 8"/></svg>
-        </button>
-
-        <!-- JSON Backup / Restore -->
-        <button id="backupBtn" class="btn-icon" title="JSON Backup &amp; Restore" aria-label="Backup and Restore">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        </button>
-
-        <!-- Email Summary (mailto:) -->
-        <button id="emailSummaryBtn" class="btn-icon" title="Email Summary" aria-label="Email Summary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
-        </button>
-
-        <!-- Theme & Surface -->
-        <button id="themeBtn" class="btn-icon" title="Theme &amp; Surface" aria-label="Theme and Surface">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
-        </button>
-
-        <!-- Expand / Collapse Viewport -->
-        <button id="expandViewportBtn" class="btn-icon" title="Switch to Web View" aria-label="Switch to Web View">
-          <svg id="expandIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Navigation Tabs -->
-    <nav class="flex" style="background: var(--bg-surface); border-bottom: 1px solid var(--border);">
-      <button class="tab-btn active" data-tab="tasks">
-        <span>Tasks</span>
-        <span id="tabTasksCount" class="text-[11px] px-1.5 py-0.5 rounded-full" style="background: var(--bg-elevated); color: var(--text-secondary);">0</span>
-      </button>
-      <button class="tab-btn" data-tab="notes">
-        <span>Notes</span>
-        <span id="tabNotesCount" class="text-[11px] px-1.5 py-0.5 rounded-full" style="background: var(--bg-elevated); color: var(--text-secondary);">0</span>
-      </button>
-      <button class="tab-btn" data-tab="reports">
-        <span>Reports &amp; Archive</span>
-      </button>
-    </nav>
-
-    <!-- Quick-Add Bar -->
-    <section id="quickAddSection" class="p-3.5" style="background: var(--bg-elevated); border-bottom: 1px solid var(--border);">
-      <div class="flex items-center gap-2">
-        <div class="relative flex-1 min-w-0">
-          <input
-            id="quickAddInput"
-            type="text"
-            class="input-base px-3.5 py-2.5 text-sm pr-10"
-            placeholder='Add task… e.g. "Call client tomorrow at 5pm"'
-            autocomplete="off"
-          />
-          <button id="quickDictateBtn" type="button" class="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md" style="color: var(--text-muted);" title="Voice Dictation">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span id="syncStatusPill" class="hidden sm:inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full border" style="border-color: var(--border); color: var(--text-secondary);">Offline</span>
+          <button id="googleAuthBtn" class="btn-ghost text-[11px] px-2 py-1" title="Google Sign-In / Sync">Sign In</button>
+          <button id="expandViewportBtn" class="btn-icon" title="Switch to Web View" aria-label="Toggle Mobile/Web View"></button>
+          <button id="remindersBtn" class="btn-icon" title="Reminders & Notifications" aria-label="Reminders">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span id="remindersBadge" class="hidden absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold text-white flex items-center justify-center" style="background: var(--danger);">0</span>
+          </button>
+          <button id="syncRefreshBtn" class="btn-icon" title="Cache Refresh" aria-label="Cache Refresh">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          </button>
+          <button id="backupBtn" class="btn-icon" title="Backup & Restore" aria-label="Backup">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          </button>
+          <button id="appearanceBtn" class="btn-icon" title="Appearance" aria-label="Appearance">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h0a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h0a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v0a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
-        <button id="quickAddBtn" class="btn-primary px-3.5 py-2.5 shrink-0">Add</button>
       </div>
 
-      <!-- Live Parsed Preview Pill + Quick Rich Input Triggers -->
-      <div class="mt-2 flex items-center justify-between gap-2 flex-wrap">
-        <div id="quickParsePreview" class="text-xs flex items-center gap-1.5 min-h-[22px]">
-          <span style="color: var(--text-muted);">Try: today, tomorrow, next monday, at 5pm, in 2h</span>
-        </div>
-        <div class="flex items-center gap-1 flex-wrap">
-          <input id="quickDateInput" type="datetime-local" class="input-base px-2 py-1 text-[11px]" style="width: auto; max-width: 170px;" title="Schedule / Calendar" aria-label="Schedule date and time" />
-          <button id="quickPhotoBtn" class="btn-ghost px-2 py-1 text-[11px]" title="Attach Photo">Photo</button>
-          <button id="quickInkBtn" class="btn-ghost px-2 py-1 text-[11px]" title="Draw Ink Note">Ink</button>
-          <button id="quickVoiceBtn" class="btn-ghost px-2 py-1 text-[11px]" title="Record Voice Memo">Voice</button>
-        </div>
-      </div>
-    </section>
+      <!-- Navigation Tabs -->
+      <nav class="mt-2 surface-card p-1 flex gap-1">
+        <button class="tab-btn active" data-tab="tasks">Tasks</button>
+        <button class="tab-btn" data-tab="notes">Notes</button>
+        <button class="tab-btn" data-tab="reports">Reports &amp; Archive</button>
+      </nav>
+    </header>
 
-    <!-- Main Dynamic View Area -->
-    <main class="flex-1 p-3.5 pb-16 overflow-y-auto">
-      <!-- Tasks View -->
-      <div id="viewTasks">
-        <div id="pinnedSection" class="mb-5 hidden">
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">Pinned</h2>
-            <span id="pinnedCountLabel" class="text-[11px]" style="color: var(--text-muted);">0</span>
+    <!-- Main Content -->
+    <main class="flex-1 px-4 pb-10 space-y-4">
+      <!-- SECTION 2: Smart Quick-Add Bar (shown on Tasks tab only) -->
+      <section id="quickAddSection" class="surface-card p-3 space-y-2.5">
+        <div class="flex items-center gap-2">
+          <input id="quickAddInput" type="text" class="input-base px-3 py-2.5 text-sm" placeholder="Add task… e.g. Call client tomorrow 4pm !high #work" />
+          <button id="quickDictateBtn" type="button" class="btn-icon shrink-0" title="Dictate Task" aria-label="Dictate Task">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+          </button>
+          <button id="quickAddBtn" type="button" class="btn-primary text-sm shrink-0">Add</button>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <label class="text-[11px] font-medium flex items-center gap-1.5" style="color: var(--text-secondary);">
+            <span>Schedule:</span>
+            <input id="quickDateInput" type="datetime-local" class="input-base px-2 py-1 text-[11px] w-auto" />
+          </label>
+          <div id="quickParsePreview" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Tasks View -->
+      <section id="tasksView" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <input id="searchInput" type="text" class="input-base px-3 py-2 text-xs" placeholder="Search tasks…" />
+          <button id="emailSummaryBtn" type="button" class="btn-ghost text-xs shrink-0">Email</button>
+        </div>
+
+        <div id="pinnedSection" class="space-y-2 hidden">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider px-1" style="color: var(--text-muted);">Pinned</h2>
+          <div id="pinnedGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+
+        <div id="othersSection" class="space-y-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider px-1" style="color: var(--text-muted);">Tasks</h2>
+          <div id="othersGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Notes View (Notes Only) -->
+      <section id="notesView" class="space-y-3 hidden">
+        <div class="surface-card p-3 space-y-2">
+          <input id="noteTitleInput" type="text" class="input-base px-3 py-2 text-sm font-semibold" placeholder="Note title (optional)…" />
+          <textarea id="noteBodyInput" class="input-base px-3 py-2 text-sm min-h-[76px] resize-none" placeholder="Write a note… (Start lines with '* ' or '- ' for auto bullets)"></textarea>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5">
+              <button id="noteQuickDictateBtn" type="button" class="btn-ghost text-xs">Dictate</button>
+              <button id="noteQuickVoiceBtn" type="button" class="btn-ghost text-xs">Voice</button>
+              <button id="noteQuickPhotoBtn" type="button" class="btn-ghost text-xs">Photo</button>
+              <button id="noteQuickFileBtn" type="button" class="btn-ghost text-xs">File</button>
+            </div>
+            <button id="addNoteBtn" type="button" class="btn-primary text-xs">Save Note</button>
           </div>
-          <div id="pinnedTasksGrid" class="task-grid"></div>
         </div>
+        <div id="notesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </section>
 
-        <div id="othersSection">
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Others</h2>
-          </div>
-          <div id="otherTasksGrid" class="task-grid"></div>
+      <!-- SECTION 5: Reports & Archive View -->
+      <section id="reportsView" class="space-y-4 hidden">
+        <div id="statsGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3"></div>
+        <div id="reportDrilldown" class="surface-card p-3.5 space-y-2.5 hidden"></div>
+        <div id="archiveSection" class="space-y-2">
+          <h2 class="text-[11px] font-bold uppercase tracking-wider px-1" style="color: var(--text-muted);">Archive</h2>
+          <div id="archiveList" class="space-y-2"></div>
         </div>
-      </div>
-
-      <!-- Notes View -->
-      <div id="viewNotes" class="hidden">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Quick Notes</h2>
-            <p class="text-[11px]" style="color: var(--text-muted);">Start lines with <code>* </code> or <code>- </code> for auto bullets</p>
-          </div>
-          <button id="newNoteBtn" class="btn-primary text-xs px-3 py-1.5">+ New Note</button>
-        </div>
-        <div id="notesGrid" class="notes-grid"></div>
-      </div>
-
-      <!-- Reports & Archive View -->
-      <div id="viewReports" class="hidden space-y-5">
-        <div id="reportsStatsContainer"></div>
-        <div>
-          <div class="flex items-center justify-between mb-2.5">
-            <h2 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Archived Items</h2>
-            <span id="archivedCountLabel" class="text-[11px]" style="color: var(--text-muted);">0 items</span>
-          </div>
-          <div id="archiveListContainer" class="space-y-2.5"></div>
-        </div>
-      </div>
+      </section>
     </main>
 
-    <!-- Hidden global file input for compressed photo uploads -->
+    <!-- Hidden global file inputs -->
     <input id="photoFileInput" type="file" accept="image/*" class="hidden" />
-    <!-- Hidden JSON restore input -->
+    <input id="genericFileInput" type="file" accept=".pdf,.doc,.docx,.txt,.csv,.xls,.xlsx,.png,.jpg,.jpeg,.webp,audio/*" class="hidden" />
     <input id="jsonRestoreInput" type="file" accept="application/json,.json" class="hidden" />
-
-    <!-- Modal Root -->
-    <div id="modalRoot"></div>
-
-    <!-- Toast Notifications -->
-    <div id="toastContainer" class="toast-container"></div>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- SECTION 4: State, Constants & Legacy Migration                        -->
-  <!-- ===================================================================== -->
+  <!-- Modal Overlay -->
+  <div id="modalOverlay">
+    <div id="modalCard"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer"></div>
+
   <script>
-    /**
-     * FIREBASE CONFIG SLOT (Project: jm-s-personal-assistant)
-     * Configured with your Firebase Web App credentials.
-     */
+    // =====================================================================
+    // SECTION 1: Configuration & Themes
+    // =====================================================================
+    const STORAGE_KEY = 'jm_pa_state_v2';
+    const THEMES = {
+      blue:    { label: 'Ocean',   accent: '#2563eb', soft: '#dbeafe' },
+      emerald: { label: 'Emerald', accent: '#059669', soft: '#d1fae5' },
+      violet:  { label: 'Violet',  accent: '#7c3aed', soft: '#ede9fe' },
+      rose:    { label: 'Rose',    accent: '#e11d48', soft: '#ffe4e6' },
+      amber:   { label: 'Amber',   accent: '#d97706', soft: '#fef3c7' },
+      teal:    { label: 'Teal',    accent: '#0d9488', soft: '#ccfbf1' },
+      indigo:  { label: 'Indigo',  accent: '#4f46e5', soft: '#e0e7ff' },
+      slate:   { label: 'Slate',   accent: '#334155', soft: '#e2e8f0' },
+      coral:   { label: 'Coral',   accent: '#ea580c', soft: '#ffedd5' },
+      plum:    { label: 'Plum',    accent: '#9333ea', soft: '#f3e8ff' }
+    };
+
+    // Real Firebase configuration for jm-s-personal-assistant
     window.FIREBASE_CONFIG = {
       apiKey: "AIzaSyBLAd_Os8lSfbmLkqo5n1fA55tY8v1QnXI",
       authDomain: "jm-s-personal-assistant.firebaseapp.com",
@@ -606,131 +408,32 @@
       appId: "1:636148147470:web:39ab34435e69cba2f8235f"
     };
 
-    const APP_VERSION = '2.4.0';
-    const STORAGE_KEY = 'jm_personal_assistant_v2';
-    const LEGACY_KEYS = ['jm_tasks_v1', 'fieldpulse_tasks_v1', 'jm_assistant_data'];
-
-    const COLOR_THEMES = [
-      { id: 'indigo',  label: 'Indigo',  swatch: '#4f46e5' },
-      { id: 'ocean',   label: 'Ocean',   swatch: '#0284c7' },
-      { id: 'emerald', label: 'Emerald', swatch: '#059669' },
-      { id: 'amber',   label: 'Amber',   swatch: '#d97706' },
-      { id: 'rose',    label: 'Rose',    swatch: '#e11d48' },
-      { id: 'slate',   label: 'Slate',   swatch: '#475569' },
-      { id: 'teal',    label: 'Teal',    swatch: '#0d9488' },
-      { id: 'violet',  label: 'Violet',  swatch: '#7c3aed' },
-      { id: 'coral',   label: 'Coral',   swatch: '#ea580c' },
-      { id: 'forest',  label: 'Forest',  swatch: '#15803d' }
-    ];
-
-    const SURFACE_MODES = [
-      { id: 'light', label: 'Light' },
-      { id: 'paper', label: 'Paper' },
-      { id: 'dark',  label: 'Dark' }
-    ];
-
-    const DEFAULT_STATE = {
-      version: APP_VERSION,
+    // =====================================================================
+    // SECTION 2: State & Utilities
+    // =====================================================================
+    const defaultState = () => ({
+      tasks: [],
+      notes: [],
       settings: {
-        theme: 'indigo',
+        theme: 'blue',
         surface: 'light',
-        expanded: false,
-        firebaseBannerDismissed: false,
-        notificationsEnabled: true
+        expandedView: false,
+        notificationsEnabled: false
       },
-      tasks: [
-        {
-          id: 't_seed_1',
-          title: 'Review Q4 personal priorities',
-          description: 'Focus on top 3 milestones before Friday wrap-up.',
-          dueISO: null,
-          dueLabel: 'Today · 5:00 PM',
-          pinned: true,
-          completed: false,
-          archived: false,
-          attachments: [],
-          createdAt: Date.now() - 86400000,
-          updatedAt: Date.now() - 3600000
-        },
-        {
-          id: 't_seed_2',
-          title: 'Draft weekly summary email',
-          description: 'Use the email summary button in the header to generate mailto link.',
-          dueISO: null,
-          dueLabel: 'Tomorrow · 10:00 AM',
-          pinned: false,
-          completed: false,
-          archived: false,
-          attachments: [],
-          createdAt: Date.now() - 43200000,
-          updatedAt: Date.now() - 1800000
-        }
-      ],
-      notes: [
-        {
-          id: 'n_seed_1',
-          title: 'Morning Scratchpad',
-          content: '* Confirm dentist appointment next monday\n* Pick up coffee beans\n- Review backup JSON export',
-          archived: false,
-          attachments: [],
-          createdAt: Date.now() - 7200000,
-          updatedAt: Date.now() - 1800000
-        }
-      ]
-    };
+      updatedAt: Date.now()
+    });
 
-    // Core mutable state declared early for TDZ safety
-    let appState = structuredClone(DEFAULT_STATE);
+    let appState = defaultState();
     let activeTab = 'tasks';
-    let currentModalState = null; // { type, id, initialSnapshot, dirty, attachments }
-    let activeReportMetric = null; // 'active' | 'pinned' | 'completed' | 'archived' | 'notes' | 'rate'
-    let highlightedReportTaskId = null;
-    let photoUploadTarget = 'modal'; // 'modal' | 'quick'
-    let mediaRecorder = null;
-    let recordedChunks = [];
+    let activeReportFilter = null;
+    let currentModalState = null;
+    let photoUploadTarget = 'modal';
+    let pendingNoteAttachments = [];
     let speechRecognition = null;
     let isDictating = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
 
-    function migrateLegacyStateIfNeeded() {
-      try {
-        const existing = localStorage.getItem(STORAGE_KEY);
-        if (existing) return null;
-
-        for (const key of LEGACY_KEYS) {
-          const raw = localStorage.getItem(key);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          const migrated = structuredClone(DEFAULT_STATE);
-          if (Array.isArray(parsed)) {
-            migrated.tasks = parsed.map((item, idx) => ({
-              id: item.id || ('t_mig_' + Date.now() + '_' + idx),
-              title: String(item.title || item.text || 'Untitled Task'),
-              description: String(item.description || ''),
-              dueISO: item.dueISO || null,
-              dueLabel: item.dueLabel || '',
-              pinned: Boolean(item.pinned),
-              completed: Boolean(item.completed || item.done),
-              archived: Boolean(item.archived),
-              attachments: Array.isArray(item.attachments) ? item.attachments : [],
-              createdAt: item.createdAt || Date.now(),
-              updatedAt: Date.now()
-            }));
-          } else if (parsed && typeof parsed === 'object') {
-            migrated.tasks = Array.isArray(parsed.tasks) ? parsed.tasks : migrated.tasks;
-            migrated.notes = Array.isArray(parsed.notes) ? parsed.notes : migrated.notes;
-          }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
-          return key;
-        }
-      } catch (err) {
-        console.warn('Legacy migration skipped:', err);
-      }
-      return null;
-    }
-
-    // =====================================================================
-    // SECTION 5: Date/Time Parser & Utility Functions
-    // =====================================================================
     function uid(prefix = 'id') {
       return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
     }
@@ -741,130 +444,235 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
+        .replace(/'/g, '&#39;');
     }
 
-    function showToast(message, type = 'info', duration = 2600) {
-      const container = document.getElementById('toastContainer');
-      if (!container) return;
+    function showToast(msg, type = 'info', duration = 2600) {
+      const box = document.getElementById('toastContainer');
+      if (!box) return;
       const el = document.createElement('div');
-      el.className = `toast-item ${type}`;
-      el.innerHTML = `<span>${escapeHTML(message)}</span>`;
-      container.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transform = 'translateY(8px)';
-        el.style.transition = 'all 0.2s ease';
-        setTimeout(() => el.remove(), 220);
-      }, duration);
+      const bg = type === 'error' ? '#ef4444' : type === 'success' ? '#10b981' : '#0f172a';
+      el.className = 'px-3.5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg';
+      el.style.background = bg;
+      el.style.pointerEvents = 'auto';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), duration);
     }
 
-    function formatDateLabel(date) {
-      if (!(date instanceof Date) || Number.isNaN(date.getTime())) return '';
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const target = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-      const diffDays = Math.round((target - today) / 86400000);
-
-      let dayStr = '';
-      if (diffDays === 0) dayStr = 'Today';
-      else if (diffDays === 1) dayStr = 'Tomorrow';
-      else if (diffDays === -1) dayStr = 'Yesterday';
-      else dayStr = date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
-
-      const timeStr = date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-      return `${dayStr} · ${timeStr}`;
+    function formatDue(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     }
 
-    /**
-     * Natural-language relative date & time parser.
-     * Supports: "today", "tomorrow", "next monday..sunday", "at 5pm", "at 14:30", "in 2h", "in 30m"
-     */
-    function parseNaturalDateTime(input) {
-      const raw = String(input || '').trim();
-      if (!raw) return { cleanTitle: '', dueISO: null, dueLabel: '', matched: [] };
-
-      let text = raw;
-      const now = new Date();
-      let target = new Date(now.getTime());
-      let hasDate = false;
-      let hasTime = false;
-      const matched = [];
-
-      // Relative offset: "in 2h", "in 30m", "in 3d"
-      const relRegex = /\bin\s+(\d+)\s*(h|hr|hrs|hour|hours|m|min|mins|minute|minutes|d|day|days)\b/i;
-      const relMatch = text.match(relRegex);
-      if (relMatch) {
-        const val = parseInt(relMatch[1], 10);
-        const unit = relMatch[2].toLowerCase();
-        if (unit.startsWith('h')) target.setHours(target.getHours() + val);
-        else if (unit.startsWith('m')) target.setMinutes(target.getMinutes() + val);
-        else if (unit.startsWith('d')) target.setDate(target.getDate() + val);
-        hasDate = true;
-        hasTime = true;
-        matched.push(relMatch[0]);
-        text = text.replace(relMatch[0], ' ');
+    // =====================================================================
+    // SECTION 3: Storage & Firebase Sync Adapter
+    // =====================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = {
+            ...defaultState(),
+            ...parsed,
+            settings: { ...defaultState().settings, ...(parsed.settings || {}) }
+          };
+        }
+      } catch (err) {
+        console.error('Failed to load state:', err);
       }
+    }
 
-      // Today / Tomorrow
-      if (/\btomorrow\b/i.test(text)) {
-        target.setDate(target.getDate() + 1);
-        hasDate = true;
-        matched.push('tomorrow');
-        text = text.replace(/\btomorrow\b/gi, ' ');
-      } else if (/\btoday\b/i.test(text)) {
-        hasDate = true;
-        matched.push('today');
-        text = text.replace(/\btoday\b/gi, ' ');
+    function saveState(skipCloud = false) {
+      appState.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('Storage limit reached — remove large files', 'error');
       }
+      if (!skipCloud) FirebaseAdapter.schedulePush();
+    }
 
-      // Next <weekday>
-      const weekdays = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
-      const nextDayRegex = /\bnext\s+(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\b/i;
-      const nextDayMatch = text.match(nextDayRegex);
-      if (nextDayMatch) {
-        const desired = weekdays.indexOf(nextDayMatch[1].toLowerCase());
-        let delta = (desired - target.getDay() + 7) % 7;
-        if (delta === 0) delta = 7;
-        target.setDate(target.getDate() + delta);
-        hasDate = true;
-        matched.push(nextDayMatch[0]);
-        text = text.replace(nextDayMatch[0], ' ');
-      }
+    const FirebaseAdapter = (() => {
+      let auth = null;
+      let db = null;
+      let user = null;
+      let unsubscribe = null;
+      let isApplyingRemote = false;
+      let pushTimer = null;
 
-      // Specific time: "at 5pm", "at 5:30 pm", "at 14:30"
-      const timeRegex = /\bat\s+(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i;
-      const timeMatch = text.match(timeRegex);
-      if (timeMatch) {
-        let hrs = parseInt(timeMatch[1], 10);
-        const mins = timeMatch[2] ? parseInt(timeMatch[2], 10) : 0;
-        const mer = timeMatch[3] ? timeMatch[3].toLowerCase() : null;
-        if (mer === 'pm' && hrs < 12) hrs += 12;
-        if (mer === 'am' && hrs === 12) hrs = 0;
-        if (hrs >= 0 && hrs <= 23 && mins >= 0 && mins <= 59) {
-          target.setHours(hrs, mins, 0, 0);
-          hasTime = true;
-          hasDate = true;
-          matched.push(timeMatch[0]);
-          text = text.replace(timeMatch[0], ' ');
+      function setStatus(label, color) {
+        const pill = document.getElementById('syncStatusPill');
+        if (pill) {
+          pill.textContent = label;
+          pill.style.color = color || 'var(--text-secondary)';
         }
       }
 
-      const cleanTitle = text.replace(/\s{2,}/g, ' ').trim();
-      if (!hasDate && !hasTime) {
-        return { cleanTitle: raw, dueISO: null, dueLabel: '', matched: [] };
+      function init() {
+        const cfg = window.FIREBASE_CONFIG;
+        if (!cfg || !cfg.apiKey || String(cfg.apiKey).includes('REPLACE_WITH')) {
+          setStatus('Setup Needed', '#f59e0b');
+          return;
+        }
+        if (typeof firebase === 'undefined') {
+          setStatus('Offline', 'var(--text-muted)');
+          return;
+        }
+        try {
+          if (!firebase.apps.length) firebase.initializeApp(cfg);
+          auth = firebase.auth();
+          db = firebase.firestore();
+          db.enablePersistence({ synchronizeTabs: true }).catch(() => {});
+          auth.getRedirectResult().catch(() => {});
+          auth.onAuthStateChanged((u) => {
+            user = u;
+            const btn = document.getElementById('googleAuthBtn');
+            if (u) {
+              if (btn) btn.textContent = 'Sign Out';
+              setStatus('Syncing…', '#2563eb');
+              subscribe(u.uid);
+            } else {
+              if (btn) btn.textContent = 'Sign In';
+              if (unsubscribe) { unsubscribe(); unsubscribe = null; }
+              setStatus('Local', 'var(--text-secondary)');
+            }
+          });
+        } catch (err) {
+          console.error('Firebase init error:', err);
+          setStatus('Offline', 'var(--text-muted)');
+        }
       }
 
-      if (hasDate && !hasTime) {
-        target.setHours(9, 0, 0, 0);
+      function subscribe(uidVal) {
+        if (unsubscribe) unsubscribe();
+        const ref = db.collection('users').doc(uidVal).collection('appData').doc('state');
+        unsubscribe = ref.onSnapshot((snap) => {
+          if (!snap.exists) {
+            schedulePush();
+            return;
+          }
+          const remote = snap.data();
+          if (remote && (remote.updatedAt || 0) > (appState.updatedAt || 0)) {
+            isApplyingRemote = true;
+            appState = {
+              ...defaultState(),
+              ...remote,
+              settings: { ...defaultState().settings, ...(remote.settings || {}) }
+            };
+            saveState(true);
+            applyThemeAndSurface();
+            renderAll();
+            isApplyingRemote = false;
+          }
+          setStatus('Synced', '#10b981');
+        }, () => setStatus('Offline', '#f59e0b'));
       }
 
-      return {
-        cleanTitle: cleanTitle || raw,
-        dueISO: target.toISOString(),
-        dueLabel: formatDateLabel(target),
-        matched
-      };
+      function schedulePush() {
+        if (!db || !user || isApplyingRemote) return;
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(async () => {
+          try {
+            const payload = JSON.stringify(appState);
+            if (payload.length > 950000) {
+              showToast('Cloud sync skipped: attachments exceed 1MB limit', 'error');
+              return;
+            }
+            setStatus('Syncing…', '#2563eb');
+            await db.collection('users').doc(user.uid).collection('appData').doc('state').set(appState, { merge: true });
+            setStatus('Synced', '#10b981');
+          } catch (err) {
+            setStatus('Sync Error', '#ef4444');
+          }
+        }, 700);
+      }
+
+      async function toggleAuth() {
+        if (!auth) {
+          showToast('Cloud sync unavailable in this environment', 'error');
+          return;
+        }
+        if (user) {
+          await auth.signOut();
+          showToast('Signed out', 'info');
+          return;
+        }
+        const provider = new firebase.auth.GoogleAuthProvider();
+        try {
+          await auth.signInWithPopup(provider);
+          showToast('Signed in with Google', 'success');
+        } catch (err) {
+          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
+            await auth.signInWithRedirect(provider);
+          } else {
+            showToast('Sign-in failed: ' + (err.message || 'Check authorized domains'), 'error');
+          }
+        }
+      }
+
+      return { init, schedulePush, toggleAuth };
+    })();
+
+    // =====================================================================
+    // SECTION 4: Theme, Surface & Viewport
+    // =====================================================================
+    function applyThemeAndSurface() {
+      const theme = THEMES[appState.settings.theme] || THEMES.blue;
+      const root = document.documentElement;
+      root.style.setProperty('--accent', theme.accent);
+      root.style.setProperty('--accent-soft', theme.soft);
+      root.setAttribute('data-surface', appState.settings.surface || 'light');
+
+      const shell = document.getElementById('appShell');
+      const expandBtn = document.getElementById('expandViewportBtn');
+      const expanded = Boolean(appState.settings.expandedView);
+      if (shell) shell.classList.toggle('expanded-view', expanded);
+      if (expandBtn) {
+        expandBtn.title = expanded ? 'Switch to Mobile View' : 'Switch to Web View';
+        expandBtn.innerHTML = expanded
+          ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`
+          : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>`;
+      }
+    }
+
+    // =====================================================================
+    // SECTION 5: Natural-Language Quick-Add Parser
+    // =====================================================================
+    function parseQuickTask(text, manualDate) {
+      let title = String(text || '').trim();
+      let priority = 'normal';
+      let category = '';
+      let due = manualDate || '';
+
+      const prioMatch = title.match(/\!(high|med|medium|low)/i);
+      if (prioMatch) {
+        priority = prioMatch[1].toLowerCase().startsWith('med') ? 'medium' : prioMatch[1].toLowerCase();
+        title = title.replace(prioMatch[0], '').trim();
+      }
+      const catMatch = title.match(/#([a-zA-Z0-9_-]+)/);
+      if (catMatch) {
+        category = catMatch[1];
+        title = title.replace(catMatch[0], '').trim();
+      }
+      if (!due) {
+        const lower = title.toLowerCase();
+        const now = new Date();
+        if (/\btomorrow\b/.test(lower)) {
+          now.setDate(now.getDate() + 1);
+          now.setHours(9, 0, 0, 0);
+          due = now.toISOString().slice(0, 16);
+          title = title.replace(/\btomorrow\b/i, '').trim();
+        } else if (/\btoday\b/.test(lower)) {
+          now.setHours(18, 0, 0, 0);
+          due = now.toISOString().slice(0, 16);
+          title = title.replace(/\btoday\b/i, '').trim();
+        }
+      }
+      return { title, priority, category, due };
     }
 
     function autoExpandTextarea(el) {
@@ -874,992 +682,630 @@
     }
 
     // =====================================================================
-    // SECTION 6: Storage & Firebase Sync Adapter
+    // SECTION 5B: Rich Input Tools (Photo, File, Ink, Voice Memo, Dictation)
     // =====================================================================
-    const FIRESTORE_DOC_MAX_BYTES = 900 * 1024; // Safety buffer under Firestore's 1MB doc limit
-    let syncDebounceTimer = null;
-
-    const FirebaseAdapter = {
-      configured: false,
-      sdkReady: false,
-      auth: null,
-      db: null,
-      user: null,
-      unsubscribeSnapshot: null,
-      isApplyingRemote: false,
-
-      hasValidConfig(cfg) {
-        if (!cfg || typeof cfg !== 'object') return false;
-        const required = ['apiKey', 'authDomain', 'projectId', 'appId'];
-        return required.every(k => {
-          const v = String(cfg[k] || '').trim();
-          return v.length > 0 && !v.startsWith('YOUR_') && !v.includes('placeholder');
-        });
-      },
-
-      setStatus(label, detail = '', tone = 'muted') {
-        const pill = document.getElementById('syncStatusPill');
-        const text = document.getElementById('syncStatusText');
-        if (pill) {
-          pill.textContent = label;
-          if (tone === 'success') {
-            pill.style.background = 'var(--success-soft)';
-            pill.style.color = 'var(--success)';
-            pill.style.borderColor = 'transparent';
-          } else if (tone === 'warning') {
-            pill.style.background = 'var(--warning-soft)';
-            pill.style.color = 'var(--warning)';
-            pill.style.borderColor = 'transparent';
-          } else if (tone === 'danger') {
-            pill.style.background = 'var(--danger-soft)';
-            pill.style.color = 'var(--danger)';
-            pill.style.borderColor = 'transparent';
-          } else {
-            pill.style.background = 'var(--bg-elevated)';
-            pill.style.color = 'var(--text-muted)';
-            pill.style.borderColor = 'var(--border)';
-          }
+    function compressImageFile(file, maxDim = 960, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('Please select a valid image file'));
+          return;
         }
-        if (text && detail !== '') text.textContent = detail;
-      },
-
-      updateAuthButton() {
-        const btn = document.getElementById('googleAuthBtn');
-        if (!btn) return;
-        if (this.user) {
-          const initial = (this.user.email || this.user.displayName || 'U').charAt(0).toUpperCase();
-          btn.innerHTML = `<span class="text-xs font-bold">${escapeHTML(initial)}</span>`;
-          btn.title = `Signed in as ${this.user.email || 'Google User'} (Click to manage)`;
-          btn.style.background = 'var(--accent-soft)';
-          btn.style.color = 'var(--accent-text)';
-          btn.style.borderColor = 'var(--accent)';
-        } else {
-          btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
-          btn.title = 'Google Sign-In & Sync';
-          btn.style.background = '';
-          btn.style.color = '';
-          btn.style.borderColor = '';
-        }
-      },
-
-      init() {
-        const cfg = window.FIREBASE_CONFIG;
-        const banner = document.getElementById('firebaseBanner');
-
-        if (!this.hasValidConfig(cfg)) {
-          this.configured = false;
-          if (!appState.settings.firebaseBannerDismissed && banner) {
-            banner.classList.remove('hidden');
-          }
-          this.setStatus('Setup Needed', 'Offline-first local storage', 'warning');
-          this.updateAuthButton();
-          return false;
-        }
-
-        if (!window.firebase || !window.firebase.auth || !window.firebase.firestore) {
-          this.configured = true;
-          this.sdkReady = false;
-          this.setStatus('Offline', 'Firebase SDK unavailable', 'danger');
-          this.updateAuthButton();
-          return false;
-        }
-
-        try {
-          if (!firebase.apps.length) {
-            firebase.initializeApp(cfg);
-          }
-          this.auth = firebase.auth();
-          this.db = firebase.firestore();
-          this.configured = true;
-          this.sdkReady = true;
-          if (banner) banner.classList.add('hidden');
-
-          // Enable Firestore offline persistence with safe multi-tab / Safari catch
-          this.db.enablePersistence({ synchronizeTabs: true }).catch((err) => {
-            if (err && (err.code === 'failed-precondition' || err.code === 'unimplemented')) {
-              console.warn('Firestore persistence limited:', err.code);
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read image'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Invalid image data'));
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxDim || height > maxDim) {
+              if (width >= height) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              } else {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
             }
-          });
-
-          // Handle redirect sign-in result on load (iOS PWA / popup-blocked fallback)
-          this.auth.getRedirectResult().catch((err) => {
-            console.warn('Redirect sign-in error:', err);
-            showToast('Sign-in failed: ' + err.message, 'error');
-          });
-
-          // React to authentication state changes
-          this.auth.onAuthStateChanged((user) => {
-            this.user = user || null;
-            this.updateAuthButton();
-            if (this.user) {
-              this.setStatus('Syncing...', this.user.email || 'Connected', 'warning');
-              this.attachRealtimeSync(this.user.uid);
-            } else {
-              this.detachRealtimeSync();
-              this.setStatus(navigator.onLine ? 'Offline' : 'Offline', 'Sign in to sync', 'muted');
-            }
-          });
-
-          // Monitor network status
-          window.addEventListener('online', () => {
-            if (this.user) this.pushState();
-          });
-          window.addEventListener('offline', () => {
-            this.setStatus('Offline', 'Changes saved locally', 'warning');
-          });
-
-          return true;
-        } catch (err) {
-          console.error('Firebase init error:', err);
-          this.setStatus('Offline', 'Firebase init failed', 'danger');
-          return false;
-        }
-      },
-
-      docRef(uidStr) {
-        return this.db.collection('users').doc(uidStr).collection('appData').doc('state');
-      },
-
-      detachRealtimeSync() {
-        if (typeof this.unsubscribeSnapshot === 'function') {
-          this.unsubscribeSnapshot();
-          this.unsubscribeSnapshot = null;
-        }
-      },
-
-      mergeByIdTimestamp(localItems = [], remoteItems = []) {
-        const map = new Map();
-        const add = (item) => {
-          if (!item || !item.id) return;
-          const prev = map.get(item.id);
-          const itemTs = Number(item.updatedAt || item.createdAt || 0);
-          const prevTs = prev ? Number(prev.updatedAt || prev.createdAt || 0) : -1;
-          if (!prev || itemTs >= prevTs) {
-            map.set(item.id, item);
-          }
-        };
-        localItems.forEach(add);
-        remoteItems.forEach(add);
-        return Array.from(map.values()).sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
-      },
-
-      mergeStates(localState, remoteState) {
-        if (!remoteState || typeof remoteState !== 'object') return structuredClone(localState);
-        return {
-          ...structuredClone(DEFAULT_STATE),
-          ...localState,
-          ...remoteState,
-          settings: {
-            ...DEFAULT_STATE.settings,
-            ...(localState.settings || {}),
-            ...(remoteState.settings || {})
-          },
-          tasks: this.mergeByIdTimestamp(localState.tasks, remoteState.tasks),
-          notes: this.mergeByIdTimestamp(localState.notes, remoteState.notes),
-          updatedAt: Math.max(Number(localState.updatedAt || 0), Number(remoteState.updatedAt || 0), Date.now())
-        };
-      },
-
-      async attachRealtimeSync(uidStr) {
-        this.detachRealtimeSync();
-        const ref = this.docRef(uidStr);
-
-        // 1. Initial pull & intelligent timestamp-based merge
-        try {
-          const snap = await ref.get();
-          if (snap.exists) {
-            const remoteData = snap.data();
-            const merged = this.mergeStates(appState, remoteData);
-            this.isApplyingRemote = true;
-            appState = merged;
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            renderAll();
-            this.isApplyingRemote = false;
-            await this.pushState();
-          } else {
-            await this.pushState();
-          }
-        } catch (err) {
-          console.warn('Initial Firestore pull warning:', err);
-          this.setStatus('Offline', 'Using cached data', 'warning');
-        }
-
-        // 2. Real-time listener for cross-device updates
-        this.unsubscribeSnapshot = ref.onSnapshot((snap) => {
-          if (!snap.exists) return;
-          if (snap.metadata && snap.metadata.hasPendingWrites) return;
-          const remoteData = snap.data();
-          if (!remoteData) return;
-
-          const merged = this.mergeStates(appState, remoteData);
-          this.isApplyingRemote = true;
-          appState = merged;
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-          } catch (err) {
-            console.warn('Local cache write skipped:', err);
-          }
-          renderAll();
-          this.isApplyingRemote = false;
-          this.setStatus('Synced', this.user ? (this.user.email || 'Synced') : 'Synced', 'success');
-        }, (err) => {
-          console.warn('Firestore snapshot error:', err);
-          this.setStatus('Offline', 'Sync paused', 'danger');
-        });
-      },
-
-      schedulePush() {
-        if (!this.user || !this.db || this.isApplyingRemote) return;
-        this.setStatus('Syncing...', this.user.email || 'Saving…', 'warning');
-        clearTimeout(syncDebounceTimer);
-        syncDebounceTimer = setTimeout(() => this.pushState(), 650);
-      },
-
-      async pushState() {
-        if (!this.user || !this.db || this.isApplyingRemote) return;
-        const payload = {
-          ...appState,
-          updatedAt: Date.now()
-        };
-        const serialized = JSON.stringify(payload);
-        if (serialized.length > FIRESTORE_DOC_MAX_BYTES) {
-          this.setStatus('Offline', 'State exceeds 1MB limit', 'danger');
-          showToast('Cloud sync skipped: attachments exceed Firestore 1MB limit. Remove large photos/audio or export JSON.', 'error', 4500);
-          return;
-        }
-        try {
-          await this.docRef(this.user.uid).set(payload, { merge: true });
-          this.setStatus('Synced', this.user.email || 'All changes synced', 'success');
-        } catch (err) {
-          console.error('Firestore push error:', err);
-          this.setStatus('Offline', 'Pending cloud sync', 'warning');
-        }
-      },
-
-      async signInWithGoogle() {
-        if (!this.sdkReady || !this.auth) {
-          showToast('Configure window.FIREBASE_CONFIG with your jm-s-personal-assistant credentials first.', 'error', 4000);
-          return;
-        }
-        const provider = new firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: 'select_account' });
-        const isStandaloneIOS = window.navigator.standalone === true;
-
-        try {
-          if (isStandaloneIOS) {
-            await this.auth.signInWithRedirect(provider);
-            return;
-          }
-          await this.auth.signInWithPopup(provider);
-          closeModal(true);
-          showToast('Signed in with Google', 'success');
-        } catch (err) {
-          if (err && (err.code === 'auth/popup-blocked' || err.code === 'auth/operation-not-supported-in-this-environment')) {
-            await this.auth.signInWithRedirect(provider);
-          } else {
-            showToast('Sign-in error: ' + (err.message || err.code), 'error');
-          }
-        }
-      },
-
-      async signOut() {
-        if (!this.auth) return;
-        this.detachRealtimeSync();
-        await this.auth.signOut();
-        this.user = null;
-        this.updateAuthButton();
-        this.setStatus('Offline', 'Signed out', 'muted');
-        closeModal(true);
-        showToast('Signed out of Google Sync', 'info');
-      },
-
-      openAuthModal() {
-        const user = this.user;
-        openCustomModal(`
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-bold text-base">Google Sync</h3>
-            <button id="authCloseBtn" class="btn-icon" aria-label="Close">✕</button>
-          </div>
-          ${user ? `
-            <div class="surface-card p-3.5 mb-3">
-              <div class="text-xs" style="color: var(--text-muted);">Signed in as</div>
-              <div class="text-sm font-bold truncate mt-0.5">${escapeHTML(user.email || user.displayName || 'Google User')}</div>
-            </div>
-            <div class="flex items-center gap-2">
-              <button id="authSyncNowBtn" class="btn-primary flex-1">Sync Now</button>
-              <button id="authSignOutBtn" class="btn-ghost flex-1" style="color: var(--danger);">Sign Out</button>
-            </div>
-          ` : `
-            <p class="text-xs mb-4" style="color: var(--text-secondary);">
-              Sign in with Google to sync your tasks, notes, and archives in real time across desktop, iPhone, and iPad.
-            </p>
-            <button id="authSignInBtn" class="btn-primary w-full py-2.5">Continue with Google</button>
-          `}
-        `);
-        document.getElementById('authCloseBtn').addEventListener('click', () => closeModal(true));
-        if (user) {
-          document.getElementById('authSyncNowBtn').addEventListener('click', () => this.syncNow());
-          document.getElementById('authSignOutBtn').addEventListener('click', () => this.signOut());
-        } else {
-          document.getElementById('authSignInBtn').addEventListener('click', () => this.signInWithGoogle());
-        }
-      },
-
-      async syncNow() {
-        saveState();
-        if (!this.configured) {
-          showToast('Local data refreshed (Firebase config not set)', 'info');
-          return;
-        }
-        if (!this.user) {
-          this.openAuthModal();
-          return;
-        }
-        await this.pushState();
-        showToast('Synced with Firestore', 'success');
-      }
-    };
-
-    function loadState() {
-      const migratedFrom = migrateLegacyStateIfNeeded();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          appState = {
-            ...structuredClone(DEFAULT_STATE),
-            ...parsed,
-            settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
-            tasks: Array.isArray(parsed.tasks) ? parsed.tasks : [],
-            notes: Array.isArray(parsed.notes) ? parsed.notes : []
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve({
+              id: uid('att'),
+              type: 'image',
+              name: file.name || 'photo.jpg',
+              dataUrl: canvas.toDataURL('image/jpeg', quality),
+              createdAt: Date.now()
+            });
           };
+          img.src = String(reader.result);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function readGenericFile(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) { reject(new Error('No file selected')); return; }
+        if (file.size > 600 * 1024) {
+          reject(new Error('File too large (max 600KB)'));
+          return;
         }
-      } catch (err) {
-        console.error('Failed to load state:', err);
-        appState = structuredClone(DEFAULT_STATE);
-        showToast('Storage reset due to invalid data', 'error');
-      }
-      if (migratedFrom) {
-        showToast(`Migrated data from ${migratedFrom}`, 'success');
-      }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Failed to read file'));
+        reader.onload = () => {
+          const isImg = file.type && file.type.startsWith('image/');
+          const isAudio = file.type && file.type.startsWith('audio/');
+          resolve({
+            id: uid('att'),
+            type: isImg ? 'image' : (isAudio ? 'audio' : 'file'),
+            name: file.name || 'attachment',
+            dataUrl: String(reader.result),
+            createdAt: Date.now()
+          });
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    function saveState() {
+    function toggleDictation(targetEl, btnEl) {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        showToast('Speech dictation not supported in this browser', 'error');
+        return;
+      }
+      if (isDictating && speechRecognition) {
+        speechRecognition.stop();
+        return;
+      }
       try {
-        appState.updatedAt = Date.now();
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        speechRecognition = new SR();
+        speechRecognition.lang = 'en-US';
+        speechRecognition.interimResults = true;
+        speechRecognition.continuous = false;
+
+        const baseVal = targetEl ? targetEl.value : '';
+        const origHTML = btnEl ? btnEl.innerHTML : '';
+
+        isDictating = true;
+        if (btnEl) {
+          btnEl.style.color = '#ef4444';
+          btnEl.innerHTML = `<span class="recording-dot"></span>`;
+        }
+        showToast('Listening… speak now', 'info', 2000);
+
+        speechRecognition.onresult = (event) => {
+          let transcript = '';
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          if (targetEl) {
+            const sep = baseVal && !baseVal.endsWith(' ') && !baseVal.endsWith('\n') ? ' ' : '';
+            targetEl.value = baseVal + sep + transcript.trim();
+            targetEl.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        };
+
+        speechRecognition.onerror = (e) => {
+          showToast('Dictation error: ' + (e.error || 'mic unavailable'), 'error');
+        };
+
+        speechRecognition.onend = () => {
+          isDictating = false;
+          if (btnEl) {
+            btnEl.style.color = '';
+            btnEl.innerHTML = origHTML;
+          }
+        };
+
+        speechRecognition.start();
       } catch (err) {
-        console.error('Storage save error:', err);
-        showToast('Storage quota full — remove large attachments', 'error', 4000);
-      }
-      if (typeof FirebaseAdapter !== 'undefined' && !FirebaseAdapter.isApplyingRemote) {
-        FirebaseAdapter.schedulePush();
+        isDictating = false;
+        showToast('Could not start dictation', 'error');
       }
     }
 
-    function applyThemeAndSurface() {
-      document.body.setAttribute('data-theme', appState.settings.theme || 'indigo');
-      document.body.setAttribute('data-surface', appState.settings.surface || 'light');
-      const shell = document.getElementById('appShell');
-      const isExpanded = Boolean(appState.settings.expanded);
-      if (shell) shell.classList.toggle('expanded', isExpanded);
-      const expandBtn = document.getElementById('expandViewportBtn');
-      const expandIcon = document.getElementById('expandIcon');
-      if (expandBtn) {
-        expandBtn.title = isExpanded ? 'Switch to Mobile View' : 'Switch to Web View';
-        expandBtn.setAttribute('aria-label', expandBtn.title);
-      }
-      if (expandIcon) {
-        expandIcon.innerHTML = isExpanded
-          ? '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>'
-          : '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>';
-      }
+    function openInkCanvasModal(onSave) {
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base">Draw Ink Note</h3>
+          <button id="inkClose" class="btn-icon" aria-label="Close">✕</button>
+        </div>
+        <canvas id="inkCanvas"></canvas>
+        <div class="flex items-center justify-between gap-2 mt-3">
+          <button type="button" id="inkClear" class="btn-ghost text-xs">Clear</button>
+          <div class="flex gap-2">
+            <button type="button" id="inkCancel" class="btn-ghost text-xs">Cancel</button>
+            <button type="button" id="inkSave" class="btn-primary text-xs">Save Drawing</button>
+          </div>
+        </div>
+      `);
+      const canvas = document.getElementById('inkCanvas');
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.round(rect.width * 2));
+      canvas.height = Math.round(220 * 2);
+      ctx.scale(2, 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, rect.width, 220);
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#0f172a';
+
+      let drawing = false;
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: e.clientX - r.left, y: e.clientY - r.top };
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drawing) return;
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      });
+      canvas.addEventListener('pointerup', () => { drawing = false; });
+
+      document.getElementById('inkClear').addEventListener('click', () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, rect.width, 220);
+      });
+      document.getElementById('inkClose').addEventListener('click', () => closeModal(true));
+      document.getElementById('inkCancel').addEventListener('click', () => closeModal(true));
+      document.getElementById('inkSave').addEventListener('click', () => {
+        const dataUrl = canvas.toDataURL('image/png');
+        closeModal(true);
+        if (typeof onSave === 'function') {
+          onSave({ id: uid('att'), type: 'image', name: 'ink-sketch.png', dataUrl, createdAt: Date.now() });
+        }
+      });
+    }
+
+    function openVoiceMemoModal(onSave) {
+      let localStream = null;
+      openCustomModal(`
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="font-bold text-base">Record Voice Memo</h3>
+          <button id="vmClose" class="btn-icon" aria-label="Close">✕</button>
+        </div>
+        <div class="surface-card p-5 text-center space-y-3">
+          <div id="vmStatus" class="text-sm font-medium" style="color: var(--text-secondary);">Ready to record</div>
+          <audio id="vmPreview" controls class="w-full hidden"></audio>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button type="button" id="vmStart" class="btn-primary text-xs px-4">Start Recording</button>
+            <button type="button" id="vmStop" class="btn-ghost text-xs px-4 hidden" style="color: var(--danger);">Stop</button>
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 mt-3">
+          <button type="button" id="vmCancel" class="btn-ghost text-xs">Cancel</button>
+          <button type="button" id="vmSave" class="btn-primary text-xs hidden">Attach Voice Memo</button>
+        </div>
+      `);
+
+      let savedDataUrl = null;
+      const stopTracks = () => {
+        if (localStream) {
+          localStream.getTracks().forEach(t => t.stop());
+          localStream = null;
+        }
+      };
+      const closeVM = () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        stopTracks();
+        closeModal(true);
+      };
+
+      document.getElementById('vmClose').addEventListener('click', closeVM);
+      document.getElementById('vmCancel').addEventListener('click', closeVM);
+      document.getElementById('vmStart').addEventListener('click', async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          showToast('Microphone not available in this browser', 'error');
+          return;
+        }
+        try {
+          localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordedChunks = [];
+          mediaRecorder = new MediaRecorder(localStream);
+          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            stopTracks();
+            const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = () => {
+              savedDataUrl = String(reader.result);
+              const preview = document.getElementById('vmPreview');
+              if (preview) { preview.src = savedDataUrl; preview.classList.remove('hidden'); }
+              const status = document.getElementById('vmStatus');
+              if (status) status.textContent = 'Recording ready to attach';
+              const saveBtn = document.getElementById('vmSave');
+              if (saveBtn) saveBtn.classList.remove('hidden');
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          document.getElementById('vmStatus').innerHTML = `<span class="recording-dot mr-2"></span>Recording…`;
+          document.getElementById('vmStart').classList.add('hidden');
+          document.getElementById('vmStop').classList.remove('hidden');
+        } catch (err) {
+          showToast('Microphone permission denied', 'error');
+        }
+      });
+
+      document.getElementById('vmStop').addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') mediaRecorder.stop();
+        document.getElementById('vmStop').classList.add('hidden');
+      });
+
+      document.getElementById('vmSave').addEventListener('click', () => {
+        if (!savedDataUrl) return;
+        closeVM();
+        if (typeof onSave === 'function') {
+          onSave({ id: uid('att'), type: 'audio', name: 'voice-memo.webm', dataUrl: savedDataUrl, createdAt: Date.now() });
+        }
+      });
     }
 
     // =====================================================================
-    // SECTION 8: Rendering Engine (Tasks, Notes, Reports & Archive)
+    // SECTION 6: Rendering (Tasks, Notes, Reports & Archive)
     // =====================================================================
     function renderAll() {
-      applyThemeAndSurface();
-      renderHeaderBadges();
+      const qAdd = document.getElementById('quickAddSection');
+      if (qAdd) qAdd.classList.toggle('hidden', activeTab !== 'tasks');
+
+      document.getElementById('tasksView').classList.toggle('hidden', activeTab !== 'tasks');
+      document.getElementById('notesView').classList.toggle('hidden', activeTab !== 'notes');
+      document.getElementById('reportsView').classList.toggle('hidden', activeTab !== 'reports');
+
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === activeTab);
+      });
+
+      updateRemindersBadge();
       renderTasks();
       renderNotes();
       renderReportsAndArchive();
     }
 
-    function renderHeaderBadges() {
-      const activeTasks = appState.tasks.filter(t => !t.archived);
-      const dueActive = activeTasks.filter(t => !t.completed && (t.dueLabel || t.dueISO));
-      const activeNotes = appState.notes.filter(n => !n.archived);
-
-      document.getElementById('tabTasksCount').textContent = activeTasks.length;
-      document.getElementById('tabNotesCount').textContent = activeNotes.length;
-
-      const remBadge = document.getElementById('reminderBadge');
-      if (dueActive.length > 0) {
-        remBadge.textContent = dueActive.length;
-        remBadge.classList.remove('hidden');
-      } else {
-        remBadge.classList.add('hidden');
-      }
+    function updateRemindersBadge() {
+      const badge = document.getElementById('remindersBadge');
+      if (!badge) return;
+      const dueCount = appState.tasks.filter(t => t && !t.archived && t.due).length;
+      badge.textContent = String(dueCount);
+      badge.classList.toggle('hidden', dueCount === 0);
     }
 
     function createTaskCardHTML(task) {
-      const attCount = Array.isArray(task.attachments) ? task.attachments.length : 0;
+      const prioColor = task.priority === 'high' ? '#ef4444' : task.priority === 'medium' ? '#f59e0b' : 'var(--accent)';
       return `
-        <article class="surface-card p-3 flex flex-col gap-2 cursor-pointer" data-task-card="${escapeHTML(task.id)}">
-          <div class="flex items-start gap-2.5">
-            <button
-              type="button"
-              class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition"
-              data-toggle-complete="${escapeHTML(task.id)}"
-              aria-label="Toggle Complete"
-              style="border-color: ${task.completed ? 'var(--success)' : 'var(--border-strong)'}; background: ${task.completed ? 'var(--success)' : 'transparent'}; color: #fff;"
-            >
-              ${task.completed ? '✓' : ''}
-            </button>
-            <div class="flex-1 min-w-0">
-              <div class="text-sm font-semibold leading-snug break-words ${task.completed ? 'line-through opacity-55' : ''}">
-                ${escapeHTML(task.title)}
+        <article class="surface-card p-3 space-y-2 cursor-pointer" data-task-card="${escapeHTML(task.id)}">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2 min-w-0">
+              <button type="button" data-toggle-complete="${escapeHTML(task.id)}" class="mt-0.5 w-5 h-5 rounded-md border flex items-center justify-center shrink-0" style="border-color: ${prioColor};" title="Complete & Archive">
+                ${task.completed ? '✓' : ''}
+              </button>
+              <div class="min-w-0">
+                <h3 class="font-semibold text-sm leading-snug break-words">${escapeHTML(task.title)}</h3>
+                ${task.description ? `<p class="text-xs mt-0.5 line-clamp-2" style="color: var(--text-secondary);">${escapeHTML(task.description)}</p>` : ''}
               </div>
-              ${task.description ? `<p class="text-xs mt-1 line-clamp-2" style="color: var(--text-secondary);">${escapeHTML(task.description)}</p>` : ''}
             </div>
-            <button
-              type="button"
-              class="pin-btn ${task.pinned ? 'pinned' : ''}"
-              data-toggle-pin="${escapeHTML(task.id)}"
-              title="${task.pinned ? 'Unpin' : 'Pin task'}"
-              aria-label="Pin task"
-            >
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="${task.pinned ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></svg>
-            </button>
+            <button type="button" data-pin-task="${escapeHTML(task.id)}" class="text-sm shrink-0" title="${task.pinned ? 'Unpin' : 'Pin'}" style="opacity: ${task.pinned ? 1 : 0.45};">📌</button>
           </div>
-          <div class="flex items-center justify-between gap-2 pt-1 border-t" style="border-color: var(--border);">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              ${task.dueLabel ? `<span class="badge-pill">⏰ ${escapeHTML(task.dueLabel)}</span>` : ''}
-              ${attCount > 0 ? `<span class="text-[11px] px-2 py-0.5 rounded-full" style="background: var(--bg-elevated); color: var(--text-secondary);">📎 ${attCount}</span>` : ''}
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" class="text-[11px] font-medium px-2 py-0.5 rounded-md hover:opacity-80" data-view-in-reports="${escapeHTML(task.id)}" style="color: var(--accent);">
-                View in Reports
-              </button>
-              <button type="button" class="text-[11px] font-medium px-2 py-0.5 rounded-md hover:opacity-80" data-archive-task="${escapeHTML(task.id)}" style="color: var(--text-muted);">
-                Archive
-              </button>
-            </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${task.category ? `<span class="badge-pill">#${escapeHTML(task.category)}</span>` : ''}
+            ${task.due ? `<span class="badge-pill">🕒 ${escapeHTML(formatDue(task.due))}</span>` : ''}
+            ${task.priority === 'high' ? `<span class="badge-pill" style="color:#ef4444; background:#fee2e2;">!high</span>` : ''}
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t text-[11px]" style="border-color: var(--border);">
+            <button type="button" data-view-report="${escapeHTML(task.id)}" class="font-semibold" style="color: var(--accent);">View in Reports</button>
+            <button type="button" data-archive-task="${escapeHTML(task.id)}" class="font-semibold" style="color: var(--text-muted);">Archive</button>
           </div>
         </article>
       `;
     }
 
     function renderTasks() {
-      const active = appState.tasks.filter(t => t && !t.archived);
+      const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const active = appState.tasks.filter(t => {
+        if (!t || t.archived) return false;
+        if (!q) return true;
+        return `${t.title} ${t.description || ''} ${t.category || ''}`.toLowerCase().includes(q);
+      });
       const pinned = active.filter(t => t.pinned);
       const others = active.filter(t => !t.pinned);
 
       const pinnedSec = document.getElementById('pinnedSection');
-      const pinnedGrid = document.getElementById('pinnedTasksGrid');
-      const pinnedCountLabel = document.getElementById('pinnedCountLabel');
+      const pinnedGrid = document.getElementById('pinnedGrid');
+      const othersGrid = document.getElementById('othersGrid');
 
-      if (pinned.length > 0) {
-        pinnedSec.classList.remove('hidden');
-        pinnedCountLabel.textContent = pinned.length;
-        pinnedGrid.innerHTML = pinned.map(createTaskCardHTML).join('');
-      } else {
-        pinnedSec.classList.add('hidden');
-        pinnedGrid.innerHTML = '';
-      }
+      pinnedSec.classList.toggle('hidden', pinned.length === 0);
+      pinnedGrid.innerHTML = pinned.map(createTaskCardHTML).join('');
+      othersGrid.innerHTML = others.length
+        ? others.map(createTaskCardHTML).join('')
+        : `<div class="surface-card p-6 text-center text-xs col-span-full" style="color: var(--text-muted);">No active tasks. Add one above!</div>`;
 
-      const otherGrid = document.getElementById('otherTasksGrid');
-      if (others.length === 0 && pinned.length === 0) {
-        otherGrid.innerHTML = `
-          <div class="surface-card p-6 text-center text-sm" style="color: var(--text-muted);">
-            No active tasks yet. Use the quick-add bar above to get started.
-          </div>
-        `;
-      } else if (others.length === 0) {
-        otherGrid.innerHTML = `<div class="text-xs py-2" style="color: var(--text-muted);">All tasks are pinned above.</div>`;
-      } else {
-        otherGrid.innerHTML = others.map(createTaskCardHTML).join('');
-      }
-
-      // Bind card actions with strict stopPropagation / preventDefault on Pin & action buttons
-      document.querySelectorAll('[data-toggle-pin]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const task = appState.tasks.find(t => t.id === btn.dataset.togglePin);
-          if (!task) return;
-          task.pinned = !task.pinned;
-          task.updatedAt = Date.now();
-          saveState();
-          renderTasks();
-          showToast(task.pinned ? 'Task pinned' : 'Task unpinned', 'info');
-        });
-      });
-
-      document.querySelectorAll('[data-toggle-complete]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const task = appState.tasks.find(t => t.id === btn.dataset.toggleComplete);
-          if (!task) return;
-          task.completed = true;
-          task.archived = true;
-          task.pinned = false;
-          task.updatedAt = Date.now();
-          const cardEl = btn.closest('[data-task-card]');
-          if (cardEl) cardEl.remove();
-          saveState();
-          renderAll();
-          showToast('Task completed & moved to Archive', 'success');
-        });
-      });
-
-      document.querySelectorAll('[data-archive-task]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const taskId = btn.dataset.archiveTask;
-          const task = appState.tasks.find(t => t.id === taskId);
-          if (!task) return;
-          task.archived = true;
-          task.pinned = false;
-          task.updatedAt = Date.now();
-          const cardEl = btn.closest('[data-task-card]');
-          if (cardEl) cardEl.remove();
-          saveState();
-          renderAll();
-          showToast('Task archived', 'info');
-        });
-      });
-
-      document.querySelectorAll('[data-view-in-reports]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          viewTaskInReports(btn.dataset.viewInReports);
-        });
-      });
-
-      document.querySelectorAll('[data-task-card]').forEach(card => {
-        card.addEventListener('click', () => {
-          openTaskModal(card.dataset.taskCard);
-        });
-      });
+      bindTaskCardEvents(document.getElementById('tasksView'));
     }
 
-    function switchTab(tabName) {
-      activeTab = tabName;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
-      document.getElementById('viewTasks').classList.toggle('hidden', tabName !== 'tasks');
-      document.getElementById('viewNotes').classList.toggle('hidden', tabName !== 'notes');
-      document.getElementById('viewReports').classList.toggle('hidden', tabName !== 'reports');
-      const quickAddSec = document.getElementById('quickAddSection');
-      if (quickAddSec) quickAddSec.classList.toggle('hidden', tabName === 'notes');
-      if (tabName === 'notes') {
-        document.querySelectorAll('[data-note-body]').forEach(autoExpandTextarea);
-      }
-    }
-
-    function viewTaskInReports(taskId) {
-      const task = appState.tasks.find(t => t.id === taskId);
-      if (!task) return;
-
-      if (task.archived) activeReportMetric = 'archived';
-      else if (task.completed) activeReportMetric = 'completed';
-      else if (task.pinned) activeReportMetric = 'pinned';
-      else activeReportMetric = 'active';
-
-      highlightedReportTaskId = task.id;
-      if (currentModalState) closeModal(true);
-      switchTab('reports');
-      renderReportsAndArchive();
-
-      requestAnimationFrame(() => {
-        const el = document.querySelector(`[data-report-item="${CSS.escape(task.id)}"]`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
+    function bindTaskCardEvents(root) {
+      root.querySelectorAll('[data-pin-task]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const t = appState.tasks.find(x => x.id === btn.dataset.pinTask);
+          if (!t) return;
+          t.pinned = !t.pinned;
+          t.updatedAt = Date.now();
+          saveState();
+          renderAll();
+        });
       });
 
-      setTimeout(() => {
-        if (highlightedReportTaskId === task.id) {
-          highlightedReportTaskId = null;
-          document.querySelectorAll('.report-highlight').forEach(node => node.classList.remove('report-highlight'));
-        }
-      }, 3600);
+      root.querySelectorAll('[data-toggle-complete]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const t = appState.tasks.find(x => x.id === btn.dataset.toggleComplete);
+          if (!t) return;
+          t.completed = true;
+          t.archived = true;
+          t.pinned = false;
+          t.updatedAt = Date.now();
+          btn.closest('[data-task-card]')?.remove();
+          saveState();
+          renderAll();
+          showToast('Task completed & archived', 'success');
+        });
+      });
+
+      root.querySelectorAll('[data-archive-task]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          const t = appState.tasks.find(x => x.id === btn.dataset.archiveTask);
+          if (!t) return;
+          t.archived = true;
+          t.pinned = false;
+          t.updatedAt = Date.now();
+          btn.closest('[data-task-card]')?.remove();
+          saveState();
+          renderAll();
+          showToast('Moved to Archive', 'info');
+        });
+      });
+
+      root.querySelectorAll('[data-view-report]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          e.preventDefault();
+          jumpToTaskInReports(btn.dataset.viewReport);
+        });
+      });
+
+      root.querySelectorAll('[data-task-card]').forEach(card => {
+        card.addEventListener('click', () => openTaskModal(card.dataset.taskCard));
+      });
     }
 
     function renderNotes() {
       const grid = document.getElementById('notesGrid');
-      // Strictly render notes only (never tasks)
-      const activeNotes = appState.notes.filter(n => n && !n.archived && !('completed' in n) && !('dueISO' in n));
-
-      if (activeNotes.length === 0) {
-        grid.innerHTML = `<div class="surface-card p-6 text-center text-sm" style="color: var(--text-muted);">No notes yet. Click "+ New Note" to create one.</div>`;
+      const notes = appState.notes.filter(n => n && !n.archived);
+      if (!notes.length) {
+        grid.innerHTML = `<div class="surface-card p-6 text-center text-xs col-span-full" style="color: var(--text-muted);">No notes yet.</div>`;
         return;
       }
-
-      grid.innerHTML = activeNotes.map(note => `
-        <article class="surface-card p-3.5 flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <input
-              type="text"
-              class="font-bold text-sm bg-transparent border-none outline-none flex-1 min-w-0"
-              style="color: var(--text-primary);"
-              value="${escapeHTML(note.title)}"
-              placeholder="Note title…"
-              data-note-title="${escapeHTML(note.id)}"
-            />
-            <button type="button" class="text-[11px] px-2 py-0.5 rounded-md" data-archive-note="${escapeHTML(note.id)}" style="color: var(--text-muted);">Archive</button>
+      grid.innerHTML = notes.map(note => `
+        <article class="surface-card p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <h3 class="font-semibold text-sm">${escapeHTML(note.title || 'Untitled Note')}</h3>
+            <button type="button" data-archive-note="${escapeHTML(note.id)}" class="text-[11px]" style="color: var(--text-muted);">Archive</button>
           </div>
-          <textarea
-            class="auto-textarea"
-            placeholder="Write a note… (* or - for auto bullets)"
-            data-note-body="${escapeHTML(note.id)}"
-          >${escapeHTML(note.content)}</textarea>
+          <p class="text-xs whitespace-pre-wrap" style="color: var(--text-secondary);">${escapeHTML(note.content)}</p>
           ${Array.isArray(note.attachments) && note.attachments.length ? `
             <div class="flex flex-wrap gap-2 pt-1">
               ${note.attachments.map(att => att.type === 'image'
                 ? `<img src="${escapeHTML(att.dataUrl)}" alt="${escapeHTML(att.name)}" class="w-16 h-16 object-cover rounded-lg border" style="border-color: var(--border);" />`
-                : `<audio controls src="${escapeHTML(att.dataUrl)}" class="h-8 max-w-full"></audio>`
+                : att.type === 'audio'
+                  ? `<audio controls src="${escapeHTML(att.dataUrl)}" class="h-8 max-w-full"></audio>`
+                  : `<a href="${escapeHTML(att.dataUrl)}" download="${escapeHTML(att.name || 'file')}" class="badge-pill">📄 ${escapeHTML(att.name || 'file')}</a>`
               ).join('')}
             </div>
           ` : ''}
-          <div class="flex items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border);">
-            <button type="button" class="btn-ghost text-[11px] px-2.5 py-1" data-convert-note="${escapeHTML(note.id)}">
-              → Convert to Task
-            </button>
-            <button type="button" class="text-[11px] font-semibold" style="color: var(--accent);" data-edit-note="${escapeHTML(note.id)}">
-              Attach / Edit
-            </button>
+          <div class="flex items-center justify-between gap-2 pt-2 border-t flex-wrap" style="border-color: var(--border);">
+            <button type="button" class="btn-ghost text-[11px] px-2.5 py-1" data-convert-note="${escapeHTML(note.id)}">→ Convert to Task</button>
+            <button type="button" class="text-[11px] font-semibold" style="color: var(--accent);" data-edit-note="${escapeHTML(note.id)}">Attach / Edit</button>
           </div>
         </article>
       `).join('');
 
-      document.querySelectorAll('[data-note-title]').forEach(input => {
-        input.addEventListener('input', () => {
-          const note = appState.notes.find(n => n.id === input.dataset.noteTitle);
-          if (!note) return;
-          note.title = input.value;
-          note.updatedAt = Date.now();
-          saveState();
+      grid.querySelectorAll('[data-edit-note]').forEach(b => b.addEventListener('click', () => openNoteModal(b.dataset.editNote)));
+      grid.querySelectorAll('[data-archive-note]').forEach(b => b.addEventListener('click', () => {
+        const n = appState.notes.find(x => x.id === b.dataset.archiveNote);
+        if (!n) return;
+        n.archived = true;
+        n.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast('Note archived', 'info');
+      }));
+      grid.querySelectorAll('[data-convert-note]').forEach(b => b.addEventListener('click', () => {
+        const n = appState.notes.find(x => x.id === b.dataset.convertNote);
+        if (!n) return;
+        appState.tasks.unshift({
+          id: uid('task'),
+          title: n.title || n.content.split('\n')[0].slice(0, 80) || 'From note',
+          description: n.content,
+          priority: 'normal',
+          category: 'note',
+          due: '',
+          pinned: false,
+          completed: false,
+          archived: false,
+          attachments: structuredClone(n.attachments || []),
+          updatedAt: Date.now()
         });
-      });
+        saveState();
+        activeTab = 'tasks';
+        renderAll();
+        showToast('Converted to task', 'success');
+      }));
+    }
 
-      document.querySelectorAll('[data-note-body]').forEach(ta => {
-        autoExpandTextarea(ta);
-        ta.addEventListener('input', () => {
-          autoExpandTextarea(ta);
-          const note = appState.notes.find(n => n.id === ta.dataset.noteBody);
-          if (!note) return;
-          note.content = ta.value;
-          note.updatedAt = Date.now();
-          saveState();
-        });
-
-        // Automatic asterisk / dash bullet continuation on Enter
-        ta.addEventListener('keydown', (e) => {
-          if (e.key !== 'Enter' || e.shiftKey || e.metaKey || e.ctrlKey) return;
-          const start = ta.selectionStart;
-          const end = ta.selectionEnd;
-          const val = ta.value;
-          const lineStart = val.lastIndexOf('\n', start - 1) + 1;
-          const currentLine = val.slice(lineStart, start);
-          const bulletMatch = currentLine.match(/^(\s*)([*-])\s+(.*)$/);
-          if (!bulletMatch) return;
-
-          e.preventDefault();
-          const indent = bulletMatch[1];
-          const marker = bulletMatch[2];
-          const contentAfter = bulletMatch[3];
-
-          if (contentAfter.trim() === '') {
-            // Empty bullet: exit list
-            ta.value = val.slice(0, lineStart) + '\n' + val.slice(end);
-            ta.selectionStart = ta.selectionEnd = lineStart + 1;
-          } else {
-            const insert = `\n${indent}${marker} `;
-            ta.value = val.slice(0, start) + insert + val.slice(end);
-            ta.selectionStart = ta.selectionEnd = start + insert.length;
-          }
-          ta.dispatchEvent(new Event('input', { bubbles: true }));
-        });
-      });
-
-      document.querySelectorAll('[data-convert-note]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const note = appState.notes.find(n => n.id === btn.dataset.convertNote);
-          if (!note) return;
-          const firstLine = (note.content || '').split('\n').map(l => l.replace(/^[-*]\s+/, '').trim()).find(Boolean);
-          const title = firstLine || note.title || 'Task from Note';
-          const parsed = parseNaturalDateTime(title);
-          appState.tasks.unshift({
-            id: uid('t'),
-            title: parsed.cleanTitle,
-            description: `Converted from note "${note.title || 'Untitled'}"`,
-            dueISO: parsed.dueISO,
-            dueLabel: parsed.dueLabel,
-            pinned: false,
-            completed: false,
-            archived: false,
-            attachments: [],
-            createdAt: Date.now(),
-            updatedAt: Date.now()
-          });
-          saveState();
-          renderAll();
-          showToast('Converted action item to Task', 'success');
-        });
-      });
-
-      document.querySelectorAll('[data-archive-note]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const note = appState.notes.find(n => n.id === btn.dataset.archiveNote);
-          if (!note) return;
-          note.archived = true;
-          note.updatedAt = Date.now();
-          saveState();
-          renderAll();
-          showToast('Note archived', 'info');
-        });
-      });
-
-      document.querySelectorAll('[data-edit-note]').forEach(btn => {
-        btn.addEventListener('click', () => openNoteModal(btn.dataset.editNote));
-      });
+    function jumpToTaskInReports(taskId) {
+      const t = appState.tasks.find(x => x.id === taskId);
+      if (!t) return;
+      activeTab = 'reports';
+      activeReportFilter = t.archived ? 'archived' : (t.pinned ? 'pinned' : 'active');
+      renderAll();
+      setTimeout(() => {
+        const el = document.querySelector(`[data-drill-item="${taskId}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('highlight-pulse');
+          setTimeout(() => el.classList.remove('highlight-pulse'), 1600);
+        }
+      }, 60);
     }
 
     function renderReportsAndArchive() {
-      const statsEl = document.getElementById('reportsStatsContainer');
-      const archEl = document.getElementById('archiveListContainer');
-      const archCountLabel = document.getElementById('archivedCountLabel');
-
-      const activeTasks = appState.tasks.filter(t => !t.archived);
+      const activeTasks = appState.tasks.filter(t => t && !t.archived);
       const pinnedTasks = activeTasks.filter(t => t.pinned);
-      const completedTasks = activeTasks.filter(t => t.completed);
-      const archivedTasks = appState.tasks.filter(t => t.archived);
-      const archivedNotes = appState.notes.filter(n => n.archived);
-      const activeNotes = appState.notes.filter(n => !n.archived);
-      const completionRate = activeTasks.length ? Math.round((completedTasks.length / activeTasks.length) * 100) : 0;
+      const completedTasks = appState.tasks.filter(t => t && t.completed);
+      const archivedTasks = appState.tasks.filter(t => t && t.archived);
+      const archivedNotes = appState.notes.filter(n => n && n.archived);
+      const activeNotes = appState.notes.filter(n => n && !n.archived);
+      const rate = appState.tasks.length ? Math.round((completedTasks.length / appState.tasks.length) * 100) : 0;
 
-      const metricDefs = [
-        { id: 'active',    label: 'Active Tasks', value: activeTasks.length },
-        { id: 'pinned',    label: 'Pinned',       value: pinnedTasks.length },
-        { id: 'completed', label: 'Completed',    value: completedTasks.length },
-        { id: 'archived',  label: 'Archived',     value: archivedTasks.length + archivedNotes.length },
-        { id: 'notes',     label: 'Notes',        value: activeNotes.length },
-        { id: 'rate',      label: 'Rate',         value: completionRate + '%' }
+      const metrics = [
+        { key: 'active', label: 'Active Tasks', val: activeTasks.length },
+        { key: 'pinned', label: 'Pinned', val: pinnedTasks.length },
+        { key: 'completed', label: 'Completed', val: completedTasks.length },
+        { key: 'archived', label: 'Archived', val: archivedTasks.length + archivedNotes.length },
+        { key: 'notes', label: 'Notes', val: activeNotes.length },
+        { key: 'rate', label: 'Rate', val: rate + '%' }
       ];
 
-      let drillDownHTML = '';
-      if (activeReportMetric) {
-        let heading = '';
-        let listItems = [];
-        if (activeReportMetric === 'active') {
-          heading = 'Active Tasks';
-          listItems = activeTasks;
-        } else if (activeReportMetric === 'pinned') {
-          heading = 'Pinned Tasks';
-          listItems = pinnedTasks;
-        } else if (activeReportMetric === 'completed' || activeReportMetric === 'rate') {
-          heading = activeReportMetric === 'rate' ? 'Completed Tasks (Completion Rate)' : 'Completed Tasks';
-          listItems = completedTasks;
-        } else if (activeReportMetric === 'archived') {
-          heading = 'Archived Tasks & Notes';
-          listItems = archivedTasks;
-        } else if (activeReportMetric === 'notes') {
-          heading = 'Active Notes';
-          listItems = activeNotes;
+      const statsGrid = document.getElementById('statsGrid');
+      statsGrid.innerHTML = metrics.map(m => `
+        <button type="button" data-report-metric="${m.key}" class="surface-card p-3 text-left transition" style="border-color: ${activeReportFilter === m.key ? 'var(--accent)' : 'var(--border)'};">
+          <div class="text-xl font-extrabold" style="color: var(--accent);">${m.val}</div>
+          <div class="text-[11px] font-semibold mt-0.5" style="color: var(--text-secondary);">${m.label}</div>
+        </button>
+      `).join('');
+
+      statsGrid.querySelectorAll('[data-report-metric]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeReportFilter = activeReportFilter === btn.dataset.reportMetric ? null : btn.dataset.reportMetric;
+          renderReportsAndArchive();
+        });
+      });
+
+      const drill = document.getElementById('reportDrilldown');
+      if (!activeReportFilter) {
+        drill.classList.add('hidden');
+      } else {
+        drill.classList.remove('hidden');
+        let items = [];
+        if (activeReportFilter === 'active') items = activeTasks.map(t => ({ id: t.id, kind: 'task', title: t.title }));
+        else if (activeReportFilter === 'pinned') items = pinnedTasks.map(t => ({ id: t.id, kind: 'task', title: t.title }));
+        else if (activeReportFilter === 'completed' || activeReportFilter === 'rate') items = completedTasks.map(t => ({ id: t.id, kind: 'task', title: t.title }));
+        else if (activeReportFilter === 'notes') items = activeNotes.map(n => ({ id: n.id, kind: 'note', title: n.title || n.content.slice(0, 60) }));
+        else if (activeReportFilter === 'archived') {
+          items = [
+            ...archivedTasks.map(t => ({ id: t.id, kind: 'task', title: `[Task] ${t.title}` })),
+            ...archivedNotes.map(n => ({ id: n.id, kind: 'note', title: `[Note] ${n.title || n.content.slice(0, 50)}` }))
+          ];
         }
 
-        const isNotesMetric = activeReportMetric === 'notes';
-        drillDownHTML = `
-          <div class="surface-card p-3.5 mt-3" id="reportDrillDownPanel">
-            <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">${escapeHTML(heading)} (${listItems.length})</h3>
-              <button type="button" id="closeReportDrillDown" class="text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background: var(--bg-elevated); color: var(--text-secondary);">Close</button>
-            </div>
-            ${listItems.length === 0 ? `
-              <p class="text-xs py-2" style="color: var(--text-muted);">No items in this category.</p>
-            ` : `
-              <div class="space-y-2">
-                ${listItems.map(item => {
-                  const isHighlighted = highlightedReportTaskId === item.id;
-                  return isNotesMetric ? `
-                    <button type="button" class="w-full text-left surface-card p-2.5 flex items-center justify-between gap-2 hover:opacity-90 ${isHighlighted ? 'report-highlight' : ''}" data-open-report-note="${escapeHTML(item.id)}">
-                      <span class="text-sm font-semibold truncate">${escapeHTML(item.title || 'Untitled Note')}</span>
-                      <span class="text-[11px] shrink-0" style="color: var(--accent);">Open →</span>
-                    </button>
-                  ` : `
-                    <button type="button" class="w-full text-left surface-card p-2.5 flex items-center justify-between gap-2 hover:opacity-90 ${isHighlighted ? 'report-highlight' : ''}" data-report-item="${escapeHTML(item.id)}" data-open-report-task="${escapeHTML(item.id)}">
-                      <div class="min-w-0">
-                        <div class="text-sm font-semibold truncate ${item.completed ? 'line-through opacity-60' : ''}">${escapeHTML(item.title)}</div>
-                        ${item.dueLabel ? `<div class="text-[11px] mt-0.5" style="color: var(--text-muted);">⏰ ${escapeHTML(item.dueLabel)}</div>` : ''}
-                      </div>
-                      <span class="text-[11px] font-semibold shrink-0" style="color: var(--accent);">Open →</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
-            `}
+        drill.innerHTML = `
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);">${escapeHTML(activeReportFilter)}</h3>
+            <button type="button" id="closeDrilldown" class="text-xs font-semibold" style="color: var(--accent);">Close</button>
           </div>
+          ${items.length ? items.map(it => `
+            <div data-drill-item="${escapeHTML(it.id)}" data-drill-kind="${it.kind}" class="input-base px-3 py-2 text-xs font-medium cursor-pointer">${escapeHTML(it.title)}</div>
+          `).join('') : `<p class="text-xs" style="color: var(--text-muted);">No items in this category.</p>`}
         `;
-      }
-
-      statsEl.innerHTML = `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-3">
-          ${metricDefs.map(m => `
-            <button type="button" class="surface-card report-stat-btn p-3 ${activeReportMetric === m.id ? 'active' : ''}" data-report-metric="${m.id}">
-              <div class="text-[11px] font-medium flex items-center justify-between" style="color: var(--text-muted);">
-                <span>${m.label}</span>
-                <span class="text-[10px]" style="color: var(--accent);">View</span>
-              </div>
-              <div class="text-xl font-extrabold mt-0.5 underline decoration-dotted underline-offset-4" style="text-decoration-color: var(--border-strong);">${m.value}</div>
-            </button>
-          `).join('')}
-        </div>
-        <div class="surface-card p-3.5">
-          <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
-            <span>Task Completion Rate</span>
-            <span style="color: var(--accent);">${completionRate}%</span>
-          </div>
-          <div class="w-full h-2.5 rounded-full overflow-hidden" style="background: var(--bg-elevated);">
-            <div class="h-full rounded-full transition-all duration-300" style="width:${completionRate}%; background: var(--accent);"></div>
-          </div>
-        </div>
-        ${drillDownHTML}
-      `;
-
-      statsEl.querySelectorAll('[data-report-metric]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const m = btn.dataset.reportMetric;
-          activeReportMetric = activeReportMetric === m ? null : m;
-          highlightedReportTaskId = null;
+        document.getElementById('closeDrilldown').addEventListener('click', () => {
+          activeReportFilter = null;
           renderReportsAndArchive();
         });
-      });
-
-      const closeDrill = statsEl.querySelector('#closeReportDrillDown');
-      if (closeDrill) {
-        closeDrill.addEventListener('click', () => {
-          activeReportMetric = null;
-          highlightedReportTaskId = null;
-          renderReportsAndArchive();
+        drill.querySelectorAll('[data-drill-item]').forEach(el => {
+          el.addEventListener('click', () => {
+            if (el.dataset.drillKind === 'task') openTaskModal(el.dataset.drillItem);
+            else openNoteModal(el.dataset.drillItem);
+          });
         });
       }
 
-      statsEl.querySelectorAll('[data-open-report-task]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          openTaskModal(btn.dataset.openReportTask);
-        });
-      });
-
-      statsEl.querySelectorAll('[data-open-report-note]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          openNoteModal(btn.dataset.openReportNote);
-        });
-      });
-
-      const totalArchived = archivedTasks.length + archivedNotes.length;
-      archCountLabel.textContent = `${totalArchived} item${totalArchived === 1 ? '' : 's'}`;
-
-      if (totalArchived === 0) {
-        archEl.innerHTML = `<div class="surface-card p-5 text-center text-sm" style="color: var(--text-muted);">No archived items.</div>`;
-        return;
-      }
-
-      const itemsHTML = [
-        ...archivedTasks.map(t => {
-          const isHighlighted = highlightedReportTaskId === t.id;
-          return `
-          <div class="surface-card p-3 flex items-center justify-between gap-3 ${isHighlighted ? 'report-highlight' : ''}" data-report-item="${escapeHTML(t.id)}">
+      const archiveList = document.getElementById('archiveList');
+      const archRows = [
+        ...archivedTasks.map(t => `
+          <div class="surface-card p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent-text);">Task</span>
-              <div class="text-sm font-semibold truncate mt-1">${escapeHTML(t.title)}</div>
+              <div class="text-xs font-semibold truncate">${escapeHTML(t.title)}</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">Task ${t.completed ? '· Completed' : ''}</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button class="btn-ghost text-xs px-2.5 py-1" data-restore-task="${escapeHTML(t.id)}">Restore</button>
-              <button class="btn-ghost text-xs px-2.5 py-1" style="color: var(--danger);" data-delete-task="${escapeHTML(t.id)}">Delete</button>
+            <div class="flex gap-1.5 shrink-0">
+              <button class="btn-ghost text-[11px]" data-restore-task="${escapeHTML(t.id)}">Restore</button>
+              <button class="btn-ghost text-[11px]" style="color: var(--danger);" data-delete-task="${escapeHTML(t.id)}">Delete</button>
             </div>
           </div>
-        `;
-        }),
+        `),
         ...archivedNotes.map(n => `
-          <div class="surface-card p-3 flex items-center justify-between gap-3">
+          <div class="surface-card p-3 flex items-center justify-between gap-2">
             <div class="min-w-0">
-              <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded" style="background: var(--bg-elevated); color: var(--text-secondary);">Note</span>
-              <div class="text-sm font-semibold truncate mt-1">${escapeHTML(n.title || 'Untitled Note')}</div>
+              <div class="text-xs font-semibold truncate">${escapeHTML(n.title || n.content.slice(0, 60))}</div>
+              <div class="text-[10px]" style="color: var(--text-muted);">Note</div>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button class="btn-ghost text-xs px-2.5 py-1" data-restore-note="${escapeHTML(n.id)}">Restore</button>
-              <button class="btn-ghost text-xs px-2.5 py-1" style="color: var(--danger);" data-delete-note="${escapeHTML(n.id)}">Delete</button>
+            <div class="flex gap-1.5 shrink-0">
+              <button class="btn-ghost text-[11px]" data-restore-note="${escapeHTML(n.id)}">Restore</button>
+              <button class="btn-ghost text-[11px]" style="color: var(--danger);" data-delete-note="${escapeHTML(n.id)}">Delete</button>
             </div>
           </div>
         `)
       ];
 
-      archEl.innerHTML = itemsHTML.join('');
+      archiveList.innerHTML = archRows.length
+        ? archRows.join('')
+        : `<div class="surface-card p-4 text-center text-xs" style="color: var(--text-muted);">Archive is empty.</div>`;
 
-      archEl.querySelectorAll('[data-restore-task]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const t = appState.tasks.find(x => x.id === btn.dataset.restoreTask);
-          if (!t) return;
-          t.archived = false;
-          t.updatedAt = Date.now();
-          saveState();
-          renderAll();
-          showToast('Task restored', 'success');
-        });
-      });
-
-      archEl.querySelectorAll('[data-delete-task]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          appState.tasks = appState.tasks.filter(x => x.id !== btn.dataset.deleteTask);
-          saveState();
-          renderAll();
-          showToast('Task deleted', 'info');
-        });
-      });
-
-      archEl.querySelectorAll('[data-restore-note]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const n = appState.notes.find(x => x.id === btn.dataset.restoreNote);
-          if (!n) return;
-          n.archived = false;
-          n.updatedAt = Date.now();
-          saveState();
-          renderAll();
-          showToast('Note restored', 'success');
-        });
-      });
-
-      archEl.querySelectorAll('[data-delete-note]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          appState.notes = appState.notes.filter(x => x.id !== btn.dataset.deleteNote);
-          saveState();
-          renderAll();
-          showToast('Note deleted', 'info');
-        });
-      });
+      archiveList.querySelectorAll('[data-restore-task]').forEach(b => b.addEventListener('click', () => {
+        const t = appState.tasks.find(x => x.id === b.dataset.restoreTask);
+        if (t) { t.archived = false; t.completed = false; t.updatedAt = Date.now(); saveState(); renderAll(); }
+      }));
+      archiveList.querySelectorAll('[data-delete-task]').forEach(b => b.addEventListener('click', () => {
+        appState.tasks = appState.tasks.filter(x => x.id !== b.dataset.deleteTask);
+        saveState();
+        renderAll();
+      }));
+      archiveList.querySelectorAll('[data-restore-note]').forEach(b => b.addEventListener('click', () => {
+        const n = appState.notes.find(x => x.id === b.dataset.restoreNote);
+        if (n) { n.archived = false; n.updatedAt = Date.now(); saveState(); renderAll(); }
+      }));
+      archiveList.querySelectorAll('[data-delete-note]').forEach(b => b.addEventListener('click', () => {
+        appState.notes = appState.notes.filter(x => x.id !== b.dataset.deleteNote);
+        saveState();
+        renderAll();
+      }));
     }
 
-    function openCustomModal(innerHTML) {
-      const root = document.getElementById('modalRoot');
-      root.innerHTML = `
-        <div class="modal-backdrop" id="modalBackdrop">
-          <div class="modal-panel" role="dialog" aria-modal="true">
-            ${innerHTML}
-          </div>
-        </div>
-      `;
-      const backdrop = document.getElementById('modalBackdrop');
-      if (backdrop) {
-        backdrop.addEventListener('click', (e) => {
-          if (e.target === backdrop) attemptCloseModal();
-        });
-      }
+    // =====================================================================
+    // SECTION 7: Modals (Task, Note, Reminders, Backup, Appearance)
+    // =====================================================================
+    function openCustomModal(html) {
+      const overlay = document.getElementById('modalOverlay');
+      const card = document.getElementById('modalCard');
+      card.innerHTML = html;
+      overlay.classList.add('open');
     }
 
     function closeModal(force = false) {
@@ -1867,79 +1313,62 @@
         attemptCloseModal();
         return;
       }
-      document.getElementById('modalRoot').innerHTML = '';
+      document.getElementById('modalOverlay').classList.remove('open');
       currentModalState = null;
     }
 
     function attemptCloseModal() {
-      if (!currentModalState || !currentModalState.dirty) {
-        closeModal(true);
-        return;
-      }
-      if (document.getElementById('unsavedConfirmBar')) return;
-      const panel = document.querySelector('#modalRoot .modal-panel');
-      if (!panel) { closeModal(true); return; }
+      if (!currentModalState || !currentModalState.dirty) { closeModal(true); return; }
+      const card = document.getElementById('modalCard');
+      if (card.querySelector('#unsavedBar')) return;
       const bar = document.createElement('div');
-      bar.id = 'unsavedConfirmBar';
-      bar.className = 'mt-3 p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs';
-      bar.style.cssText = 'background: var(--warning-soft); border: 1px solid var(--border);';
+      bar.id = 'unsavedBar';
+      bar.className = 'mt-3 p-2.5 rounded-xl border flex items-center justify-between gap-2 text-xs';
+      bar.style.borderColor = 'var(--warning)';
       bar.innerHTML = `
-        <span class="font-medium">Discard unsaved changes?</span>
+        <span>Unsaved changes</span>
         <div class="flex gap-1.5">
-          <button type="button" id="ucKeep" class="btn-ghost px-2.5 py-1 text-xs">Keep Editing</button>
-          <button type="button" id="ucDiscard" class="btn-primary px-2.5 py-1 text-xs" style="background: var(--danger);">Discard</button>
+          <button type="button" id="discardChangesBtn" class="btn-ghost text-[11px]" style="color: var(--danger);">Discard</button>
+          <button type="button" id="keepEditingBtn" class="btn-primary text-[11px]">Keep Editing</button>
         </div>
       `;
-      panel.appendChild(bar);
-      bar.querySelector('#ucKeep').addEventListener('click', () => bar.remove());
-      bar.querySelector('#ucDiscard').addEventListener('click', () => closeModal(true));
+      card.appendChild(bar);
+      bar.querySelector('#discardChangesBtn').addEventListener('click', () => closeModal(true));
+      bar.querySelector('#keepEditingBtn').addEventListener('click', () => bar.remove());
     }
 
-    function openTaskModal(taskId = null) {
-      const existing = taskId ? appState.tasks.find(t => t.id === taskId) : null;
-      currentModalState = {
-        type: 'task',
-        id: taskId,
-        dirty: false,
-        attachments: structuredClone(existing && Array.isArray(existing.attachments) ? existing.attachments : [])
-      };
+    function openTaskModal(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (!task) return;
+      currentModalState = { type: 'task', id: taskId, dirty: false, attachments: structuredClone(task.attachments || []) };
 
       openCustomModal(`
         <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-base">${existing ? 'Edit Task' : 'New Detailed Task'}</h3>
+          <h3 class="font-bold text-base">Edit Task</h3>
           <button id="mClose" class="btn-icon" aria-label="Close">✕</button>
         </div>
         <div class="space-y-3">
-          <div>
-            <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Task Title</label>
-            <input id="mTaskTitle" type="text" class="input-base px-3 py-2 text-sm font-semibold" value="${escapeHTML(existing ? existing.title : '')}" placeholder="What needs to be done?" />
-          </div>
-          <div>
-            <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Description</label>
-            <textarea id="mTaskDesc" class="input-base px-3 py-2 text-sm min-h-[84px]" placeholder="Add context…">${escapeHTML(existing ? existing.description : '')}</textarea>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div>
-              <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Due Label</label>
-              <input id="mTaskDue" type="text" class="input-base px-3 py-2 text-sm" value="${escapeHTML(existing ? existing.dueLabel : '')}" placeholder="e.g. Tomorrow · 5:00 PM" />
-            </div>
-            <label class="flex items-center gap-2 text-sm font-medium mt-5 cursor-pointer">
-              <input id="mTaskPinned" type="checkbox" ${existing && existing.pinned ? 'checked' : ''} />
-              Pin this task
-            </label>
+          <input id="mTaskTitle" type="text" class="input-base px-3 py-2 text-sm font-semibold" value="${escapeHTML(task.title)}" placeholder="Task title…" />
+          <textarea id="mTaskDesc" class="input-base px-3 py-2 text-sm min-h-[84px]" placeholder="Details…">${escapeHTML(task.description || '')}</textarea>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="mTaskPriority" class="input-base px-2.5 py-2 text-xs">
+              <option value="low" ${task.priority === 'low' ? 'selected' : ''}>Low Priority</option>
+              <option value="normal" ${task.priority === 'normal' ? 'selected' : ''}>Normal Priority</option>
+              <option value="medium" ${task.priority === 'medium' ? 'selected' : ''}>Medium Priority</option>
+              <option value="high" ${task.priority === 'high' ? 'selected' : ''}>High Priority</option>
+            </select>
+            <input id="mTaskDue" type="datetime-local" class="input-base px-2.5 py-2 text-xs" value="${escapeHTML(task.due || '')}" />
           </div>
           <div id="mAttachmentsList" class="flex flex-wrap gap-2"></div>
           <div class="flex items-center gap-1.5 flex-wrap pt-1">
             <button type="button" id="mPhotoBtn" class="btn-ghost text-xs">Photo</button>
+            <button type="button" id="mFileBtn" class="btn-ghost text-xs">File</button>
             <button type="button" id="mInkBtn" class="btn-ghost text-xs">Ink</button>
             <button type="button" id="mVoiceBtn" class="btn-ghost text-xs">Voice Memo</button>
             <button type="button" id="mDictateBtn" class="btn-ghost text-xs">Dictate</button>
           </div>
-          <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border);">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px]" style="color: var(--text-muted);">Cmd/Ctrl+Enter to save · Esc to close</span>
-              ${existing ? `<button type="button" id="mViewInReports" class="text-[11px] font-semibold" style="color: var(--accent);">View in Reports →</button>` : ''}
-            </div>
+          <div class="flex items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--border);">
+            <button type="button" id="mViewReportBtn" class="text-xs font-semibold" style="color: var(--accent);">View in Reports</button>
             <div class="flex gap-2">
               <button type="button" id="mCancel" class="btn-ghost">Cancel</button>
               <button type="button" id="mSave" class="btn-primary">Save Task</button>
@@ -1955,7 +1384,9 @@
           <div class="relative border rounded-lg p-1" style="border-color: var(--border);">
             ${att.type === 'image'
               ? `<img src="${escapeHTML(att.dataUrl)}" class="w-16 h-16 object-cover rounded" />`
-              : `<audio controls src="${escapeHTML(att.dataUrl)}" class="h-8 w-44"></audio>`
+              : att.type === 'audio'
+                ? `<audio controls src="${escapeHTML(att.dataUrl)}" class="h-8 w-44"></audio>`
+                : `<a href="${escapeHTML(att.dataUrl)}" download="${escapeHTML(att.name || 'file')}" class="badge-pill px-2 py-1">📄 ${escapeHTML(att.name || 'file')}</a>`
             }
             <button type="button" data-rm-att="${escapeHTML(att.id)}" class="absolute -top-2 -right-2 w-5 h-5 rounded-full text-[10px] text-white" style="background: var(--danger);">✕</button>
           </div>
@@ -1967,70 +1398,54 @@
         }));
       };
       renderAtts();
+      currentModalState.renderAtts = renderAtts;
 
-      ['mTaskTitle', 'mTaskDesc', 'mTaskDue', 'mTaskPinned'].forEach(id => {
+      ['mTaskTitle', 'mTaskDesc', 'mTaskPriority', 'mTaskDue'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => { if (currentModalState) currentModalState.dirty = true; });
       });
 
       const saveTask = () => {
-        const title = document.getElementById('mTaskTitle').value.trim();
-        if (!title) { showToast('Task title is required', 'error'); return; }
-        const desc = document.getElementById('mTaskDesc').value.trim();
-        const dueLabel = document.getElementById('mTaskDue').value.trim();
-        const pinned = document.getElementById('mTaskPinned').checked;
-
-        if (existing) {
-          existing.title = title;
-          existing.description = desc;
-          existing.dueLabel = dueLabel;
-          existing.pinned = pinned;
-          existing.attachments = currentModalState.attachments;
-          existing.updatedAt = Date.now();
-        } else {
-          appState.tasks.unshift({
-            id: uid('t'),
-            title,
-            description: desc,
-            dueISO: null,
-            dueLabel,
-            pinned,
-            completed: false,
-            archived: false,
-            attachments: currentModalState.attachments,
-            createdAt: Date.now(),
-            updatedAt: Date.now()
-          });
-        }
+        task.title = document.getElementById('mTaskTitle').value.trim() || task.title;
+        task.description = document.getElementById('mTaskDesc').value;
+        task.priority = document.getElementById('mTaskPriority').value;
+        task.due = document.getElementById('mTaskDue').value;
+        task.attachments = currentModalState.attachments;
+        task.updatedAt = Date.now();
         saveState();
         closeModal(true);
         renderAll();
-        showToast(existing ? 'Task updated' : 'Task created', 'success');
+        showToast('Task saved', 'success');
       };
 
       document.getElementById('mSave').addEventListener('click', saveTask);
       document.getElementById('mCancel').addEventListener('click', attemptCloseModal);
       document.getElementById('mClose').addEventListener('click', attemptCloseModal);
-      if (existing) {
-        const viewBtn = document.getElementById('mViewInReports');
-        if (viewBtn) viewBtn.addEventListener('click', () => viewTaskInReports(existing.id));
-      }
+      document.getElementById('mViewReportBtn').addEventListener('click', () => { closeModal(true); jumpToTaskInReports(task.id); });
       document.getElementById('mDictateBtn').addEventListener('click', (e) => toggleDictation(document.getElementById('mTaskDesc'), e.currentTarget));
       document.getElementById('mPhotoBtn').addEventListener('click', () => {
         photoUploadTarget = 'modal';
         document.getElementById('photoFileInput').click();
       });
+      document.getElementById('mFileBtn').addEventListener('click', () => {
+        photoUploadTarget = 'modal';
+        document.getElementById('genericFileInput').click();
+      });
       document.getElementById('mInkBtn').addEventListener('click', () => {
         openInkCanvasModal((att) => {
+          if (!currentModalState) return;
           currentModalState.attachments.push(att);
           currentModalState.dirty = true;
-          openTaskModal(taskId);
+          if (typeof currentModalState.renderAtts === 'function') currentModalState.renderAtts();
+          showToast('Drawing attached', 'success');
         });
       });
       document.getElementById('mVoiceBtn').addEventListener('click', () => {
         openVoiceMemoModal((att) => {
+          if (!currentModalState) return;
           currentModalState.attachments.push(att);
           currentModalState.dirty = true;
-          openTaskModal(taskId);
+          if (typeof currentModalState.renderAtts === 'function') currentModalState.renderAtts();
+          showToast('Voice memo attached', 'success');
         });
       });
       currentModalState.saveFn = saveTask;
@@ -2047,10 +1462,13 @@
           <button id="nClose" class="btn-icon" aria-label="Close">✕</button>
         </div>
         <div class="space-y-3">
-          <input id="nTitle" type="text" class="input-base px-3 py-2 text-sm font-semibold" value="${escapeHTML(note.title)}" placeholder="Note title…" />
-          <textarea id="nBody" class="input-base px-3 py-2 text-sm min-h-[120px]">${escapeHTML(note.content)}</textarea>
+          <input id="nTitle" type="text" class="input-base px-3 py-2 text-sm font-semibold" value="${escapeHTML(note.title || '')}" placeholder="Note title…" />
+          <textarea id="nBody" class="input-base px-3 py-2 text-sm min-h-[120px]">${escapeHTML(note.content || '')}</textarea>
+          <div id="nAttachmentsList" class="flex flex-wrap gap-2"></div>
           <div class="flex items-center gap-1.5 flex-wrap">
             <button type="button" id="nPhotoBtn" class="btn-ghost text-xs">Photo</button>
+            <button type="button" id="nFileBtn" class="btn-ghost text-xs">File</button>
+            <button type="button" id="nVoiceBtn" class="btn-ghost text-xs">Voice Memo</button>
             <button type="button" id="nDictateBtn" class="btn-ghost text-xs">Dictate</button>
           </div>
           <div class="flex justify-end gap-2 pt-3 border-t" style="border-color: var(--border);">
@@ -2060,9 +1478,33 @@
         </div>
       `);
 
+      const renderNoteAtts = () => {
+        const box = document.getElementById('nAttachmentsList');
+        if (!box) return;
+        box.innerHTML = currentModalState.attachments.map(att => `
+          <div class="relative border rounded-lg p-1" style="border-color: var(--border);">
+            ${att.type === 'image'
+              ? `<img src="${escapeHTML(att.dataUrl)}" class="w-16 h-16 object-cover rounded" />`
+              : att.type === 'audio'
+                ? `<audio controls src="${escapeHTML(att.dataUrl)}" class="h-8 w-44"></audio>`
+                : `<a href="${escapeHTML(att.dataUrl)}" download="${escapeHTML(att.name || 'file')}" class="badge-pill px-2 py-1">📄 ${escapeHTML(att.name || 'file')}</a>`
+            }
+            <button type="button" data-rm-natt="${escapeHTML(att.id)}" class="absolute -top-2 -right-2 w-5 h-5 rounded-full text-[10px] text-white" style="background: var(--danger);">✕</button>
+          </div>
+        `).join('');
+        box.querySelectorAll('[data-rm-natt]').forEach(b => b.addEventListener('click', () => {
+          currentModalState.attachments = currentModalState.attachments.filter(a => a.id !== b.dataset.rmNatt);
+          currentModalState.dirty = true;
+          renderNoteAtts();
+        }));
+      };
+      renderNoteAtts();
+      currentModalState.renderAtts = renderNoteAtts;
+
       ['nTitle', 'nBody'].forEach(id => {
         document.getElementById(id).addEventListener('input', () => { if (currentModalState) currentModalState.dirty = true; });
       });
+
       const saveNote = () => {
         note.title = document.getElementById('nTitle').value.trim();
         note.content = document.getElementById('nBody').value;
@@ -2073,6 +1515,7 @@
         renderAll();
         showToast('Note saved', 'success');
       };
+
       document.getElementById('nSave').addEventListener('click', saveNote);
       document.getElementById('nCancel').addEventListener('click', attemptCloseModal);
       document.getElementById('nClose').addEventListener('click', attemptCloseModal);
@@ -2081,293 +1524,256 @@
         photoUploadTarget = 'modal';
         document.getElementById('photoFileInput').click();
       });
+      document.getElementById('nFileBtn').addEventListener('click', () => {
+        photoUploadTarget = 'modal';
+        document.getElementById('genericFileInput').click();
+      });
+      document.getElementById('nVoiceBtn').addEventListener('click', () => {
+        openVoiceMemoModal((att) => {
+          if (!currentModalState) return;
+          currentModalState.attachments.push(att);
+          currentModalState.dirty = true;
+          if (typeof currentModalState.renderAtts === 'function') currentModalState.renderAtts();
+          showToast('Voice memo attached', 'success');
+        });
+      });
       currentModalState.saveFn = saveNote;
     }
 
-    function openThemeModal() {
-      openCustomModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-base">Appearance</h3>
-          <button id="tClose" class="btn-icon">✕</button>
-        </div>
-        <div class="mb-4">
-          <div class="text-xs font-bold uppercase mb-2" style="color: var(--text-secondary);">Surface Mode</div>
-          <div class="grid grid-cols-3 gap-2">
-            ${SURFACE_MODES.map(m => `
-              <button type="button" class="btn-ghost py-2 ${appState.settings.surface === m.id ? 'border-2' : ''}" data-surface-pick="${m.id}" style="${appState.settings.surface === m.id ? 'border-color: var(--accent); color: var(--accent);' : ''}">
-                ${m.label}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-        <div>
-          <div class="text-xs font-bold uppercase mb-2" style="color: var(--text-secondary);">Color Theme (10)</div>
-          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-            ${COLOR_THEMES.map(t => `
-              <button type="button" class="surface-card p-2 flex flex-col items-center gap-1.5 text-[11px] font-semibold" data-theme-pick="${t.id}" style="${appState.settings.theme === t.id ? 'border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-ring);' : ''}">
-                <span class="w-6 h-6 rounded-full shadow-inner" style="background:${t.swatch};"></span>
-                <span>${t.label}</span>
-              </button>
-            `).join('')}
-          </div>
-        </div>
-      `);
-      document.getElementById('tClose').addEventListener('click', () => closeModal(true));
-      document.querySelectorAll('[data-surface-pick]').forEach(btn => btn.addEventListener('click', () => {
-        appState.settings.surface = btn.dataset.surfacePick;
-        saveState();
-        applyThemeAndSurface();
-        openThemeModal();
-      }));
-      document.querySelectorAll('[data-theme-pick]').forEach(btn => btn.addEventListener('click', () => {
-        appState.settings.theme = btn.dataset.themePick;
-        saveState();
-        applyThemeAndSurface();
-        openThemeModal();
-      }));
-    }
-
-    function openBackupModal() {
-      openCustomModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-base">JSON Backup &amp; Restore</h3>
-          <button id="bClose" class="btn-icon">✕</button>
-        </div>
-        <p class="text-xs mb-4" style="color: var(--text-secondary);">Export all tasks, notes, and settings to a portable JSON file, or restore from a previous backup.</p>
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <button id="bExportBtn" class="btn-primary flex-1">Download JSON Backup</button>
-          <button id="bImportBtn" class="btn-ghost flex-1">Restore from JSON</button>
-        </div>
-      `);
-      document.getElementById('bClose').addEventListener('click', () => closeModal(true));
-      document.getElementById('bExportBtn').addEventListener('click', () => {
-        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `jm-personal-assistant-backup-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('JSON backup downloaded', 'success');
-      });
-      document.getElementById('bImportBtn').addEventListener('click', () => {
-        document.getElementById('jsonRestoreInput').click();
-      });
-    }
-
-    function generateEmailSummary() {
-      const active = appState.tasks.filter(t => !t.archived && !t.completed);
-      const pinned = active.filter(t => t.pinned);
-      const lines = [
-        `JM's Personal Assistant — Summary (${new Date().toLocaleDateString()})`,
-        ``,
-        `Pinned Tasks (${pinned.length}):`,
-        ...(pinned.length ? pinned.map(t => `• ${t.title}${t.dueLabel ? ' [' + t.dueLabel + ']' : ''}`) : ['• None']),
-        ``,
-        `Active Tasks (${active.length}):`,
-        ...(active.length ? active.map(t => `• ${t.title}${t.dueLabel ? ' [' + t.dueLabel + ']' : ''}`) : ['• None'])
-      ];
-      const mailto = `mailto:?subject=${encodeURIComponent("JM's Personal Assistant Summary")}&body=${encodeURIComponent(lines.join('\n'))}`;
-      window.location.href = mailto;
-      showToast('Opened email summary draft', 'info');
-    }
-
     // =====================================================================
-    // SECTION 9: Event Bindings, Keyboard Guards & Initialization
+    // SECTION 8: Event Listeners & Initialization
     // =====================================================================
-    function bindGlobalEvents() {
-      // Tab switching
+    function initEventListeners() {
+      // Tabs
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          switchTab(btn.dataset.tab);
+          activeTab = btn.dataset.tab;
+          renderAll();
         });
       });
 
-      // Header controls
-      document.getElementById('dismissFirebaseBanner').addEventListener('click', () => {
-        appState.settings.firebaseBannerDismissed = true;
-        saveState();
-        document.getElementById('firebaseBanner').classList.add('hidden');
-      });
+      // Header actions
+      document.getElementById('googleAuthBtn').addEventListener('click', () => FirebaseAdapter.toggleAuth());
       document.getElementById('expandViewportBtn').addEventListener('click', () => {
-        appState.settings.expanded = !appState.settings.expanded;
+        appState.settings.expandedView = !appState.settings.expandedView;
         saveState();
         applyThemeAndSurface();
       });
-      document.getElementById('themeBtn').addEventListener('click', openThemeModal);
-      document.getElementById('backupBtn').addEventListener('click', openBackupModal);
-      document.getElementById('googleAuthBtn').addEventListener('click', () => FirebaseAdapter.openAuthModal());
+
       document.getElementById('syncRefreshBtn').addEventListener('click', async () => {
-        showToast('Refreshing cache…', 'info');
+        showToast('Refreshing cache…', 'info', 1200);
         try {
           if ('caches' in window) {
             const keys = await caches.keys();
             await Promise.all(keys.map(k => caches.delete(k)));
           }
-          if ('serviceWorker' in navigator) {
+          if (navigator.serviceWorker) {
             const regs = await navigator.serviceWorker.getRegistrations();
             await Promise.all(regs.map(r => r.update()));
           }
-        } catch (err) {
-          console.warn('Cache refresh warning:', err);
-        }
-        setTimeout(() => window.location.reload(), 250);
+        } catch (err) {}
+        setTimeout(() => location.reload(), 400);
       });
-      document.getElementById('emailSummaryBtn').addEventListener('click', generateEmailSummary);
+
       document.getElementById('remindersBtn').addEventListener('click', () => {
-        const due = appState.tasks.filter(t => !t.archived && !t.completed && t.dueLabel);
-        const notifEnabled = appState.settings.notificationsEnabled !== false;
-        const renderRemindersModal = () => {
-          const isOn = appState.settings.notificationsEnabled !== false;
-          openCustomModal(`
-            <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-base">Notifications &amp; Reminders</h3>
-              <button id="rClose" class="btn-icon">✕</button>
-            </div>
-            <div class="surface-card p-3 mb-3 flex items-center justify-between gap-2">
-              <div>
-                <div class="text-sm font-semibold">Notifications</div>
-                <div class="text-[11px]" style="color: var(--text-muted);">${isOn ? 'Enabled' : 'Disabled'}</div>
+        const due = appState.tasks.filter(t => t && !t.archived && t.due);
+        openCustomModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base">Reminders &amp; Notifications</h3>
+            <button id="remClose" class="btn-icon" aria-label="Close">✕</button>
+          </div>
+          <div class="surface-card p-3 flex items-center justify-between mb-3">
+            <span class="text-xs font-semibold">Browser Notifications</span>
+            <button id="toggleNotifBtn" class="${appState.settings.notificationsEnabled ? 'btn-primary' : 'btn-ghost'} text-xs">
+              ${appState.settings.notificationsEnabled ? 'Enabled' : 'Enable'}
+            </button>
+          </div>
+          <div class="space-y-2">
+            ${due.length ? due.map(t => `
+              <div class="input-base px-3 py-2 text-xs flex justify-between gap-2">
+                <span class="font-semibold truncate">${escapeHTML(t.title)}</span>
+                <span style="color: var(--accent);">${escapeHTML(formatDue(t.due))}</span>
               </div>
-              <button type="button" id="toggleNotifBtn" class="${isOn ? 'btn-primary' : 'btn-ghost'} text-xs px-3 py-1.5">
-                ${isOn ? 'Disable' : 'Enable'}
-              </button>
-            </div>
-            <div class="space-y-2">
-              ${due.length ? due.map(t => `
-                <div class="surface-card p-3 flex items-center justify-between gap-2">
-                  <span class="text-sm font-medium truncate">${escapeHTML(t.title)}</span>
-                  <span class="badge-pill shrink-0">${escapeHTML(t.dueLabel)}</span>
-                </div>
-              `).join('') : `<p class="text-sm text-center py-4" style="color: var(--text-muted);">No scheduled reminders.</p>`}
-            </div>
-          `);
-          document.getElementById('rClose').addEventListener('click', () => closeModal(true));
-          document.getElementById('toggleNotifBtn').addEventListener('click', async () => {
-            const nextState = !(appState.settings.notificationsEnabled !== false);
-            if (nextState && 'Notification' in window && Notification.permission === 'default') {
-              try {
-                await Notification.requestPermission();
-              } catch (err) {
-                console.warn('Notification permission request failed:', err);
-              }
-            }
-            appState.settings.notificationsEnabled = nextState;
-            saveState();
-            showToast(nextState ? 'Notifications enabled' : 'Notifications disabled', 'info');
-            renderRemindersModal();
-          });
-        };
-        renderRemindersModal();
-      });
-
-      // Quick-Add Bar with live natural-language preview
-      const quickInput = document.getElementById('quickAddInput');
-      const quickDateInput = document.getElementById('quickDateInput');
-      const quickPreview = document.getElementById('quickParsePreview');
-
-      quickInput.addEventListener('input', () => {
-        const parsed = parseNaturalDateTime(quickInput.value);
-        if (quickDateInput && quickDateInput.value) {
-          const dt = new Date(quickDateInput.value);
-          quickPreview.innerHTML = `<span class="badge-pill">📅 ${escapeHTML(formatDateLabel(dt))}</span> <span style="color: var(--text-muted);">Title: ${escapeHTML(parsed.cleanTitle || quickInput.value)}</span>`;
-        } else if (parsed.dueLabel) {
-          quickPreview.innerHTML = `<span class="badge-pill">📅 ${escapeHTML(parsed.dueLabel)}</span> <span style="color: var(--text-muted);">Title: ${escapeHTML(parsed.cleanTitle)}</span>`;
-        } else {
-          quickPreview.innerHTML = `<span style="color: var(--text-muted);">Try: today, tomorrow, next monday, at 5pm, in 2h</span>`;
-        }
-      });
-
-      if (quickDateInput) {
-        quickDateInput.addEventListener('change', () => {
-          quickInput.dispatchEvent(new Event('input'));
-        });
-      }
-
-      const submitQuickAdd = () => {
-        const raw = quickInput.value.trim();
-        if (!raw) return;
-        const parsed = parseNaturalDateTime(raw);
-        let dueISO = parsed.dueISO;
-        let dueLabel = parsed.dueLabel;
-        if (quickDateInput && quickDateInput.value) {
-          const picked = new Date(quickDateInput.value);
-          if (!Number.isNaN(picked.getTime())) {
-            dueISO = picked.toISOString();
-            dueLabel = formatDateLabel(picked);
+            `).join('') : `<p class="text-xs text-center py-4" style="color: var(--text-muted);">No scheduled reminders.</p>`}
+          </div>
+        `);
+        document.getElementById('remClose').addEventListener('click', () => closeModal(true));
+        document.getElementById('toggleNotifBtn').addEventListener('click', async () => {
+          if (!appState.settings.notificationsEnabled && 'Notification' in window) {
+            try { await Notification.requestPermission(); } catch (e) {}
           }
-        }
+          appState.settings.notificationsEnabled = !appState.settings.notificationsEnabled;
+          saveState();
+          document.getElementById('remindersBtn').click();
+        });
+      });
+
+      document.getElementById('backupBtn').addEventListener('click', () => {
+        openCustomModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base">Backup &amp; Restore</h3>
+            <button id="bkClose" class="btn-icon" aria-label="Close">✕</button>
+          </div>
+          <div class="flex flex-col gap-2">
+            <button id="exportJsonBtn" class="btn-primary text-xs">Download JSON Backup</button>
+            <button id="importJsonBtn" class="btn-ghost text-xs">Restore from JSON</button>
+          </div>
+        `);
+        document.getElementById('bkClose').addEventListener('click', () => closeModal(true));
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `jm-pa-backup-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+        document.getElementById('importJsonBtn').addEventListener('click', () => document.getElementById('jsonRestoreInput').click());
+      });
+
+      document.getElementById('appearanceBtn').addEventListener('click', () => {
+        openCustomModal(`
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base">Appearance</h3>
+            <button id="apClose" class="btn-icon" aria-label="Close">✕</button>
+          </div>
+          <div class="space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              ${['light', 'paper', 'dark'].map(s => `
+                <button data-surface-pick="${s}" class="${appState.settings.surface === s ? 'btn-primary' : 'btn-ghost'} text-xs capitalize">${s}</button>
+              `).join('')}
+            </div>
+            <div class="grid grid-cols-5 gap-2">
+              ${Object.entries(THEMES).map(([k, v]) => `
+                <button data-theme-pick="${k}" class="h-9 rounded-xl border-2" style="background:${v.accent}; border-color:${appState.settings.theme === k ? 'var(--text-primary)' : 'transparent'};" title="${v.label}"></button>
+              `).join('')}
+            </div>
+          </div>
+        `);
+        document.getElementById('apClose').addEventListener('click', () => closeModal(true));
+        document.querySelectorAll('[data-surface-pick]').forEach(b => b.addEventListener('click', () => {
+          appState.settings.surface = b.dataset.surfacePick;
+          saveState();
+          applyThemeAndSurface();
+          document.getElementById('appearanceBtn').click();
+        }));
+        document.querySelectorAll('[data-theme-pick]').forEach(b => b.addEventListener('click', () => {
+          appState.settings.theme = b.dataset.themePick;
+          saveState();
+          applyThemeAndSurface();
+          document.getElementById('appearanceBtn').click();
+        }));
+      });
+
+      // Quick-Add
+      const qInput = document.getElementById('quickAddInput');
+      const qDate = document.getElementById('quickDateInput');
+      const updatePreview = () => {
+        const parsed = parseQuickTask(qInput.value, qDate.value);
+        const box = document.getElementById('quickParsePreview');
+        box.innerHTML = [
+          parsed.priority !== 'normal' ? `<span class="badge-pill">!${escapeHTML(parsed.priority)}</span>` : '',
+          parsed.category ? `<span class="badge-pill">#${escapeHTML(parsed.category)}</span>` : '',
+          parsed.due ? `<span class="badge-pill">🕒 ${escapeHTML(formatDue(parsed.due))}</span>` : ''
+        ].join('');
+      };
+      qInput.addEventListener('input', updatePreview);
+      qDate.addEventListener('change', updatePreview);
+
+      const addQuickTask = () => {
+        const parsed = parseQuickTask(qInput.value, qDate.value);
+        if (!parsed.title) return;
         appState.tasks.unshift({
-          id: uid('t'),
-          title: parsed.cleanTitle,
+          id: uid('task'),
+          title: parsed.title,
           description: '',
-          dueISO,
-          dueLabel,
+          priority: parsed.priority,
+          category: parsed.category,
+          due: parsed.due,
           pinned: false,
           completed: false,
           archived: false,
           attachments: [],
-          createdAt: Date.now(),
           updatedAt: Date.now()
         });
-        quickInput.value = '';
-        if (quickDateInput) quickDateInput.value = '';
-        quickInput.dispatchEvent(new Event('input'));
+        qInput.value = '';
+        qDate.value = '';
+        updatePreview();
         saveState();
         renderAll();
         showToast('Task added', 'success');
       };
+      document.getElementById('quickAddBtn').addEventListener('click', addQuickTask);
+      qInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addQuickTask(); } });
+      document.getElementById('quickDictateBtn').addEventListener('click', (e) => toggleDictation(qInput, e.currentTarget));
 
-      document.getElementById('quickAddBtn').addEventListener('click', submitQuickAdd);
-      quickInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          submitQuickAdd();
+      // Search & Email Summary
+      document.getElementById('searchInput').addEventListener('input', renderTasks);
+      document.getElementById('emailSummaryBtn').addEventListener('click', () => {
+        const lines = appState.tasks.filter(t => t && !t.archived).map(t => `- ${t.title}${t.due ? ` (${formatDue(t.due)})` : ''}`);
+        window.location.href = `mailto:?subject=${encodeURIComponent("JM's Task Summary")}&body=${encodeURIComponent(lines.join('\n') || 'No active tasks.')}`;
+      });
+
+      // Notes quick entry + bullet continuation
+      const noteBody = document.getElementById('noteBodyInput');
+      noteBody.addEventListener('input', () => autoExpandTextarea(noteBody));
+      noteBody.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          const pos = noteBody.selectionStart;
+          const before = noteBody.value.slice(0, pos);
+          const line = before.split('\n').pop() || '';
+          const match = line.match(/^(\*\s|-\s)/);
+          if (match) {
+            e.preventDefault();
+            const insert = '\n' + match[1];
+            noteBody.value = before + insert + noteBody.value.slice(noteBody.selectionEnd);
+            noteBody.selectionStart = noteBody.selectionEnd = pos + insert.length;
+            autoExpandTextarea(noteBody);
+          }
         }
       });
 
-      // Quick rich input buttons
-      document.getElementById('quickDictateBtn').addEventListener('click', (e) => toggleDictation(quickInput, e.currentTarget));
-      document.getElementById('quickPhotoBtn').addEventListener('click', () => {
-        photoUploadTarget = 'quick';
-        document.getElementById('photoFileInput').click();
-      });
-      document.getElementById('quickInkBtn').addEventListener('click', () => {
-        openInkCanvasModal((att) => {
-          appState.notes.unshift({
-            id: uid('n'),
-            title: 'Ink Sketch',
-            content: '',
-            archived: false,
-            attachments: [att],
-            createdAt: Date.now(),
-            updatedAt: Date.now()
-          });
-          saveState();
-          renderAll();
-          showToast('Saved ink drawing to Notes', 'success');
+      document.getElementById('addNoteBtn').addEventListener('click', () => {
+        const title = document.getElementById('noteTitleInput').value.trim();
+        const content = noteBody.value.trim();
+        if (!title && !content && !pendingNoteAttachments.length) return;
+        appState.notes.unshift({
+          id: uid('note'),
+          title,
+          content,
+          attachments: pendingNoteAttachments,
+          archived: false,
+          updatedAt: Date.now()
         });
-      });
-      document.getElementById('quickVoiceBtn').addEventListener('click', () => {
-        openVoiceMemoModal((att) => {
-          appState.notes.unshift({
-            id: uid('n'),
-            title: 'Voice Memo',
-            content: '',
-            archived: false,
-            attachments: [att],
-            createdAt: Date.now(),
-            updatedAt: Date.now()
-          });
-          saveState();
-          renderAll();
-          showToast('Saved voice memo to Notes', 'success');
-        });
+        document.getElementById('noteTitleInput').value = '';
+        noteBody.value = '';
+        pendingNoteAttachments = [];
+        autoExpandTextarea(noteBody);
+        saveState();
+        renderAll();
+        showToast('Note saved', 'success');
       });
 
-      // Photo file input compression handler
+      document.getElementById('noteQuickDictateBtn').addEventListener('click', (e) => toggleDictation(noteBody, e.currentTarget));
+      document.getElementById('noteQuickVoiceBtn').addEventListener('click', () => {
+        openVoiceMemoModal((att) => {
+          pendingNoteAttachments.push(att);
+          showToast('Voice memo queued — click Save Note', 'success');
+        });
+      });
+      document.getElementById('noteQuickPhotoBtn').addEventListener('click', () => {
+        photoUploadTarget = 'noteQuick';
+        document.getElementById('photoFileInput').click();
+      });
+      document.getElementById('noteQuickFileBtn').addEventListener('click', () => {
+        photoUploadTarget = 'noteQuick';
+        document.getElementById('genericFileInput').click();
+      });
+
+      // Global Photo Input
       document.getElementById('photoFileInput').addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
+        const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
         try {
@@ -2375,88 +1781,83 @@
           if (photoUploadTarget === 'modal' && currentModalState) {
             currentModalState.attachments.push(att);
             currentModalState.dirty = true;
+            if (typeof currentModalState.renderAtts === 'function') currentModalState.renderAtts();
             showToast('Photo compressed & attached', 'success');
           } else {
-            appState.notes.unshift({
-              id: uid('n'),
-              title: file.name || 'Photo Note',
-              content: '',
-              archived: false,
-              attachments: [att],
-              createdAt: Date.now(),
-              updatedAt: Date.now()
-            });
-            saveState();
-            renderAll();
-            showToast('Photo note added', 'success');
+            pendingNoteAttachments.push(att);
+            showToast('Photo queued — click Save Note', 'success');
           }
         } catch (err) {
-          showToast(err.message || 'Image upload failed', 'error');
+          showToast(err.message || 'Photo failed', 'error');
         }
       });
 
-      // JSON restore input handler
+      // Global Generic File Input
+      document.getElementById('genericFileInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        e.target.value = '';
+        if (!file) return;
+        try {
+          const att = await readGenericFile(file);
+          if (photoUploadTarget === 'modal' && currentModalState) {
+            currentModalState.attachments.push(att);
+            currentModalState.dirty = true;
+            if (typeof currentModalState.renderAtts === 'function') currentModalState.renderAtts();
+            showToast('File attached', 'success');
+          } else {
+            pendingNoteAttachments.push(att);
+            showToast('File queued — click Save Note', 'success');
+          }
+        } catch (err) {
+          showToast(err.message || 'File attachment failed', 'error');
+        }
+      });
+
+      // JSON Restore
       document.getElementById('jsonRestoreInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
+        const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (!parsed || (!Array.isArray(parsed.tasks) && !Array.isArray(parsed.notes))) {
-              throw new Error('Invalid backup format');
-            }
-            appState = {
-              ...structuredClone(DEFAULT_STATE),
-              ...parsed,
-              settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) }
-            };
+            appState = { ...defaultState(), ...parsed, settings: { ...defaultState().settings, ...(parsed.settings || {}) } };
             saveState();
-            closeModal(true);
+            applyThemeAndSurface();
             renderAll();
-            showToast('Backup restored successfully', 'success');
+            closeModal(true);
+            showToast('Backup restored', 'success');
           } catch (err) {
-            showToast('Restore failed: ' + err.message, 'error');
+            showToast('Invalid JSON backup file', 'error');
           }
         };
         reader.readAsText(file);
       });
-      // Buttons to create note (detailed task button removed)
-      const newTaskModalBtn = document.getElementById('newTaskModalBtn');
-      if (newTaskModalBtn) newTaskModalBtn.addEventListener('click', () => openTaskModal(null));
-      document.getElementById('newNoteBtn').addEventListener('click', () => {
-        appState.notes.unshift({
-          id: uid('n'),
-          title: '',
-          content: '',
-          archived: false,
-          attachments: [],
-          createdAt: Date.now(),
-          updatedAt: Date.now()
-        });
-        saveState();
-        renderNotes();
-      });
 
-      // Global Keyboard Guards: Cmd/Ctrl+Enter saves modal; Esc checks unsaved changes
+      // Keyboard guards
       document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.getElementById('modalOverlay').classList.contains('open')) {
+          attemptCloseModal();
+        }
         if ((e.metaKey || e.ctrlKey) && e.key === 'Enter' && currentModalState && typeof currentModalState.saveFn === 'function') {
           e.preventDefault();
           currentModalState.saveFn();
-        } else if (e.key === 'Escape' && document.getElementById('modalRoot').innerHTML.trim() !== '') {
-          e.preventDefault();
-          attemptCloseModal();
         }
+      });
+
+      document.getElementById('modalOverlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modalOverlay') attemptCloseModal();
       });
     }
 
-    // Boot Application
+    // Boot
     window.addEventListener('DOMContentLoaded', () => {
       loadState();
-      bindGlobalEvents();
-      FirebaseAdapter.init();
+      applyThemeAndSurface();
+      initEventListeners();
       renderAll();
+      FirebaseAdapter.init();
     });
   </script>
 </body>
