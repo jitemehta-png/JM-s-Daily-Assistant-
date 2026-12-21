@@ -4,151 +4,109 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>JM's Personal Assistant</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    /* =====================================================================
-       DESIGN TOKENS: High-Contrast Themes (Light / Paper / Dark) + Accents
-       ===================================================================== */
+    /* =========================================================================
+       1. DESIGN TOKENS & THEMES (Light / Paper / Dark + Accents)
+       ========================================================================= */
     :root {
-      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --radius-sm: 10px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --radius-full: 9999px;
-      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
-      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.10);
-      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.18);
-      --transition: 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
-
-      /* Default Light Theme */
-      --bg-outer: #e9edf3;
-      --bg-app: #f6f8fb;
+      --bg-page: #f1f5f9;
       --bg-surface: #ffffff;
-      --bg-surface-2: #f1f5f9;
-      --bg-input: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border: rgba(15, 23, 42, 0.1);
       --text-primary: #0f172a;
       --text-secondary: #475569;
       --text-muted: #64748b;
-      --border: rgba(15, 23, 42, 0.10);
-      --border-strong: rgba(15, 23, 42, 0.18);
-      --overlay: rgba(15, 23, 42, 0.45);
+
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.11);
       --danger: #dc2626;
-      --danger-soft: rgba(220, 38, 38, 0.12);
+      --danger-soft: rgba(220, 38, 38, 0.1);
       --success: #16a34a;
       --success-soft: rgba(22, 163, 74, 0.12);
       --warn: #d97706;
       --warn-soft: rgba(217, 119, 6, 0.12);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 18px;
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 18px 40px rgba(15, 23, 42, 0.16);
     }
 
     html[data-theme="paper"] {
-      --bg-outer: #e3dcd1;
-      --bg-app: #f5efe6;
-      --bg-surface: #fffdf8;
-      --bg-surface-2: #ede4d6;
-      --bg-input: #fffdf8;
-      --text-primary: #2c241b;
-      --text-secondary: #5c4e3d;
-      --text-muted: #7a6a57;
-      --border: rgba(44, 36, 27, 0.12);
-      --border-strong: rgba(44, 36, 27, 0.22);
-      --overlay: rgba(44, 36, 27, 0.48);
+      --bg-page: #efe9dc;
+      --bg-surface: #faf6ee;
+      --bg-subtle: #f3ede0;
+      --border: rgba(68, 52, 32, 0.14);
+      --text-primary: #2b2114;
+      --text-secondary: #5c4b36;
+      --text-muted: #7d6a52;
     }
 
     html[data-theme="dark"] {
-      --bg-outer: #05080f;
-      --bg-app: #0b1120;
-      --bg-surface: #131c31;
-      --bg-surface-2: #1c2742;
-      --bg-input: #0f172a;
-      --text-primary: #f8fafc;
+      --bg-page: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #1e293b;
+      --border: rgba(148, 163, 184, 0.16);
+      --text-primary: #f1f5f9;
       --text-secondary: #cbd5e1;
       --text-muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.16);
-      --border-strong: rgba(148, 163, 184, 0.28);
-      --overlay: rgba(2, 6, 23, 0.72);
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
-      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
-      --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.65);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.4);
+      --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.6);
     }
 
-    /* Accent Swatches */
-    html[data-accent="blue"]   { --accent: #2563eb; --accent-hover: #1d4ed8; --accent-soft: rgba(37, 99, 235, 0.13); }
-    html[data-accent="emerald"]{ --accent: #059669; --accent-hover: #047857; --accent-soft: rgba(5, 150, 105, 0.13); }
-    html[data-accent="violet"] { --accent: #7c3aed; --accent-hover: #6d28d9; --accent-soft: rgba(124, 58, 237, 0.14); }
-    html[data-accent="amber"]  { --accent: #d97706; --accent-hover: #b45309; --accent-soft: rgba(217, 119, 6, 0.15); }
-    html[data-accent="rose"]   { --accent: #e11d48; --accent-hover: #be123c; --accent-soft: rgba(225, 29, 72, 0.14); }
+    html[data-accent="blue"]   { --accent: #2563eb; --accent-soft: rgba(37, 99, 235, 0.13); }
+    html[data-accent="teal"]   { --accent: #0d9488; --accent-soft: rgba(13, 148, 136, 0.13); }
+    html[data-accent="violet"] { --accent: #7c3aed; --accent-soft: rgba(124, 58, 237, 0.13); }
+    html[data-accent="amber"]  { --accent: #d97706; --accent-soft: rgba(217, 119, 6, 0.14); }
+    html[data-accent="rose"]   { --accent: #e11d48; --accent-soft: rgba(225, 29, 72, 0.13); }
 
-    /* Reset & Mobile-First Base */
-    *, *::before, *::after { box-sizing: border-box; }
+    /* =========================================================================
+       2. BASE & SHELL LAYOUT (430px Mobile-First + Expandable Desktop/iPad)
+       ========================================================================= */
+    * { box-sizing: border-box; }
+
     html, body {
       margin: 0;
       padding: 0;
-      font-family: var(--font-sans);
-      background: var(--bg-outer);
+      background: var(--bg-page);
       color: var(--text-primary);
-      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
       -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-
-    button, input, textarea, select {
-      font-family: inherit;
-      color: inherit;
-    }
-
-    /* Prevent iOS Safari auto-zoom on focus */
-    input, textarea, select {
-      font-size: 16px;
-    }
-
-    /* App Shell: 430px Mobile-First Centered Frame with Expand Toggle */
-    .app-viewport {
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      padding: 0;
-      transition: padding var(--transition);
     }
 
     .app-shell {
       width: 100%;
       max-width: 430px;
       min-height: 100dvh;
-      background: var(--bg-app);
+      margin: 0 auto;
+      background: var(--bg-surface);
       display: flex;
       flex-direction: column;
       position: relative;
-      transition: max-width 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), border-radius 0.25s ease;
+      transition: max-width 0.2s ease;
     }
 
-    @media (min-width: 520px) {
-      .app-viewport {
-        padding: 16px;
-      }
+    @media (min-width: 480px) {
       .app-shell {
-        min-height: calc(100dvh - 32px);
-        border-radius: 26px;
-        border: 1px solid var(--border);
-        box-shadow: var(--shadow-lg);
-        overflow: hidden;
+        box-shadow: var(--shadow-md);
       }
     }
 
-    /* Expanded Full-Width Mode for iPad & Desktop */
-    .app-shell.is-expanded {
-      max-width: 1180px;
+    body.is-expanded .app-shell {
+      max-width: 1120px;
     }
 
-    /* Sticky Top Header */
+    /* Header */
     .app-header {
       position: sticky;
       top: 0;
-      z-index: 30;
+      z-index: 20;
       background: var(--bg-surface);
       border-bottom: 1px solid var(--border);
-      padding: max(12px, env(safe-area-inset-top)) 14px 10px;
+      padding: 12px 14px 10px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -158,150 +116,52 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
-
-    .brand-logo {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--accent);
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.9rem;
-      letter-spacing: -0.02em;
-      flex-shrink: 0;
-      box-shadow: 0 3px 10px var(--accent-soft);
-    }
-
-    .brand-text {
-      min-width: 0;
-    }
-
-    .brand-title {
-      font-size: 0.98rem;
-      font-weight: 800;
-      line-height: 1.15;
+    .brand h1 {
       margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 1.05rem;
+      font-weight: 750;
+      letter-spacing: -0.02em;
     }
 
     .brand-sub {
-      font-size: 0.7rem;
+      margin: 2px 0 0;
+      font-size: 0.72rem;
       color: var(--text-muted);
-      font-weight: 500;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
     }
 
     .icon-btn {
       width: 34px;
       height: 34px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-surface-2);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: all var(--transition);
-      padding: 0;
-    }
-
-    .icon-btn:hover {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border-color: var(--accent);
-    }
-
-    .icon-btn:active {
-      transform: scale(0.93);
-    }
-
-    /* Search & Controls Row */
-    .search-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .search-wrap {
-      flex: 1;
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .search-icon {
-      position: absolute;
-      left: 11px;
-      color: var(--text-muted);
-      pointer-events: none;
-      display: inline-flex;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 38px;
-      padding: 0 32px 0 34px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      background: var(--bg-surface-2);
-      color: var(--text-primary);
-      font-size: 15px;
-      outline: none;
-      transition: border-color var(--transition), background var(--transition);
-    }
-
-    .search-input:focus {
-      background: var(--bg-input);
-      border-color: var(--accent);
-    }
-
-    .search-clear {
-      position: absolute;
-      right: 8px;
-      width: 22px;
-      height: 22px;
       border-radius: 50%;
-      border: none;
-      background: var(--border);
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
       color: var(--text-primary);
-      font-size: 12px;
-      cursor: pointer;
-      display: none;
+      display: inline-flex;
       align-items: center;
       justify-content: center;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: background 0.14s ease, transform 0.12s ease;
     }
 
-    .search-clear.visible {
-      display: inline-flex;
-    }
+    .icon-btn:hover { background: var(--accent-soft); color: var(--accent); }
+    .icon-btn:active { transform: scale(0.92); }
 
-    /* Navigation Tabs */
+    /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      background: var(--bg-surface-2);
+      gap: 6px;
+      background: var(--bg-subtle);
       padding: 4px;
       border-radius: var(--radius-sm);
     }
@@ -310,8 +170,8 @@
       border: none;
       background: transparent;
       color: var(--text-secondary);
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.8rem;
+      font-weight: 650;
       padding: 7px 6px;
       border-radius: 8px;
       cursor: pointer;
@@ -319,170 +179,133 @@
       align-items: center;
       justify-content: center;
       gap: 5px;
-      transition: all var(--transition);
+      transition: background 0.15s ease, color 0.15s ease;
     }
 
-    .tab-btn.active {
+    .tab-btn.is-active {
       background: var(--bg-surface);
       color: var(--accent);
       box-shadow: var(--shadow-sm);
     }
 
-    .tab-badge {
+    .tab-count {
       font-size: 0.68rem;
-      font-weight: 700;
       padding: 1px 6px;
-      border-radius: var(--radius-full);
+      border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
+      font-weight: 700;
     }
 
-    .tab-btn:not(.active) .tab-badge {
-      background: var(--border);
-      color: var(--text-muted);
-    }
-
-    /* Main Content Scroll Area */
-    .app-main {
-      flex: 1;
-      padding: 12px 14px 96px;
-      overflow-y: auto;
-    }
-
-    /* Quick-Add Bar */
-    .quick-add {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
+    /* Search & Quick Add */
+    .toolbar {
+      padding: 10px 14px 4px;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
-    .quick-add-row {
+    .search-wrap {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 8px;
     }
 
-    .quick-input {
+    .search-input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .quick-add {
+      display: flex;
+      gap: 6px;
+    }
+
+    .quick-add input {
       flex: 1;
       min-width: 0;
-      border: none;
-      background: transparent;
-      outline: none;
-      font-size: 16px;
+      border: 1px solid var(--border);
+      background: var(--bg-surface);
       color: var(--text-primary);
-      padding: 4px 2px;
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      outline: none;
     }
 
-    .quick-input::placeholder {
-      color: var(--text-muted);
-    }
+    .quick-add input:focus { border-color: var(--accent); }
 
     .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
       border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 650;
+      padding: 0 14px;
+      min-height: 36px;
       border-radius: var(--radius-sm);
-      padding: 8px 14px;
-      font-size: 0.84rem;
-      font-weight: 600;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: background var(--transition), transform var(--transition);
       white-space: nowrap;
     }
 
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-primary:active { transform: scale(0.96); }
+    .btn-primary:hover { filter: brightness(1.06); }
 
     .btn-secondary {
-      background: var(--bg-surface-2);
-      color: var(--text-primary);
       border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      font-size: 0.82rem;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.8rem;
       font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      transition: all var(--transition);
-    }
-
-    .btn-secondary:hover {
-      border-color: var(--border-strong);
     }
 
     .btn-danger {
+      border: 1px solid transparent;
       background: var(--danger-soft);
       color: var(--danger);
-      border: 1px solid transparent;
-      border-radius: var(--radius-sm);
-      padding: 8px 12px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 600;
+      padding: 7px 12px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
-      transition: all var(--transition);
     }
 
-    .btn-danger:hover {
-      border-color: var(--danger);
-    }
-
-    .quick-hints {
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      padding: 8px 14px 28px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 0.7rem;
-      color: var(--text-muted);
-      padding: 0 2px;
-      flex-wrap: wrap;
-    }
-
-    .hint-chip {
-      background: var(--bg-surface-2);
-      padding: 2px 7px;
-      border-radius: 6px;
-      font-weight: 500;
-    }
-
-    /* =====================================================================
-       RESTORED CARD / NOTE PIN GRID VIEW
-       ===================================================================== */
-    .section-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin: 14px 2px 8px;
+      flex-direction: column;
     }
 
     .section-label {
       font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.09em;
+      font-weight: 750;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-muted);
-      display: inline-flex;
+      margin: 14px 2px 8px;
+      display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
     }
 
-    .section-count {
-      font-size: 0.68rem;
-      color: var(--text-muted);
-      font-weight: 600;
-    }
-
-    /* 2 crisp columns on 430px mobile; auto-fill 240px+ on expanded desktop/iPad */
+    /* =========================================================================
+       3. PINNED-FIRST CARD & NOTE GRID (Restored Earlier View)
+       ========================================================================= */
     .cards-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -491,44 +314,38 @@
       width: 100%;
     }
 
-    .app-shell.is-expanded .cards-grid {
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    body.is-expanded .cards-grid {
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
       gap: 14px;
     }
 
     @media (max-width: 340px) {
-      .cards-grid {
-        grid-template-columns: 1fr;
-      }
+      .cards-grid { grid-template-columns: 1fr; }
     }
 
-    /* Card Component (Shared aesthetic for Tasks & Notes) */
     .fp-card {
       position: relative;
       display: flex;
       flex-direction: column;
-      gap: 7px;
-      padding: 12px 12px 11px;
+      gap: 6px;
+      padding: 12px;
       border-radius: var(--radius-md);
       background: var(--bg-surface);
       border: 1px solid var(--border);
       box-shadow: var(--shadow-sm);
       cursor: pointer;
-      transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition), opacity var(--transition);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
       word-break: break-word;
-      overflow: hidden;
     }
 
     .fp-card:hover {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
       box-shadow: var(--shadow-md);
-      border-color: var(--border-strong);
     }
 
-    /* Distinct visual treatment when Pinned */
     .fp-card.is-pinned {
       border-color: var(--accent);
-      box-shadow: 0 5px 16px var(--accent-soft);
+      box-shadow: 0 4px 14px var(--accent-soft);
     }
 
     .fp-card.is-completed {
@@ -537,16 +354,14 @@
 
     .fp-card.is-completed .fp-card-title {
       text-decoration: line-through;
-      color: var(--text-muted);
     }
 
-    /* Pin Button (Protected against bubbling!) */
     .pin-btn {
       position: absolute;
       top: 7px;
       right: 7px;
-      width: 30px;
-      height: 30px;
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -555,10 +370,10 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      opacity: 0.52;
-      z-index: 4;
-      transition: all var(--transition);
-      padding: 0;
+      opacity: 0.48;
+      font-size: 0.85rem;
+      z-index: 2;
+      transition: opacity 0.14s ease, background 0.14s ease, transform 0.14s ease;
     }
 
     .fp-card:hover .pin-btn,
@@ -566,66 +381,23 @@
       opacity: 1;
     }
 
-    .pin-btn:hover {
-      background: var(--bg-surface-2);
-      color: var(--text-primary);
-    }
-
     .fp-card.is-pinned .pin-btn {
       color: var(--accent);
       background: var(--accent-soft);
-      transform: rotate(-20deg);
-    }
-
-    .pin-btn:active {
-      transform: scale(0.86);
-    }
-
-    /* Card Top Content */
-    .card-head {
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      padding-right: 26px; /* Clears pin button */
-    }
-
-    .task-check {
-      width: 19px;
-      height: 19px;
-      border-radius: 6px;
-      border: 2px solid var(--border-strong);
-      background: transparent;
-      color: #fff;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      flex-shrink: 0;
-      margin-top: 1px;
-      transition: all var(--transition);
-      padding: 0;
-    }
-
-    .task-check:hover {
-      border-color: var(--accent);
-    }
-
-    .task-check.checked {
-      background: var(--accent);
-      border-color: var(--accent);
+      transform: rotate(-18deg);
     }
 
     .fp-card-title {
-      font-size: 0.88rem;
-      font-weight: 700;
-      line-height: 1.32;
       margin: 0;
-      color: var(--text-primary);
+      padding-right: 26px;
+      font-size: 0.88rem;
+      font-weight: 680;
+      line-height: 1.3;
     }
 
     .fp-card-body {
       font-size: 0.78rem;
-      line-height: 1.45;
+      line-height: 1.42;
       color: var(--text-secondary);
       white-space: pre-wrap;
       display: -webkit-box;
@@ -634,214 +406,110 @@
       overflow: hidden;
     }
 
-    .card-meta {
+    .fp-card-meta {
       display: flex;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 5px;
+      gap: 4px;
       margin-top: 2px;
     }
 
-    .meta-pill {
-      font-size: 0.65rem;
-      font-weight: 700;
-      padding: 2px 6px;
-      border-radius: 6px;
-      background: var(--bg-surface-2);
-      color: var(--text-secondary);
-      display: inline-flex;
-      align-items: center;
-      gap: 3px;
-    }
-
-    .meta-pill.priority-high {
-      background: var(--danger-soft);
-      color: var(--danger);
-    }
-
-    .meta-pill.priority-medium {
-      background: var(--warn-soft);
-      color: var(--warn);
-    }
-
-    .meta-pill.due {
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      border-top: 1px solid var(--border);
-      padding-top: 6px;
-      margin-top: 2px;
+    .badge {
       font-size: 0.66rem;
-      color: var(--text-muted);
+      font-weight: 650;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
     }
 
-    .card-mini-actions {
+    .badge.high { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+    .badge.due  { background: var(--warn-soft); color: var(--warn); border-color: transparent; }
+    .badge.done { background: var(--success-soft); color: var(--success); border-color: transparent; }
+
+    .card-actions {
       display: flex;
       align-items: center;
-      gap: 2px;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 4px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
     }
 
     .mini-btn {
       border: none;
       background: transparent;
       color: var(--text-muted);
-      width: 24px;
-      height: 24px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 3px 6px;
       border-radius: 6px;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 0;
-      transition: all var(--transition);
     }
 
-    .mini-btn:hover {
-      background: var(--bg-surface-2);
-      color: var(--text-primary);
+    .mini-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .mini-btn.complete:hover { color: var(--success); background: var(--success-soft); }
+    .mini-btn.archive:hover { color: var(--danger); background: var(--danger-soft); }
+
+    /* Reports Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 6px;
     }
 
-    .mini-btn.danger:hover {
-      background: var(--danger-soft);
-      color: var(--danger);
+    body.is-expanded .stats-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .stat-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-val {
+      font-size: 1.35rem;
+      font-weight: 780;
+      color: var(--accent);
+      letter-spacing: -0.02em;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 600;
     }
 
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 40px 18px;
+      padding: 36px 16px;
       color: var(--text-muted);
+      font-size: 0.86rem;
     }
 
-    .empty-icon {
-      font-size: 2rem;
-      margin-bottom: 8px;
-      opacity: 0.7;
-    }
-
-    .empty-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      margin: 0 0 4px;
-    }
-
-    .empty-sub {
-      font-size: 0.8rem;
-      margin: 0;
-    }
-
-    /* Completed Tasks Collapse Toggle */
-    .completed-toggle {
-      width: 100%;
-      margin-top: 16px;
-      padding: 9px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px dashed var(--border-strong);
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.76rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-    }
-
-    /* Reports Dashboard & Archival Section */
-    .reports-stats {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .app-shell.is-expanded .reports-stats {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-    .stat-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .stat-label {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    .stat-value {
-      font-size: 1.4rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.1;
-    }
-
-    .stat-sub {
-      font-size: 0.7rem;
-      color: var(--text-secondary);
-    }
-
-    .report-progress {
-      height: 8px;
-      border-radius: var(--radius-full);
-      background: var(--bg-surface-2);
-      overflow: hidden;
-      margin: 6px 0 4px;
-    }
-
-    .report-progress-bar {
-      height: 100%;
-      background: var(--accent);
-      border-radius: var(--radius-full);
-      transition: width 0.25s ease;
-    }
-
-    .report-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px 14px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 14px;
-    }
-
-    /* =====================================================================
-       MODALS (No native alert / confirm / prompt)
-       ===================================================================== */
+    /* =========================================================================
+       4. MODALS (Editor with Auto-Expand for Notes, Settings, Confirm)
+       ========================================================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 100;
-      background: var(--overlay);
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.52);
       display: none;
-      align-items: flex-end;
+      align-items: center;
       justify-content: center;
-      padding: 12px;
-      backdrop-filter: blur(4px);
+      padding: 14px;
     }
 
-    @media (min-width: 520px) {
-      .modal-backdrop {
-        align-items: center;
-      }
-    }
-
-    .modal-backdrop.open {
+    .modal-backdrop.is-open {
       display: flex;
     }
 
@@ -856,27 +524,55 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      animation: sheetIn 0.18s ease-out;
+      animation: sheetIn 0.16s ease-out;
+    }
+
+    /* Auto-expanded full view when opening Notes */
+    .modal-sheet.is-note-expanded {
+      max-width: 960px;
+      width: 100%;
+      height: 88dvh;
+      max-height: 92dvh;
+    }
+
+    .modal-sheet.is-note-expanded .modal-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-sheet.is-note-expanded .note-body-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .modal-sheet.is-note-expanded .field-textarea {
+      flex: 1;
+      min-height: 280px;
+      height: 100%;
+      resize: none;
     }
 
     @keyframes sheetIn {
-      from { opacity: 0; transform: translateY(16px) scale(0.98); }
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
     .modal-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
-      gap: 8px;
+      gap: 10px;
     }
 
-    .modal-title {
-      font-size: 0.98rem;
-      font-weight: 800;
+    .modal-header h2 {
       margin: 0;
+      font-size: 0.96rem;
+      font-weight: 720;
     }
 
     .modal-body {
@@ -887,45 +583,8 @@
       gap: 12px;
     }
 
-    .field-label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      margin-bottom: 5px;
-    }
-
-    .field-input, .field-textarea, .field-select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      border: 1px solid var(--border-strong);
-      background: var(--bg-input);
-      color: var(--text-primary);
-      outline: none;
-      transition: border-color var(--transition);
-    }
-
-    .field-input:focus, .field-textarea:focus, .field-select:focus {
-      border-color: var(--accent);
-    }
-
-    .field-textarea {
-      min-height: 180px;
-      resize: vertical;
-      line-height: 1.5;
-    }
-
-    .field-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
     .modal-footer {
-      padding: 12px 16px;
+      padding: 10px 16px;
       border-top: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -934,200 +593,166 @@
       flex-wrap: wrap;
     }
 
-    .footer-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-left: auto;
-    }
-
-    /* Settings Swatches */
-    .theme-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .theme-option {
-      border: 2px solid var(--border);
-      background: var(--bg-surface-2);
-      border-radius: var(--radius-sm);
-      padding: 10px 8px;
-      font-size: 0.82rem;
+    .field-label {
+      display: block;
+      font-size: 0.72rem;
       font-weight: 700;
-      cursor: pointer;
-      transition: all var(--transition);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
     }
 
-    .theme-option.active {
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field-input:focus, .field-textarea:focus, .field-select:focus {
+      border-color: var(--accent);
+      background: var(--bg-surface);
+    }
+
+    .field-textarea {
+      min-height: 140px;
+      line-height: 1.5;
+      resize: vertical;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Theme / Accent Swatches */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .chip-btn.is-active {
       border-color: var(--accent);
       background: var(--accent-soft);
       color: var(--accent);
     }
 
-    .accent-row {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .accent-dot {
-      width: 30px;
-      height: 30px;
+    .swatch {
+      width: 26px;
+      height: 26px;
       border-radius: 50%;
-      border: 3px solid transparent;
+      border: 2px solid transparent;
       cursor: pointer;
-      transition: transform var(--transition);
     }
 
-    .accent-dot.active {
+    .swatch.is-active {
       border-color: var(--text-primary);
-      transform: scale(1.1);
+      transform: scale(1.08);
     }
 
-    /* Toast Notification */
+    /* Toast */
     .toast {
       position: fixed;
-      bottom: max(20px, env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%) translateY(20px);
+      bottom: 20px;
+      transform: translateX(-50%) translateY(16px);
       background: #0f172a;
-      color: #f8fafc;
-      padding: 10px 16px;
-      border-radius: var(--radius-full);
-      font-size: 0.82rem;
+      color: #fff;
+      font-size: 0.8rem;
       font-weight: 600;
-      box-shadow: var(--shadow-lg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
       opacity: 0;
       pointer-events: none;
-      z-index: 200;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      white-space: nowrap;
+      z-index: 90;
+      transition: opacity 0.18s ease, transform 0.18s ease;
     }
 
-    html[data-theme="dark"] .toast {
-      background: #f8fafc;
-      color: #0f172a;
-    }
-
-    .toast.show {
+    .toast.is-visible {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
-    }
-
-    /* Keyboard Shortcut Helper */
-    .kbd-tip {
-      font-size: 0.68rem;
-      color: var(--text-muted);
     }
   </style>
 </head>
 <body>
-  <div class="app-viewport">
-    <div id="appShell" class="app-shell">
-      <!-- TOP STICKY HEADER -->
-      <header class="app-header">
-        <div class="header-top">
-          <div class="brand">
-            <div class="brand-logo" aria-hidden="true">JM</div>
-            <div class="brand-text">
-              <h1 class="brand-title">JM's Personal Assistant</h1>
-              <div class="brand-sub" id="statusSub">Tasks &amp; Notes • Local + Sync-Ready</div>
-            </div>
-          </div>
-
-          <div class="header-actions">
-            <button type="button" class="icon-btn" id="expandToggleBtn" title="Expand / Collapse Width" aria-label="Toggle full width">
-              <svg id="expandIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="15 3 21 3 21 9"></polyline>
-                <polyline points="9 21 3 21 3 15"></polyline>
-                <line x1="21" y1="3" x2="14" y2="10"></line>
-                <line x1="3" y1="21" x2="10" y2="14"></line>
-              </svg>
-            </button>
-            <button type="button" class="icon-btn" id="settingsBtn" title="Theme, Accent & Backup" aria-label="Open settings">
-              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-              </svg>
-            </button>
-          </div>
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <h1>JM's Personal Assistant</h1>
+          <p class="brand-sub" id="statusSub">Tasks &amp; Notes • Local + Sync-Ready</p>
         </div>
-
-        <!-- Search Bar -->
-        <div class="search-row">
-          <div class="search-wrap">
-            <span class="search-icon" aria-hidden="true">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </span>
-            <input type="search" id="searchInput" class="search-input" placeholder="Search tasks, notes, or tags..." aria-label="Search tasks and notes" />
-            <button type="button" id="searchClear" class="search-clear" aria-label="Clear search">&times;</button>
-          </div>
-        </div>
-
-        <!-- Navigation Tabs -->
-        <nav class="tabs" role="tablist" aria-label="Main sections">
-          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="tasks">
-            Tasks <span class="tab-badge" id="badgeTasks">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="notes">
-            Notes <span class="tab-badge" id="badgeNotes">0</span>
-          </button>
-          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="reports">
-            Reports <span class="tab-badge" id="badgeReports">0</span>
-          </button>
-        </nav>
-      </header>
-
-      <!-- MAIN SCROLLABLE WORKSPACE -->
-      <main class="app-main">
-        <!-- Quick Add Bar (hidden in Archive tab) -->
-        <form id="quickAddForm" class="quick-add" autocomplete="off">
-          <div class="quick-add-row">
-            <input type="text" id="quickInput" class="quick-input" placeholder="Add a task (try 'today', 'tomorrow', '!high')..." />
-            <button type="submit" class="btn-primary" id="quickAddBtn">+ Add</button>
-          </div>
-          <div class="quick-hints" id="quickHints">
-            <span>Smart hints: <span class="hint-chip">today</span> <span class="hint-chip">tomorrow</span> <span class="hint-chip">!high</span></span>
-            <span>Pin any card to keep it on top</span>
-          </div>
-        </form>
-
-        <!-- Dynamic Content Container (Restored Card/Note Pin Grid) -->
-        <div id="contentContainer"></div>
-      </main>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       EDIT / CREATE MODAL (Tasks & Notes)
-       ===================================================================== -->
-  <div id="editorModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h2 class="modal-title" id="editorModalTitle">Edit Item</h2>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <button type="button" class="icon-btn" id="modalPinBtn" title="Pin / Unpin" aria-label="Pin or unpin item">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 17v5"></path>
-              <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-            </svg>
-          </button>
-          <button type="button" class="icon-btn" id="modalCloseBtn" title="Close" aria-label="Close modal">&times;</button>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="expandToggleBtn" title="Expand / Collapse View" aria-label="Expand view">⤢</button>
+          <button type="button" class="icon-btn" id="settingsOpenBtn" title="Appearance, Email Sync &amp; Backup" aria-label="Settings">⚙</button>
         </div>
       </div>
 
+      <nav class="tabs" aria-label="Sections">
+        <button type="button" class="tab-btn is-active" data-tab="tasks">
+          Tasks <span class="tab-count" id="tasksCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="notes">
+          Notes <span class="tab-count" id="notesCount">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="reports">
+          Reports <span class="tab-count" id="reportsCount">0</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- TOOLBAR -->
+    <div class="toolbar" id="toolbar">
+      <div class="search-wrap">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search tasks and notes..." />
+      </div>
+      <form class="quick-add" id="quickAddForm">
+        <input type="text" id="quickAddInput" placeholder="Quick add task (e.g. Call vendor !high)" />
+        <button type="submit" class="btn-primary" id="quickAddBtn">+ Add</button>
+      </form>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="mainContainer"></main>
+  </div>
+
+  <!-- EDITOR MODAL (Auto-expands for Notes) -->
+  <div class="modal-backdrop" id="editorModal" role="dialog" aria-modal="true" aria-labelledby="editorModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="editorModalTitle">Edit Item</h2>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="btn-secondary" id="editorPinToggleBtn">📌 Pin</button>
+          <button type="button" class="icon-btn" id="editorCloseBtn" aria-label="Close">✕</button>
+        </div>
+      </div>
       <div class="modal-body">
         <div>
           <label class="field-label" for="editTitle">Title</label>
-          <input type="text" id="editTitle" class="field-input" placeholder="Enter title..." />
+          <input type="text" id="editTitle" class="field-input" placeholder="Title..." />
         </div>
-
-        <div id="taskFieldsRow" class="field-row">
+        <div class="row-2" id="taskMetaRow">
           <div>
             <label class="field-label" for="editDue">Due Date</label>
             <input type="date" id="editDue" class="field-input" />
@@ -1136,322 +761,265 @@
             <label class="field-label" for="editPriority">Priority</label>
             <select id="editPriority" class="field-select">
               <option value="normal">Normal</option>
-              <option value="medium">Medium</option>
-              <option value="high">High (!high)</option>
+              <option value="high">High Priority</option>
             </select>
           </div>
         </div>
-
-        <div>
+        <div class="note-body-wrap">
           <label class="field-label" for="editBody" id="editBodyLabel">Details / Notes</label>
           <textarea id="editBody" class="field-textarea" placeholder="Write details... Press Enter on a * bullet line to auto-continue."></textarea>
         </div>
-
-        <div class="kbd-tip" id="editorTip">
-          Tips: <strong>Cmd/Ctrl + Enter</strong> to save • <strong>Esc</strong> to close • Bullet lines starting with <code>* </code> auto-continue.
-        </div>
       </div>
-
       <div class="modal-footer">
-        <div style="display:flex;align-items:center;gap:6px;">
-          <button type="button" class="btn-secondary" id="extractActionsBtn" style="display:none;" title="Extract bulleted lines into Tasks">
-            ↗ Extract Tasks
-          </button>
-          <button type="button" class="btn-danger" id="modalArchiveBtn">Archive</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" id="extractTasksBtn" style="display:none;">↗ Extract Tasks</button>
+          <button type="button" class="btn-danger" id="editorArchiveBtn" style="display:none;">Archive</button>
         </div>
-        <div class="footer-right">
-          <button type="button" class="btn-secondary" id="modalCancelBtn">Cancel</button>
-          <button type="button" class="btn-primary" id="modalSaveBtn">Save</button>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn-secondary" id="editorCancelBtn">Cancel</button>
+          <button type="button" class="btn-primary" id="editorSaveBtn">Save</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- =====================================================================
-       UNSAVED CHANGES CONFIRMATION MODAL
-       ===================================================================== -->
-  <div id="confirmModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="modal-sheet" style="max-width: 380px;">
+  <!-- SETTINGS, EMAIL SYNC & BACKUP MODAL -->
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet">
       <div class="modal-header">
-        <h2 class="modal-title" id="confirmTitle">Unsaved Changes</h2>
-      </div>
-      <div class="modal-body">
-        <p id="confirmMessage" style="margin:0;font-size:0.9rem;color:var(--text-secondary);line-height:1.45;">
-          You have unsaved changes. Would you like to save them before closing?
-        </p>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn-danger" id="confirmDiscardBtn">Discard</button>
-        <div class="footer-right">
-          <button type="button" class="btn-secondary" id="confirmStayBtn">Keep Editing</button>
-          <button type="button" class="btn-primary" id="confirmSaveBtn">Save</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       SETTINGS & BACKUP MODAL
-       ===================================================================== -->
-  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-    <div class="modal-sheet" style="max-width: 440px;">
-      <div class="modal-header">
-        <h2 class="modal-title" id="settingsTitle">Appearance &amp; Backup</h2>
-        <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Close settings">&times;</button>
+        <h2 id="settingsModalTitle">Appearance, Sync &amp; Backup</h2>
+        <button type="button" class="icon-btn" id="settingsCloseBtn" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <div>
           <span class="field-label">Theme</span>
-          <div class="theme-grid">
-            <button type="button" class="theme-option" data-theme-choice="light">Light</button>
-            <button type="button" class="theme-option" data-theme-choice="paper">Paper</button>
-            <button type="button" class="theme-option" data-theme-choice="dark">Dark</button>
+          <div class="chip-row" id="themeRow">
+            <button type="button" class="chip-btn" data-theme-val="light">Light</button>
+            <button type="button" class="chip-btn" data-theme-val="paper">Paper</button>
+            <button type="button" class="chip-btn" data-theme-val="dark">Dark</button>
+          </div>
+        </div>
+        <div>
+          <span class="field-label">Accent Color</span>
+          <div class="chip-row" id="accentRow">
+            <button type="button" class="swatch" data-accent-val="blue" style="background:#2563eb;" aria-label="Blue"></button>
+            <button type="button" class="swatch" data-accent-val="teal" style="background:#0d9488;" aria-label="Teal"></button>
+            <button type="button" class="swatch" data-accent-val="violet" style="background:#7c3aed;" aria-label="Violet"></button>
+            <button type="button" class="swatch" data-accent-val="amber" style="background:#d97706;" aria-label="Amber"></button>
+            <button type="button" class="swatch" data-accent-val="rose" style="background:#e11d48;" aria-label="Rose"></button>
           </div>
         </div>
 
-        <div>
-          <span class="field-label">Accent Color</span>
-          <div class="accent-row">
-            <button type="button" class="accent-dot" data-accent-choice="blue" style="background:#2563eb;" aria-label="Blue accent"></button>
-            <button type="button" class="accent-dot" data-accent-choice="emerald" style="background:#059669;" aria-label="Emerald accent"></button>
-            <button type="button" class="accent-dot" data-accent-choice="violet" style="background:#7c3aed;" aria-label="Violet accent"></button>
-            <button type="button" class="accent-dot" data-accent-choice="amber" style="background:#d97706;" aria-label="Amber accent"></button>
-            <button type="button" class="accent-dot" data-accent-choice="rose" style="background:#e11d48;" aria-label="Rose accent"></button>
+        <div style="border-top:1px solid var(--border);padding-top:12px;">
+          <span class="field-label">Email Sync (Cross-Device)</span>
+          <p id="syncStatusText" style="margin:0 0 8px;font-size:0.78rem;color:var(--text-secondary);">
+            Sign in with your email to sync tasks and notes across devices.
+          </p>
+          <div id="authSignedOutBox" style="display:flex;flex-direction:column;gap:8px;">
+            <input type="email" id="syncEmailInput" class="field-input" placeholder="you@example.com" autocomplete="email" />
+            <input type="password" id="syncPasswordInput" class="field-input" placeholder="Password (min 6 chars)" autocomplete="current-password" />
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="emailSignInBtn">Sign In &amp; Sync</button>
+              <button type="button" class="btn-secondary" id="emailSignUpBtn">Create Account</button>
+            </div>
+          </div>
+          <div id="authSignedInBox" style="display:none;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span id="signedInEmailLabel" style="font-size:0.8rem;font-weight:700;color:var(--text-primary);"></span>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="btn-secondary" id="manualSyncBtn">↻ Sync Now</button>
+              <button type="button" class="btn-danger" id="emailSignOutBtn">Sign Out</button>
+            </div>
           </div>
         </div>
 
         <div style="border-top:1px solid var(--border);padding-top:12px;">
           <span class="field-label">Data Backup (JSON)</span>
-          <p style="margin:0 0 10px;font-size:0.78rem;color:var(--text-secondary);">
-            Export all tasks, notes, and archive items to a JSON file or restore from a previous backup.
-          </p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn-secondary" id="exportJsonBtn">↓ Export JSON</button>
-            <button type="button" class="btn-secondary" id="importJsonBtn">↑ Import JSON</button>
-            <input type="file" id="importFileInput" accept="application/json" style="display:none;" />
+            <button type="button" class="btn-secondary" id="exportJsonBtn">⬇ Export JSON</button>
+            <label class="btn-secondary" style="display:inline-flex;align-items:center;cursor:pointer;">
+              ⬆ Import JSON
+              <input type="file" id="importJsonInput" accept="application/json" hidden />
+            </label>
           </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <span class="kbd-tip">Firestore-ready schema v2</span>
-        <div class="footer-right">
-          <button type="button" class="btn-primary" id="settingsDoneBtn">Done</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <!-- INLINE CONFIRM MODAL (Never uses alert/confirm) -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet" style="max-width:380px;">
+      <div class="modal-header">
+        <h2 id="confirmTitle">Confirm</h2>
+      </div>
+      <div class="modal-body">
+        <p id="confirmMessage" style="margin:0;font-size:0.86rem;color:var(--text-secondary);"></p>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" class="btn-secondary" id="confirmCancelBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmOkBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     (() => {
       'use strict';
 
       /* =====================================================================
-         1. CONSTANTS, STORAGE KEYS & STATE
+         1. STATE, NORMALIZATION, SEED & LEGACY MIGRATION
          ===================================================================== */
       const STORAGE_KEY = 'jm_fieldpulse_state_v2';
-      const LEGACY_KEYS = [
-        'jm_fieldpulse_state_v1',
-        'jm_fieldpulse_state',
-        'fieldpulse_state',
-        'fieldpulse_data',
-        'fieldpulse_tasks',
-        'fieldpulse_notes',
-        'tasks',
-        'notes'
-      ];
+      const LEGACY_KEYS = ['jm_fieldpulse_state_v1', 'fieldpulse_state', 'fieldpulse_tasks', 'fieldpulse_notes'];
 
-      const defaultState = {
-        theme: 'light',
-        accent: 'blue',
-        expanded: false,
-        activeTab: 'tasks',
-        showCompleted: false,
+      const defaultState = () => ({
         tasks: [],
-        notes: []
-      };
+        notes: [],
+        prefs: { theme: 'light', accent: 'blue', expanded: false },
+        activeTab: 'tasks',
+        search: ''
+      });
 
-      let state = loadState();
-      let searchQuery = '';
-
-      // Editor modal state
-      let editorCtx = {
-        isOpen: false,
-        type: 'task',      // 'task' | 'note'
-        id: null,          // null = creating new
-        pinned: false,
-        snapshot: ''       // serialized initial values for dirty-check
-      };
-
-      let confirmCallback = null;
-      let toastTimer = null;
-
-      /* =====================================================================
-         2. SYNC-READY SCHEMA NORMALIZATION & CONFLICT-SAFE MERGE
-         ===================================================================== */
       function uid() {
-        return `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+        return 'id_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+      }
+
+      function escapeHTML(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
       }
 
       function normalizeItem(raw, type) {
         const now = Date.now();
         return {
-          id: String(raw && raw.id ? raw.id : uid()),
+          id: String(raw?.id || uid()),
           type,
-          title: String(raw && raw.title ? raw.title : ''),
-          body: String(raw && (raw.body ?? raw.content ?? raw.notes ?? '')),
-          pinned: Boolean(raw && raw.pinned),
-          completed: type === 'task' ? Boolean(raw && raw.completed) : false,
-          due: type === 'task' && raw && raw.due ? String(raw.due) : '',
-          priority: type === 'task' && ['high', 'medium', 'normal'].includes(raw && raw.priority) ? raw.priority : 'normal',
-          archived: Boolean(raw && raw.archived),
-          deleted: Boolean(raw && raw.deleted),
-          createdAt: Number(raw && raw.createdAt) || now,
-          updatedAt: Number(raw && raw.updatedAt) || now
+          title: String(raw?.title || raw?.text || (type === 'note' ? 'Untitled Note' : 'Untitled Task')),
+          body: String(raw?.body || raw?.content || raw?.notes || ''),
+          pinned: Boolean(raw?.pinned),
+          completed: type === 'task' ? Boolean(raw?.completed || raw?.done) : false,
+          archived: Boolean(raw?.archived),
+          deleted: Boolean(raw?.deleted),
+          due: type === 'task' ? String(raw?.due || raw?.dueDate || '') : '',
+          priority: type === 'task' && raw?.priority === 'high' ? 'high' : 'normal',
+          createdAt: Number(raw?.createdAt) || now,
+          updatedAt: Number(raw?.updatedAt) || now
         };
       }
 
-      /**
-       * Automatically migrates & deduplicates any older localStorage data
-       * into the v2 state schema so nothing is lost on release.
-       */
-      function mergeItemsById(targetList, incomingList, type) {
-        let addedCount = 0;
-        const map = new Map(targetList.map(item => [String(item.id), item]));
-
-        incomingList.forEach(raw => {
-          if (!raw || typeof raw !== 'object') return;
-          const normalized = normalizeItem(raw, type);
-          const existing = map.get(normalized.id);
-          if (!existing) {
-            map.set(normalized.id, normalized);
-            addedCount++;
-          } else {
-            map.set(normalized.id, window.mergeRemoteItem(existing, normalized, type));
+      function mergeItemsById(existingList, incomingList, type) {
+        const map = new Map();
+        (existingList || []).forEach(item => {
+          const n = normalizeItem(item, type);
+          map.set(n.id, n);
+        });
+        let added = 0;
+        (incomingList || []).forEach(raw => {
+          const n = normalizeItem(raw, type);
+          const prev = map.get(n.id);
+          if (!prev) {
+            map.set(n.id, n);
+            added++;
+          } else if (n.updatedAt >= prev.updatedAt) {
+            map.set(n.id, n);
           }
         });
-
-        return { list: Array.from(map.values()), addedCount };
+        return { list: Array.from(map.values()), added };
       }
 
-      function migrateLegacyData(targetState) {
-        let migratedCount = 0;
+      function seedStarterData(target) {
+        const now = Date.now();
+        target.tasks.push(
+          normalizeItem({
+            id: 'seed_task_1',
+            title: 'Review weekly production checklist',
+            body: 'Verify pins, card grid layout, and JSON backup before release.',
+            pinned: true,
+            priority: 'high',
+            createdAt: now - 10000,
+            updatedAt: now - 10000
+          }, 'task'),
+          normalizeItem({
+            id: 'seed_task_2',
+            title: 'Test email sync across phone and desktop',
+            body: 'Sign in with the same email on both devices.',
+            pinned: false,
+            priority: 'normal',
+            createdAt: now - 20000,
+            updatedAt: now - 20000
+          }, 'task')
+        );
+        target.notes.push(
+          normalizeItem({
+            id: 'seed_note_1',
+            title: 'Weekly Action Plan',
+            body: '* Finalize release QA\n* Verify pinned cards stay on top\n* Confirm note auto-expand feels comfortable',
+            pinned: true,
+            createdAt: now - 5000,
+            updatedAt: now - 5000
+          }, 'note')
+        );
+      }
 
+      function migrateLegacyData(target) {
+        let migratedCount = 0;
         LEGACY_KEYS.forEach(key => {
-          if (key === STORAGE_KEY) return;
           try {
             const raw = localStorage.getItem(key);
             if (!raw) return;
             const parsed = JSON.parse(raw);
-
             if (Array.isArray(parsed)) {
-              if (key.includes('note')) {
-                const res = mergeItemsById(targetState.notes, parsed, 'note');
-                targetState.notes = res.list;
-                migratedCount += res.addedCount;
-              } else if (key.includes('task')) {
-                const res = mergeItemsById(targetState.tasks, parsed, 'task');
-                targetState.tasks = res.list;
-                migratedCount += res.addedCount;
-              }
+              const type = key.includes('note') ? 'note' : 'task';
+              const res = mergeItemsById(type === 'note' ? target.notes : target.tasks, parsed, type);
+              if (type === 'note') target.notes = res.list;
+              else target.tasks = res.list;
+              migratedCount += res.added;
             } else if (parsed && typeof parsed === 'object') {
               if (Array.isArray(parsed.tasks)) {
-                const res = mergeItemsById(targetState.tasks, parsed.tasks, 'task');
-                targetState.tasks = res.list;
-                migratedCount += res.addedCount;
+                const res = mergeItemsById(target.tasks, parsed.tasks, 'task');
+                target.tasks = res.list;
+                migratedCount += res.added;
               }
               if (Array.isArray(parsed.notes)) {
-                const res = mergeItemsById(targetState.notes, parsed.notes, 'note');
-                targetState.notes = res.list;
-                migratedCount += res.addedCount;
-              }
-              if (['light', 'paper', 'dark'].includes(parsed.theme) && !targetState.theme) {
-                targetState.theme = parsed.theme;
-              }
-              if (['blue', 'emerald', 'violet', 'amber', 'rose'].includes(parsed.accent) && !targetState.accent) {
-                targetState.accent = parsed.accent;
+                const res = mergeItemsById(target.notes, parsed.notes, 'note');
+                target.notes = res.list;
+                migratedCount += res.added;
               }
             }
-          } catch (err) {
-            console.warn(`Skipped unreadable legacy key "${key}":`, err);
-          }
+          } catch (_) {}
         });
-
         return migratedCount;
       }
 
-      function seedStarterData(targetState) {
-        const now = Date.now();
-        targetState.tasks = [
-          normalizeItem({
-            id: uid(),
-            title: 'Review release checklist',
-            body: 'Verify pin toggle, Reports tab, and Archival restore flow before launch.',
-            pinned: true,
-            priority: 'high',
-            due: getLocalDateISO(0),
-            createdAt: now - 3600000,
-            updatedAt: now - 1800000
-          }, 'task'),
-          normalizeItem({
-            id: uid(),
-            title: 'Backup legacy data to JSON',
-            body: 'Use Settings -> Export JSON to keep a snapshot.',
-            pinned: false,
-            priority: 'medium',
-            due: getLocalDateISO(1),
-            createdAt: now - 7200000,
-            updatedAt: now - 3600000
-          }, 'task')
-        ];
-        targetState.notes = [
-          normalizeItem({
-            id: uid(),
-            title: 'Weekly Action Plan',
-            body: '* Audit pinned card grid on mobile & iPad\n* Check Dark and Paper themes\n* Test JSON backup/restore',
-            pinned: true,
-            createdAt: now - 5400000,
-            updatedAt: now - 900000
-          }, 'note')
-        ];
+      function loadState() {
+        const fresh = defaultState();
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            fresh.tasks = (parsed.tasks || []).map(t => normalizeItem(t, 'task'));
+            fresh.notes = (parsed.notes || []).map(n => normalizeItem(n, 'note'));
+            fresh.prefs = { ...fresh.prefs, ...(parsed.prefs || {}) };
+            fresh.activeTab = ['tasks', 'notes', 'reports'].includes(parsed.activeTab) ? parsed.activeTab : 'tasks';
+          }
+        } catch (err) {
+          console.error('Failed to load state:', err);
+        }
+
+        migrateLegacyData(fresh);
+
+        if (fresh.tasks.length === 0 && fresh.notes.length === 0) {
+          seedStarterData(fresh);
+        }
+        return fresh;
       }
 
-      function loadState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            const fresh = { ...defaultState, tasks: [], notes: [] };
-            const migrated = migrateLegacyData(fresh);
-            if (migrated === 0) {
-              seedStarterData(fresh);
-            }
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
-            return fresh;
-          }
-          const parsed = JSON.parse(raw);
-          const loaded = {
-            theme: ['light', 'paper', 'dark'].includes(parsed.theme) ? parsed.theme : 'light',
-            accent: ['blue', 'emerald', 'violet', 'amber', 'rose'].includes(parsed.accent) ? parsed.accent : 'blue',
-            expanded: Boolean(parsed.expanded),
-            activeTab: parsed.activeTab === 'archive'
-              ? 'reports'
-              : (['tasks', 'notes', 'reports'].includes(parsed.activeTab) ? parsed.activeTab : 'tasks'),
-            showCompleted: Boolean(parsed.showCompleted),
-            tasks: Array.isArray(parsed.tasks) ? parsed.tasks.map(t => normalizeItem(t, 'task')) : [],
-            notes: Array.isArray(parsed.notes) ? parsed.notes.map(n => normalizeItem(n, 'note')) : []
-          };
-          const migrated = migrateLegacyData(loaded);
-          if (migrated > 0) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(loaded));
-          }
-          return loaded;
-        } catch (err) {
-          console.error('Failed to load state from localStorage:', err);
-          return { ...defaultState, tasks: [], notes: [] };
-        }
-      }
+      let state = loadState();
 
       function saveState() {
         try {
@@ -1462,131 +1030,194 @@
         }
       }
 
-      /* =====================================================================
-         3. UTILITIES (Security, Dates, Smart Quick-Add Parsing)
-         ===================================================================== */
-      function escapeHTML(str) {
-        return String(str ?? '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      function getLocalDateISO(offsetDays = 0) {
-        const d = new Date();
-        d.setDate(d.getDate() + offsetDays);
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        return `${yyyy}-${mm}-${dd}`;
-      }
-
-      function formatDueLabel(iso) {
-        if (!iso) return '';
-        const today = getLocalDateISO(0);
-        const tomorrow = getLocalDateISO(1);
-        if (iso === today) return 'Today';
-        if (iso === tomorrow) return 'Tomorrow';
-        const [y, m, d] = iso.split('-');
-        if (!y || !m || !d) return iso;
-        return `${Number(d)}/${Number(m)}`;
-      }
-
-      function formatRelativeTime(ts) {
-        const diff = Math.max(0, Date.now() - (Number(ts) || 0));
-        const mins = Math.floor(diff / 60000);
-        if (mins < 1) return 'Just now';
-        if (mins < 60) return `${mins}m ago`;
-        const hrs = Math.floor(mins / 60);
-        if (hrs < 24) return `${hrs}h ago`;
-        const days = Math.floor(hrs / 24);
-        return `${days}d ago`;
-      }
-
-      function parseQuickAddTask(rawText) {
-        let title = rawText.trim();
-        let priority = 'normal';
-        let due = '';
-
-        if (/\B!high\b/i.test(title)) {
-          priority = 'high';
-          title = title.replace(/\B!high\b/gi, '').trim();
-        } else if (/\B!med(?:ium)?\b/i.test(title)) {
-          priority = 'medium';
-          title = title.replace(/\B!med(?:ium)?\b/gi, '').trim();
-        }
-
-        if (/\btomorrow\b/i.test(title)) {
-          due = getLocalDateISO(1);
-          title = title.replace(/\btomorrow\b/gi, '').trim();
-        } else if (/\btoday\b/i.test(title)) {
-          due = getLocalDateISO(0);
-          title = title.replace(/\btoday\b/gi, '').trim();
-        }
-
-        title = title.replace(/\s{2,}/g, ' ').trim();
-        return { title: title || rawText.trim(), priority, due };
-      }
-
-      function showToast(msg) {
-        const el = document.getElementById('toast');
-        el.textContent = msg;
-        el.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
-      }
-
-      /* =====================================================================
-         4. THEME, ACCENT & EXPAND CONTROLS
-         ===================================================================== */
-      function applyPreferences() {
-        document.documentElement.setAttribute('data-theme', state.theme);
-        document.documentElement.setAttribute('data-accent', state.accent);
-        const shell = document.getElementById('appShell');
-        shell.classList.toggle('is-expanded', state.expanded);
-
-        // Toggle expand/collapse SVG
-        const icon = document.getElementById('expandIcon');
-        icon.innerHTML = state.expanded
-          ? '<polyline points="4 14 10 14 10 20"></polyline><polyline points="20 10 14 10 14 4"></polyline><line x1="14" y1="10" x2="21" y2="3"></line><line x1="3" y1="21" x2="10" y2="14"></line>'
-          : '<polyline points="15 3 21 3 21 9"></polyline><polyline points="9 21 3 21 3 15"></polyline><line x1="21" y1="3" x2="14" y2="10"></line><line x1="3" y1="21" x2="10" y2="14"></line>';
-
-        // Sync settings modal active states
-        document.querySelectorAll('[data-theme-choice]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.themeChoice === state.theme);
-        });
-        document.querySelectorAll('[data-accent-choice]').forEach(btn => {
-          btn.classList.toggle('active', btn.dataset.accentChoice === state.accent);
-        });
-      }
-
-      /* =====================================================================
-         5. SVG ICONS
-         ===================================================================== */
-      const PIN_SVG = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M16 3a1 1 0 0 1 .707 1.707L15.414 6l2.879 2.879a1 1 0 0 1-.293 1.616l-2.226 1.113L13.5 14.5l-1.793 1.793a1 1 0 0 1-1.414 0L8 14l-3.793 5.207a1 1 0 0 1-1.414-1.414L8 14l-2.293-2.293a1 1 0 0 1 0-1.414L7.5 8.5l2.892-2.274 1.113-2.226a1 1 0 0 1 1.616-.293L16 6.586l1.293-1.293A1 1 0 0 1 16 3z"/>
-        </svg>`;
-
-      const PIN_OUTLINE_SVG = `
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 17v5"></path>
-          <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
-        </svg>`;
-
-      /* =====================================================================
-         6. CORE CRUD ACTIONS (Pin, Complete, Archive, Restore, Delete)
-         ===================================================================== */
       function getCollection(type) {
         return type === 'note' ? state.notes : state.tasks;
       }
 
       function findItem(type, id) {
-        return getCollection(type).find(i => String(i.id) === String(id));
+        return getCollection(type).find(item => String(item.id) === String(id)) || null;
       }
 
+      /* =====================================================================
+         2. FIREBASE EMAIL AUTH & CROSS-DEVICE SYNC (Safe Offline Fallback)
+         ===================================================================== */
+      window.mergeRemoteItem = function (local, remote, type) {
+        if (!local) return normalizeItem(remote, type);
+        if (!remote) return normalizeItem(local, type);
+        return (Number(remote.updatedAt) || 0) >= (Number(local.updatedAt) || 0)
+          ? normalizeItem(remote, type)
+          : normalizeItem(local, type);
+      };
+
+      const cloudSync = {
+        user: null,
+        db: null,
+        auth: null,
+        unsubs: [],
+        ready: false
+      };
+
+      function updateSyncUI(message) {
+        const statusEl = document.getElementById('syncStatusText');
+        const subEl = document.getElementById('statusSub');
+        const signedOutBox = document.getElementById('authSignedOutBox');
+        const signedInBox = document.getElementById('authSignedInBox');
+        const emailLabel = document.getElementById('signedInEmailLabel');
+
+        if (message && statusEl) statusEl.textContent = message;
+
+        if (cloudSync.user) {
+          if (signedOutBox) signedOutBox.style.display = 'none';
+          if (signedInBox) signedInBox.style.display = 'flex';
+          if (emailLabel) emailLabel.textContent = cloudSync.user.email || 'Signed in';
+          if (subEl) subEl.textContent = `Tasks & Notes • Synced (${cloudSync.user.email || 'cloud'})`;
+        } else {
+          if (signedOutBox) signedOutBox.style.display = 'flex';
+          if (signedInBox) signedInBox.style.display = 'none';
+          if (subEl) subEl.textContent = 'Tasks & Notes • Local + Sync-Ready';
+        }
+      }
+
+      async function pushItemToCloud(type, item) {
+        if (!cloudSync.user || !cloudSync.db || !item) return;
+        const colName = type === 'note' ? 'notes' : 'tasks';
+        try {
+          if (typeof cloudSync.db.collection === 'function') {
+            await cloudSync.db
+              .collection('users')
+              .doc(cloudSync.user.uid)
+              .collection(colName)
+              .doc(String(item.id))
+              .set(normalizeItem(item, type), { merge: true });
+          } else if (typeof window.fpSetDoc === 'function' && typeof window.fpDoc === 'function') {
+            const ref = window.fpDoc(cloudSync.db, 'users', cloudSync.user.uid, colName, String(item.id));
+            await window.fpSetDoc(ref, normalizeItem(item, type), { merge: true });
+          }
+        } catch (err) {
+          console.error('[Cloud Sync] Push failed:', err);
+        }
+      }
+
+      async function pushAllToCloud() {
+        if (!cloudSync.user || !cloudSync.db) return;
+        updateSyncUI('Syncing all tasks and notes...');
+        await Promise.all([
+          ...state.tasks.map(t => pushItemToCloud('task', t)),
+          ...state.notes.map(n => pushItemToCloud('note', n))
+        ]);
+        updateSyncUI('All tasks and notes are synced across devices.');
+        showToast('Cloud sync complete');
+      }
+
+      function detachCloudListeners() {
+        cloudSync.unsubs.forEach(fn => {
+          try { if (typeof fn === 'function') fn(); } catch (_) {}
+        });
+        cloudSync.unsubs = [];
+      }
+
+      function attachCloudListeners() {
+        detachCloudListeners();
+        if (!cloudSync.user || !cloudSync.db) return;
+
+        ['task', 'note'].forEach(type => {
+          const colName = type === 'note' ? 'notes' : 'tasks';
+          const handleSnapshot = docs => {
+            const incoming = [];
+            docs.forEach(d => {
+              const data = typeof d.data === 'function' ? d.data() : d;
+              if (data) incoming.push({ ...data, id: data.id || d.id });
+            });
+            if (!incoming.length) return;
+            const merged = mergeItemsById(getCollection(type), incoming, type);
+            if (type === 'note') state.notes = merged.list;
+            else state.tasks = merged.list;
+            saveState();
+            render();
+          };
+
+          if (typeof cloudSync.db.collection === 'function') {
+            const unsub = cloudSync.db
+              .collection('users')
+              .doc(cloudSync.user.uid)
+              .collection(colName)
+              .onSnapshot(snap => handleSnapshot(snap.docs || []), err => {
+                console.error(`[Cloud Sync] ${colName} listener error:`, err);
+              });
+            cloudSync.unsubs.push(unsub);
+          }
+        });
+      }
+
+      function initCloudBridge() {
+        if (typeof window.firebase !== 'undefined' && window.firebase.apps && window.firebase.apps.length) {
+          cloudSync.auth = window.firebase.auth();
+          cloudSync.db = window.firebase.firestore();
+          cloudSync.ready = true;
+          cloudSync.auth.onAuthStateChanged(user => {
+            cloudSync.user = user || null;
+            if (user) {
+              updateSyncUI(`Signed in as ${user.email}`);
+              attachCloudListeners();
+            } else {
+              detachCloudListeners();
+              updateSyncUI('Sign in with your email to sync tasks and notes across devices.');
+            }
+          });
+        }
+      }
+
+      /* =====================================================================
+         3. UI HELPERS (Toast, Inline Confirm Modal, Preferences)
+         ===================================================================== */
+      const toastEl = document.getElementById('toast');
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+      }
+
+      let confirmResolve = null;
+      const confirmModal = document.getElementById('confirmModal');
+
+      function askConfirm(title, message, okText = 'Confirm') {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        document.getElementById('confirmOkBtn').textContent = okText;
+        confirmModal.classList.add('is-open');
+        return new Promise(resolve => { confirmResolve = resolve; });
+      }
+
+      document.getElementById('confirmCancelBtn').addEventListener('click', () => {
+        confirmModal.classList.remove('is-open');
+        if (confirmResolve) confirmResolve(false);
+        confirmResolve = null;
+      });
+      document.getElementById('confirmOkBtn').addEventListener('click', () => {
+        confirmModal.classList.remove('is-open');
+        if (confirmResolve) confirmResolve(true);
+        confirmResolve = null;
+      });
+
+      function applyPreferences() {
+        document.documentElement.setAttribute('data-theme', state.prefs.theme);
+        document.documentElement.setAttribute('data-accent', state.prefs.accent);
+        document.body.classList.toggle('is-expanded', Boolean(state.prefs.expanded));
+
+        document.querySelectorAll('#themeRow .chip-btn').forEach(btn => {
+          btn.classList.toggle('is-active', btn.dataset.themeVal === state.prefs.theme);
+        });
+        document.querySelectorAll('#accentRow .swatch').forEach(sw => {
+          sw.classList.toggle('is-active', sw.dataset.accentVal === state.prefs.accent);
+        });
+      }
+
+      /* =====================================================================
+         4. ITEM ACTIONS (Pin, Complete, Archive, Restore, Delete)
+         ===================================================================== */
       function togglePin(event, type, id) {
         if (event) {
           event.stopPropagation();
@@ -1598,6 +1229,7 @@
         item.pinned = !Boolean(item.pinned);
         item.updatedAt = Date.now();
         saveState();
+        pushItemToCloud(type, item);
         render();
         showToast(item.pinned ? 'Pinned to top' : 'Unpinned');
       }
@@ -1613,6 +1245,7 @@
         item.completed = !Boolean(item.completed);
         item.updatedAt = Date.now();
         saveState();
+        pushItemToCloud('task', item);
         render();
         showToast(item.completed ? 'Task completed' : 'Task reopened');
       }
@@ -1629,6 +1262,7 @@
         item.pinned = false;
         item.updatedAt = Date.now();
         saveState();
+        pushItemToCloud(type, item);
         render();
         showToast('Moved to Archive');
       }
@@ -1644,343 +1278,189 @@
         item.archived = false;
         item.updatedAt = Date.now();
         saveState();
+        pushItemToCloud(type, item);
         render();
         showToast('Restored');
       }
 
-      function permanentDeleteItem(event, type, id) {
+      async function permanentDeleteItem(event, type, id) {
         if (event) {
           event.stopPropagation();
           event.preventDefault();
         }
+        const ok = await askConfirm('Delete Permanently?', 'This item will be removed from Archive.', 'Delete');
+        if (!ok) return;
         const item = findItem(type, id);
         if (!item) return;
 
-        // Soft-delete flag preserves compatibility with Firestore sync
         item.deleted = true;
         item.updatedAt = Date.now();
         saveState();
+        pushItemToCloud(type, item);
         render();
         showToast('Deleted permanently');
       }
 
       /* =====================================================================
-         7. RENDERING: Pinned-First Responsive Card Grid
+         5. RENDERING (Pinned vs. Others Card Grid + Reports & Archival)
          ===================================================================== */
-      function matchesSearch(item) {
-        if (!searchQuery) return true;
-        const q = searchQuery.toLowerCase();
-        return (
-          item.title.toLowerCase().includes(q) ||
-          item.body.toLowerCase().includes(q) ||
-          (item.priority && item.priority.toLowerCase().includes(q)) ||
-          (item.due && item.due.toLowerCase().includes(q))
-        );
-      }
-
-      function sortPinnedFirst(list) {
-        return [...list].sort((a, b) => {
-          const ap = Boolean(a.pinned);
-          const bp = Boolean(b.pinned);
-          if (ap !== bp) return ap ? -1 : 1;
-          return (Number(b.updatedAt) || 0) - (Number(a.updatedAt) || 0);
-        });
-      }
-
-      function renderCard(item, isArchiveView = false) {
+      function buildCardHTML(item, isArchiveView = false) {
+        const isTask = item.type === 'task';
         const isPinned = Boolean(item.pinned);
-        const type = item.type;
-        const idEsc = escapeHTML(item.id);
-        const titleEsc = escapeHTML(item.title || (type === 'note' ? 'Untitled Note' : 'Untitled Task'));
-        const bodyEsc = escapeHTML(item.body || '');
+        const badges = [];
 
-        const metaBadges = [];
-        if (isArchiveView) {
-          metaBadges.push(`<span class="meta-pill">${type === 'note' ? 'Note' : 'Task'}</span>`);
-        }
-        if (type === 'task' && item.priority === 'high') {
-          metaBadges.push(`<span class="meta-pill priority-high">HIGH</span>`);
-        } else if (type === 'task' && item.priority === 'medium') {
-          metaBadges.push(`<span class="meta-pill priority-medium">MED</span>`);
-        }
-        if (type === 'task' && item.due) {
-          metaBadges.push(`<span class="meta-pill due">${escapeHTML(formatDueLabel(item.due))}</span>`);
-        }
+        if (isArchiveView) badges.push(`<span class="badge">${isTask ? 'Task' : 'Note'}</span>`);
+        if (isTask && item.priority === 'high') badges.push(`<span class="badge high">High</span>`);
+        if (isTask && item.due) badges.push(`<span class="badge due">${escapeHTML(item.due)}</span>`);
+        if (isTask && item.completed) badges.push(`<span class="badge done">Done</span>`);
 
-        const pinControl = isArchiveView ? '' : `
-          <button
-            type="button"
-            class="pin-btn"
-            data-action="pin"
-            data-type="${type}"
-            data-id="${idEsc}"
-            aria-label="${isPinned ? 'Unpin' : 'Pin to top'}"
-            aria-pressed="${isPinned}"
-            title="${isPinned ? 'Unpin' : 'Pin to top'}"
-          >
-            ${isPinned ? PIN_SVG : PIN_OUTLINE_SVG}
-          </button>`;
-
-        const taskCheck = (type === 'task' && !isArchiveView) ? `
-          <button
-            type="button"
-            class="task-check ${item.completed ? 'checked' : ''}"
-            data-action="complete"
-            data-type="task"
-            data-id="${idEsc}"
-            aria-label="${item.completed ? 'Mark incomplete' : 'Mark complete'}"
-            aria-pressed="${Boolean(item.completed)}"
-          >
-            ${item.completed ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' : ''}
-          </button>` : '';
-
-        const footerActions = isArchiveView ? `
-          <button type="button" class="mini-btn" data-action="restore" data-type="${type}" data-id="${idEsc}" title="Restore" aria-label="Restore">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
-          </button>
-          <button type="button" class="mini-btn danger" data-action="delete" data-type="${type}" data-id="${idEsc}" title="Delete permanently" aria-label="Delete permanently">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14H6L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path></svg>
-          </button>
-        ` : `
-          <button type="button" class="mini-btn" data-action="archive" data-type="${type}" data-id="${idEsc}" title="Archive" aria-label="Archive">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
-          </button>
-        `;
+        const actionsHTML = isArchiveView
+          ? `
+            <button type="button" class="mini-btn complete" data-action="restore" data-type="${item.type}" data-id="${escapeHTML(item.id)}">Restore</button>
+            <button type="button" class="mini-btn archive" data-action="delete" data-type="${item.type}" data-id="${escapeHTML(item.id)}">Delete</button>
+          `
+          : `
+            ${isTask ? `<button type="button" class="mini-btn complete" data-action="complete" data-type="task" data-id="${escapeHTML(item.id)}">${item.completed ? 'Reopen' : 'Done'}</button>` : ''}
+            <button type="button" class="mini-btn archive" data-action="archive" data-type="${item.type}" data-id="${escapeHTML(item.id)}">Archive</button>
+          `;
 
         return `
-          <article class="fp-card ${isPinned ? 'is-pinned' : ''} ${item.completed ? 'is-completed' : ''}" data-action="edit" data-type="${type}" data-id="${idEsc}">
-            ${pinControl}
-            <div class="card-head">
-              ${taskCheck}
-              <h3 class="fp-card-title">${titleEsc}</h3>
-            </div>
-            ${bodyEsc ? `<div class="fp-card-body">${bodyEsc}</div>` : ''}
-            ${metaBadges.length ? `<div class="card-meta">${metaBadges.join('')}</div>` : ''}
-            <div class="card-footer">
-              <span>${escapeHTML(formatRelativeTime(item.updatedAt))}</span>
-              <div class="card-mini-actions">${footerActions}</div>
-            </div>
+          <article class="fp-card ${isPinned && !isArchiveView ? 'is-pinned' : ''} ${item.completed ? 'is-completed' : ''}"
+                   data-open-type="${item.type}" data-open-id="${escapeHTML(item.id)}">
+            ${!isArchiveView ? `
+              <button type="button" class="pin-btn"
+                      data-action="pin" data-type="${item.type}" data-id="${escapeHTML(item.id)}"
+                      title="${isPinned ? 'Unpin' : 'Pin to top'}"
+                      aria-label="${isPinned ? 'Unpin' : 'Pin to top'}"
+                      aria-pressed="${isPinned}">📌</button>
+            ` : ''}
+            <h3 class="fp-card-title">${escapeHTML(item.title)}</h3>
+            ${item.body ? `<div class="fp-card-body">${escapeHTML(item.body)}</div>` : ''}
+            ${badges.length ? `<div class="fp-card-meta">${badges.join('')}</div>` : ''}
+            <div class="card-actions">${actionsHTML}</div>
           </article>
         `;
       }
 
       function renderSplitGrid(items, isArchiveView = false) {
-        const sorted = sortPinnedFirst(items);
-        if (isArchiveView) {
-          return `<div class="cards-grid">${sorted.map(i => renderCard(i, true)).join('')}</div>`;
+        if (!items.length) {
+          return `<div class="empty-state">${isArchiveView ? 'No archived items yet.' : 'Nothing here yet. Add something above!'}</div>`;
         }
-
+        const sorted = [...items].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+        if (isArchiveView) {
+          return `<div class="cards-grid">${sorted.map(i => buildCardHTML(i, true)).join('')}</div>`;
+        }
         const pinned = sorted.filter(i => Boolean(i.pinned));
         const others = sorted.filter(i => !Boolean(i.pinned));
-
         let html = '';
-        if (pinned.length > 0) {
-          html += `
-            <div class="section-header">
-              <span class="section-label">📌 Pinned</span>
-              <span class="section-count">${pinned.length}</span>
-            </div>
-            <div class="cards-grid">${pinned.map(i => renderCard(i, false)).join('')}</div>
-          `;
+        if (pinned.length) {
+          html += `<div class="section-label">📌 Pinned</div>`;
+          html += `<div class="cards-grid">${pinned.map(i => buildCardHTML(i, false)).join('')}</div>`;
         }
-
-        if (others.length > 0) {
-          if (pinned.length > 0) {
-            html += `
-              <div class="section-header">
-                <span class="section-label">Others</span>
-                <span class="section-count">${others.length}</span>
-              </div>
-            `;
-          }
-          html += `<div class="cards-grid">${others.map(i => renderCard(i, false)).join('')}</div>`;
+        if (others.length) {
+          if (pinned.length) html += `<div class="section-label">Others</div>`;
+          html += `<div class="cards-grid">${others.map(i => buildCardHTML(i, false)).join('')}</div>`;
         }
-
         return html;
       }
 
-      function updateBadges() {
-        const openTasks = state.tasks.filter(t => !t.deleted && !t.archived && !t.completed).length;
-        const activeNotes = state.notes.filter(n => !n.deleted && !n.archived).length;
-        const archivedCount =
-          state.tasks.filter(t => !t.deleted && t.archived).length +
-          state.notes.filter(n => !n.deleted && n.archived).length;
-
-        document.getElementById('badgeTasks').textContent = openTasks;
-        document.getElementById('badgeNotes').textContent = activeNotes;
-        document.getElementById('badgeReports').textContent = archivedCount;
-      }
+      const mainContainer = document.getElementById('mainContainer');
 
       function render() {
-        updateBadges();
+        const q = (state.search || '').trim().toLowerCase();
+        const matches = item => {
+          if (!q) return true;
+          return item.title.toLowerCase().includes(q) || item.body.toLowerCase().includes(q);
+        };
 
-        // Sync tab UI
+        const activeTasks = state.tasks.filter(t => !t.deleted && !t.archived);
+        const activeNotes = state.notes.filter(n => !n.deleted && !n.archived);
+        const archivedItems = [
+          ...state.tasks.filter(t => !t.deleted && t.archived),
+          ...state.notes.filter(n => !n.deleted && n.archived)
+        ];
+
+        document.getElementById('tasksCount').textContent = activeTasks.length;
+        document.getElementById('notesCount').textContent = activeNotes.length;
+        document.getElementById('reportsCount').textContent = archivedItems.length;
+
         document.querySelectorAll('.tab-btn').forEach(btn => {
-          const active = btn.dataset.tab === state.activeTab;
-          btn.classList.toggle('active', active);
-          btn.setAttribute('aria-selected', String(active));
+          btn.classList.toggle('is-active', btn.dataset.tab === state.activeTab);
         });
 
-        // Quick-add bar adapts to active tab
         const quickForm = document.getElementById('quickAddForm');
-        const quickInput = document.getElementById('quickInput');
-        const quickHints = document.getElementById('quickHints');
-
+        const quickInput = document.getElementById('quickAddInput');
         if (state.activeTab === 'reports') {
           quickForm.style.display = 'none';
         } else {
           quickForm.style.display = 'flex';
           quickInput.placeholder = state.activeTab === 'notes'
-            ? 'Type a note title and press + Add...'
-            : "Add a task (try 'today', 'tomorrow', '!high')...";
-          quickHints.innerHTML = state.activeTab === 'notes'
-            ? '<span>Bullet lines starting with <span class="hint-chip">* </span> auto-continue</span><span>Pin any note card</span>'
-            : '<span>Smart hints: <span class="hint-chip">today</span> <span class="hint-chip">tomorrow</span> <span class="hint-chip">!high</span></span><span>Pin any card to keep it on top</span>';
+            ? 'Quick add note title...'
+            : 'Quick add task (e.g. Call vendor !high)';
         }
-
-        const container = document.getElementById('contentContainer');
 
         if (state.activeTab === 'tasks') {
-          const activeTasks = state.tasks.filter(t => !t.deleted && !t.archived && !t.completed && matchesSearch(t));
-          const completedTasks = state.tasks.filter(t => !t.deleted && !t.archived && t.completed && matchesSearch(t));
-
-          if (!activeTasks.length && !completedTasks.length) {
-            container.innerHTML = `
-              <div class="empty-state">
-                <div class="empty-icon">✓</div>
-                <p class="empty-title">${searchQuery ? 'No matching tasks' : 'All clear!'}</p>
-                <p class="empty-sub">${searchQuery ? 'Try a different search term.' : 'Add a task above to get started.'}</p>
-              </div>`;
-            return;
-          }
-
-          let html = activeTasks.length ? renderSplitGrid(activeTasks, false) : `
-            <div class="empty-state" style="padding:20px 12px;">
-              <p class="empty-title">No open tasks</p>
-              <p class="empty-sub">Nice work—all active tasks are complete.</p>
-            </div>`;
-
-          if (completedTasks.length > 0) {
-            html += `
-              <button type="button" class="completed-toggle" id="completedToggleBtn">
-                <span>Completed (${completedTasks.length})</span>
-                <span>${state.showCompleted ? 'Hide ▲' : 'Show ▼'}</span>
-              </button>
-            `;
-            if (state.showCompleted) {
-              html += `<div style="margin-top:10px;"><div class="cards-grid">${sortPinnedFirst(completedTasks).map(i => renderCard(i, false)).join('')}</div></div>`;
-            }
-          }
-
-          container.innerHTML = html;
-          const toggleBtn = document.getElementById('completedToggleBtn');
-          if (toggleBtn) {
-            toggleBtn.addEventListener('click', () => {
-              state.showCompleted = !state.showCompleted;
-              saveState();
-              render();
-            });
-          }
-          return;
-        }
-
-        if (state.activeTab === 'notes') {
-          const activeNotes = state.notes.filter(n => !n.deleted && !n.archived && matchesSearch(n));
-          if (!activeNotes.length) {
-            container.innerHTML = `
-              <div class="empty-state">
-                <div class="empty-icon">✎</div>
-                <p class="empty-title">${searchQuery ? 'No matching notes' : 'No notes yet'}</p>
-                <p class="empty-sub">${searchQuery ? 'Try a different search term.' : 'Capture ideas, checklists, or meeting notes.'}</p>
-              </div>`;
-            return;
-          }
-          container.innerHTML = renderSplitGrid(activeNotes, false);
-          return;
-        }
-
-        // Reports Tab (Productivity Summary + Archival)
-        const allTasks = state.tasks.filter(t => !t.deleted);
-        const allNotes = state.notes.filter(n => !n.deleted);
-        const activeTasksCount = allTasks.filter(t => !t.archived && !t.completed).length;
-        const completedTasksCount = allTasks.filter(t => !t.archived && t.completed).length;
-        const totalNonArchivedTasks = activeTasksCount + completedTasksCount;
-        const completionPct = totalNonArchivedTasks > 0
-          ? Math.round((completedTasksCount / totalNonArchivedTasks) * 100)
-          : 0;
-        const pinnedCount =
-          allTasks.filter(t => !t.archived && t.pinned).length +
-          allNotes.filter(n => !n.archived && n.pinned).length;
-        const activeNotesCount = allNotes.filter(n => !n.archived).length;
-
-        const archived = [
-          ...allTasks.filter(t => t.archived),
-          ...allNotes.filter(n => n.archived)
-        ].filter(matchesSearch);
-
-        let html = `
-          <div class="reports-stats">
-            <div class="stat-card">
-              <span class="stat-label">Open Tasks</span>
-              <span class="stat-value">${activeTasksCount}</span>
-              <span class="stat-sub">${completedTasksCount} completed</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Notes</span>
-              <span class="stat-value">${activeNotesCount}</span>
-              <span class="stat-sub">${pinnedCount} pinned total</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Completion</span>
-              <span class="stat-value">${completionPct}%</span>
-              <span class="stat-sub">Active task list</span>
-            </div>
-            <div class="stat-card">
-              <span class="stat-label">Archived</span>
-              <span class="stat-value">${archived.length}</span>
-              <span class="stat-sub">Ready to restore</span>
-            </div>
-          </div>
-
-          <div class="report-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <span class="section-label">Task Completion Progress</span>
-              <span class="section-count">${completedTasksCount} / ${totalNonArchivedTasks}</span>
-            </div>
-            <div class="report-progress">
-              <div class="report-progress-bar" style="width:${completionPct}%"></div>
-            </div>
-          </div>
-
-          <div class="section-header">
-            <span class="section-label">▤ Archival</span>
-            <span class="section-count">${archived.length}</span>
-          </div>
-        `;
-
-        if (!archived.length) {
-          html += `
-            <div class="empty-state" style="padding:28px 14px;">
-              <div class="empty-icon">▤</div>
-              <p class="empty-title">${searchQuery ? 'No matching archived items' : 'Archive is empty'}</p>
-              <p class="empty-sub">Archived tasks and notes appear here for safe restore.</p>
-            </div>`;
+          mainContainer.innerHTML = renderSplitGrid(activeTasks.filter(matches), false);
+        } else if (state.activeTab === 'notes') {
+          mainContainer.innerHTML = renderSplitGrid(activeNotes.filter(matches), false);
         } else {
-          html += renderSplitGrid(archived, true);
-        }
+          const allNonDeletedTasks = state.tasks.filter(t => !t.deleted);
+          const doneCount = allNonDeletedTasks.filter(t => t.completed).length;
+          const openCount = activeTasks.filter(t => !t.completed).length;
+          const pct = allNonDeletedTasks.length ? Math.round((doneCount / allNonDeletedTasks.length) * 100) : 0;
 
-        container.innerHTML = html;
+          mainContainer.innerHTML = `
+            <div class="section-label">📊 Productivity Summary</div>
+            <div class="stats-grid">
+              <div class="stat-card"><span class="stat-val">${openCount}</span><span class="stat-label">Open Tasks</span></div>
+              <div class="stat-card"><span class="stat-val">${activeNotes.length}</span><span class="stat-label">Active Notes</span></div>
+              <div class="stat-card"><span class="stat-val">${pct}%</span><span class="stat-label">Completion Rate</span></div>
+              <div class="stat-card"><span class="stat-val">${archivedItems.length}</span><span class="stat-label">Archived Items</span></div>
+            </div>
+            <div class="section-label" style="margin-top:20px;">🗄 Archival</div>
+            ${renderSplitGrid(archivedItems.filter(matches), true)}
+          `;
+        }
       }
 
+      /* Delegate card clicks & action buttons cleanly */
+      mainContainer.addEventListener('click', e => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          const { action, type, id } = actionBtn.dataset;
+          if (action === 'pin') togglePin(e, type, id);
+          else if (action === 'complete') toggleComplete(e, id);
+          else if (action === 'archive') archiveItem(e, type, id);
+          else if (action === 'restore') restoreItem(e, type, id);
+          else if (action === 'delete') permanentDeleteItem(e, type, id);
+          return;
+        }
+        const card = e.target.closest('[data-open-id]');
+        if (card) {
+          openEditor(card.dataset.openType, card.dataset.openId);
+        }
+      });
+
       /* =====================================================================
-         8. EDITOR MODAL (Dirty-Check, Auto-Bullet, Extract Actions)
+         6. EDITOR MODAL (Auto-Expand for Notes + * Bullet Continuation)
          ===================================================================== */
       const editorModal = document.getElementById('editorModal');
       const editTitle = document.getElementById('editTitle');
       const editBody = document.getElementById('editBody');
       const editDue = document.getElementById('editDue');
       const editPriority = document.getElementById('editPriority');
-      const modalPinBtn = document.getElementById('modalPinBtn');
+      const editorPinToggleBtn = document.getElementById('editorPinToggleBtn');
+      const extractTasksBtn = document.getElementById('extractTasksBtn');
+      const editorArchiveBtn = document.getElementById('editorArchiveBtn');
+      const taskMetaRow = document.getElementById('taskMetaRow');
+
+      const editorCtx = {
+        isOpen: false,
+        type: 'task',
+        id: null,
+        pinned: false,
+        initialSnapshot: ''
+      };
 
       function getEditorSnapshot() {
         return JSON.stringify({
@@ -1992,11 +1472,10 @@
         });
       }
 
-      function updateModalPinVisual() {
-        modalPinBtn.style.color = editorCtx.pinned ? 'var(--accent)' : 'var(--text-secondary)';
-        modalPinBtn.style.background = editorCtx.pinned ? 'var(--accent-soft)' : 'var(--bg-surface-2)';
-        modalPinBtn.style.borderColor = editorCtx.pinned ? 'var(--accent)' : 'var(--border)';
-        modalPinBtn.innerHTML = editorCtx.pinned ? PIN_SVG : PIN_OUTLINE_SVG;
+      function updateEditorPinBtn() {
+        editorPinToggleBtn.textContent = editorCtx.pinned ? '📌 Pinned' : '📌 Pin';
+        editorPinToggleBtn.classList.toggle('btn-primary', editorCtx.pinned);
+        editorPinToggleBtn.classList.toggle('btn-secondary', !editorCtx.pinned);
       }
 
       function openEditor(type, id = null, presetTitle = '') {
@@ -2008,60 +1487,51 @@
         editorCtx.id = existing ? existing.id : null;
         editorCtx.pinned = existing ? Boolean(existing.pinned) : false;
 
+        // Auto-expand sheet when opening Notes for a larger typing area
+        const modalSheet = editorModal.querySelector('.modal-sheet');
+        if (modalSheet) modalSheet.classList.toggle('is-note-expanded', isNote);
+
         document.getElementById('editorModalTitle').textContent = existing
           ? (isNote ? 'Edit Note' : 'Edit Task')
           : (isNote ? 'New Note' : 'New Task');
+        document.getElementById('editBodyLabel').textContent = isNote ? 'Note (press Enter on * for bullets)' : 'Details / Notes';
 
-        document.getElementById('taskFieldsRow').style.display = isNote ? 'none' : 'grid';
-        document.getElementById('editBodyLabel').textContent = isNote ? 'Note Body' : 'Details / Notes';
-        document.getElementById('extractActionsBtn').style.display = isNote ? 'inline-flex' : 'none';
-        document.getElementById('modalArchiveBtn').style.display = existing && !existing.archived ? 'inline-flex' : 'none';
+        taskMetaRow.style.display = isNote ? 'none' : 'grid';
+        extractTasksBtn.style.display = isNote ? 'inline-flex' : 'none';
+        editorArchiveBtn.style.display = existing && !existing.archived ? 'inline-flex' : 'none';
 
         editTitle.value = existing ? existing.title : presetTitle;
         editBody.value = existing ? existing.body : '';
-        editDue.value = existing && existing.due ? existing.due : '';
-        editPriority.value = existing && existing.priority ? existing.priority : 'normal';
+        editDue.value = existing && !isNote ? existing.due : '';
+        editPriority.value = existing && !isNote ? existing.priority : 'normal';
 
-        updateModalPinVisual();
-        editorCtx.snapshot = getEditorSnapshot();
-        editorModal.classList.add('open');
-
-        setTimeout(() => {
-          if (isNote && presetTitle) editBody.focus();
-          else editTitle.focus();
-        }, 40);
+        updateEditorPinBtn();
+        editorCtx.initialSnapshot = getEditorSnapshot();
+        editorModal.classList.add('is-open');
+        setTimeout(() => (isNote && existing ? editBody : editTitle).focus(), 30);
       }
 
       function closeEditorForce() {
         editorCtx.isOpen = false;
-        editorModal.classList.remove('open');
+        editorModal.classList.remove('is-open');
       }
 
-      function requestCloseEditor() {
+      async function requestCloseEditor() {
         if (!editorCtx.isOpen) return;
-        const isDirty = getEditorSnapshot() !== editorCtx.snapshot;
-        if (!isDirty) {
-          closeEditorForce();
-          return;
+        if (getEditorSnapshot() !== editorCtx.initialSnapshot) {
+          const discard = await askConfirm('Unsaved Changes', 'Discard your unsaved edits?', 'Discard');
+          if (!discard) return;
         }
-        openConfirmModal('Save changes before closing?', () => {
-          saveEditor();
-        }, () => {
-          closeEditorForce();
-        });
+        closeEditorForce();
       }
 
       function saveEditor() {
+        const now = Date.now();
         const title = editTitle.value.trim();
         const body = editBody.value;
-        const now = Date.now();
-
-        if (!title && !body.trim()) {
-          showToast('Enter a title or content first');
-          return;
-        }
-
         const list = getCollection(editorCtx.type);
+        let savedItem = null;
+
         if (editorCtx.id) {
           const item = findItem(editorCtx.type, editorCtx.id);
           if (item) {
@@ -2073,6 +1543,7 @@
               item.priority = editPriority.value;
             }
             item.updatedAt = now;
+            savedItem = item;
           }
           showToast('Saved');
         } else {
@@ -2087,151 +1558,51 @@
             updatedAt: now
           }, editorCtx.type);
           list.unshift(newItem);
+          savedItem = newItem;
           showToast(editorCtx.type === 'note' ? 'Note created' : 'Task created');
         }
 
         saveState();
+        if (savedItem) pushItemToCloud(editorCtx.type, savedItem);
         closeEditorForce();
         render();
       }
 
-      function extractActionItemsFromNote() {
-        const lines = editBody.value.split('\n');
-        const extracted = [];
-        const now = Date.now();
+      editorPinToggleBtn.addEventListener('click', () => {
+        editorCtx.pinned = !editorCtx.pinned;
+        updateEditorPinBtn();
+      });
 
+      editorArchiveBtn.addEventListener('click', () => {
+        if (editorCtx.id) archiveItem(null, editorCtx.type, editorCtx.id);
+        closeEditorForce();
+      });
+
+      extractTasksBtn.addEventListener('click', () => {
+        const lines = editBody.value.split('\n');
+        let created = 0;
+        const now = Date.now();
         lines.forEach(line => {
-          const match = line.match(/^\s*(?:[*•-]|\[\s?\])\s+(.+)$/);
-          if (match && match[1].trim()) {
-            const parsed = parseQuickAddTask(match[1].trim());
-            extracted.push(normalizeItem({
+          const m = line.match(/^\s*\*\s*(.+)$/);
+          if (m && m[1].trim()) {
+            const task = normalizeItem({
               id: uid(),
-              title: parsed.title,
-              body: `From note: ${editTitle.value.trim() || 'Untitled Note'}`,
-              priority: parsed.priority,
-              due: parsed.due,
+              title: m[1].trim(),
+              body: editTitle.value.trim() ? `From note: ${editTitle.value.trim()}` : '',
               createdAt: now,
               updatedAt: now
-            }, 'task'));
+            }, 'task');
+            state.tasks.unshift(task);
+            pushItemToCloud('task', task);
+            created++;
           }
         });
-
-        if (!extracted.length) {
-          showToast('No bullet lines (* ) found to extract');
-          return;
-        }
-
-        state.tasks.unshift(...extracted);
-        saveState();
-        render();
-        showToast(`Extracted ${extracted.length} task${extracted.length === 1 ? '' : 's'}`);
-      }
-
-      // Confirmation modal helpers
-      const confirmModal = document.getElementById('confirmModal');
-      function openConfirmModal(message, onSave, onDiscard) {
-        document.getElementById('confirmMessage').textContent = message;
-        confirmCallback = { onSave, onDiscard };
-        confirmModal.classList.add('open');
-      }
-      function closeConfirmModal() {
-        confirmModal.classList.remove('open');
-        confirmCallback = null;
-      }
-
-      /* =====================================================================
-         9. EVENT LISTENERS & DELEGATION
-         ===================================================================== */
-      // Delegated clicks inside card grid (Strict stopPropagation safety)
-      document.getElementById('contentContainer').addEventListener('click', e => {
-        const actionEl = e.target.closest('[data-action]');
-        if (!actionEl) return;
-
-        const action = actionEl.dataset.action;
-        const type = actionEl.dataset.type;
-        const id = actionEl.dataset.id;
-
-        if (action === 'pin') return togglePin(e, type, id);
-        if (action === 'complete') return toggleComplete(e, id);
-        if (action === 'archive') return archiveItem(e, type, id);
-        if (action === 'restore') return restoreItem(e, type, id);
-        if (action === 'delete') return permanentDeleteItem(e, type, id);
-        if (action === 'edit') return openEditor(type, id);
-      });
-
-      // Tabs
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.activeTab = btn.dataset.tab;
+        if (created) {
           saveState();
           render();
-        });
-      });
-
-      // Search
-      const searchInput = document.getElementById('searchInput');
-      const searchClear = document.getElementById('searchClear');
-      searchInput.addEventListener('input', () => {
-        searchQuery = searchInput.value.trim();
-        searchClear.classList.toggle('visible', searchQuery.length > 0);
-        render();
-      });
-      searchClear.addEventListener('click', () => {
-        searchInput.value = '';
-        searchQuery = '';
-        searchClear.classList.remove('visible');
-        render();
-      });
-
-      // Quick Add Form
-      document.getElementById('quickAddForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const raw = document.getElementById('quickInput').value.trim();
-        if (state.activeTab === 'notes') {
-          document.getElementById('quickInput').value = '';
-          openEditor('note', null, raw);
-          return;
-        }
-        if (!raw) {
-          openEditor('task', null, '');
-          return;
-        }
-        const parsed = parseQuickAddTask(raw);
-        const now = Date.now();
-        state.tasks.unshift(normalizeItem({
-          id: uid(),
-          title: parsed.title,
-          priority: parsed.priority,
-          due: parsed.due,
-          createdAt: now,
-          updatedAt: now
-        }, 'task'));
-        document.getElementById('quickInput').value = '';
-        saveState();
-        render();
-        showToast('Task added');
-      });
-
-      // Expand / Collapse Width Toggle
-      document.getElementById('expandToggleBtn').addEventListener('click', () => {
-        state.expanded = !state.expanded;
-        saveState();
-        applyPreferences();
-      });
-
-      // Editor Modal buttons
-      modalPinBtn.addEventListener('click', () => {
-        editorCtx.pinned = !editorCtx.pinned;
-        updateModalPinVisual();
-      });
-      document.getElementById('modalCloseBtn').addEventListener('click', requestCloseEditor);
-      document.getElementById('modalCancelBtn').addEventListener('click', requestCloseEditor);
-      document.getElementById('modalSaveBtn').addEventListener('click', saveEditor);
-      document.getElementById('extractActionsBtn').addEventListener('click', extractActionItemsFromNote);
-      document.getElementById('modalArchiveBtn').addEventListener('click', () => {
-        if (editorCtx.id) {
-          archiveItem(null, editorCtx.type, editorCtx.id);
-          closeEditorForce();
+          showToast(`Extracted ${created} task${created > 1 ? 's' : ''}`);
+        } else {
+          showToast('No * bullet lines found');
         }
       });
 
@@ -2247,15 +1618,16 @@
           const val = editBody.value;
           const lineStart = val.lastIndexOf('\n', start - 1) + 1;
           const currentLine = val.slice(lineStart, start);
-          const bulletMatch = currentLine.match(/^(\s*\*\s+)(.*)$/);
+          const bulletMatch = currentLine.match(/^(\s*)\*(\s*)(.*)$/);
           if (bulletMatch) {
             e.preventDefault();
-            if (!bulletMatch[2].trim()) {
-              // Empty bullet -> terminate list cleanly
+            const indent = bulletMatch[1] || '';
+            const content = bulletMatch[3] || '';
+            if (!content.trim()) {
               editBody.value = val.slice(0, lineStart) + val.slice(start);
               editBody.selectionStart = editBody.selectionEnd = lineStart;
             } else {
-              const insert = `\n${bulletMatch[1]}`;
+              const insert = `\n${indent}* `;
               editBody.value = val.slice(0, start) + insert + val.slice(editBody.selectionEnd);
               editBody.selectionStart = editBody.selectionEnd = start + insert.length;
             }
@@ -2263,99 +1635,186 @@
         }
       });
 
-      // Global keyboard shortcuts (Esc to close)
+      document.getElementById('editorSaveBtn').addEventListener('click', saveEditor);
+      document.getElementById('editorCloseBtn').addEventListener('click', requestCloseEditor);
+      document.getElementById('editorCancelBtn').addEventListener('click', requestCloseEditor);
+
       document.addEventListener('keydown', e => {
         if (e.key === 'Escape') {
-          if (confirmModal.classList.contains('open')) {
-            closeConfirmModal();
-          } else if (document.getElementById('settingsModal').classList.contains('open')) {
-            document.getElementById('settingsModal').classList.remove('open');
+          if (confirmModal.classList.contains('is-open')) {
+            document.getElementById('confirmCancelBtn').click();
           } else if (editorCtx.isOpen) {
             requestCloseEditor();
+          } else if (settingsModal.classList.contains('is-open')) {
+            settingsModal.classList.remove('is-open');
           }
         }
       });
 
-      // Confirm Modal buttons
-      document.getElementById('confirmStayBtn').addEventListener('click', closeConfirmModal);
-      document.getElementById('confirmDiscardBtn').addEventListener('click', () => {
-        const fn = confirmCallback && confirmCallback.onDiscard;
-        closeConfirmModal();
-        if (fn) fn();
-      });
-      document.getElementById('confirmSaveBtn').addEventListener('click', () => {
-        const fn = confirmCallback && confirmCallback.onSave;
-        closeConfirmModal();
-        if (fn) fn();
-      });
-
-      // Settings Modal
-      const settingsModal = document.getElementById('settingsModal');
-      document.getElementById('settingsBtn').addEventListener('click', () => settingsModal.classList.add('open'));
-      document.getElementById('settingsCloseBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
-      document.getElementById('settingsDoneBtn').addEventListener('click', () => settingsModal.classList.remove('open'));
-
-      document.querySelectorAll('[data-theme-choice]').forEach(btn => {
+      /* =====================================================================
+         7. NAVIGATION, QUICK ADD, SETTINGS, EMAIL SYNC & BACKUP
+         ===================================================================== */
+      document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          state.theme = btn.dataset.themeChoice;
+          state.activeTab = btn.dataset.tab;
           saveState();
-          applyPreferences();
+          render();
         });
       });
 
-      document.querySelectorAll('[data-accent-choice]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.accent = btn.dataset.accentChoice;
-          saveState();
-          applyPreferences();
-        });
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        render();
       });
 
-      // JSON Export / Import
-      document.getElementById('exportJsonBtn').addEventListener('click', () => {
-        try {
-          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `jm_assistant_backup_${getLocalDateISO(0)}.json`;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-          showToast('Backup exported');
-        } catch (err) {
-          console.error(err);
-          showToast('Export failed');
+      document.getElementById('quickAddForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('quickAddInput');
+        const raw = input.value.trim();
+        if (!raw) {
+          openEditor(state.activeTab === 'notes' ? 'note' : 'task');
+          return;
+        }
+        const now = Date.now();
+        if (state.activeTab === 'notes') {
+          const note = normalizeItem({ id: uid(), title: raw, createdAt: now, updatedAt: now }, 'note');
+          state.notes.unshift(note);
+          saveState();
+          pushItemToCloud('note', note);
+          input.value = '';
+          render();
+          openEditor('note', note.id);
+        } else {
+          const isHigh = /!high\b/i.test(raw);
+          const cleanTitle = raw.replace(/!high\b/gi, '').trim() || raw;
+          const task = normalizeItem({
+            id: uid(),
+            title: cleanTitle,
+            priority: isHigh ? 'high' : 'normal',
+            createdAt: now,
+            updatedAt: now
+          }, 'task');
+          state.tasks.unshift(task);
+          saveState();
+          pushItemToCloud('task', task);
+          input.value = '';
+          render();
+          showToast('Task added');
         }
       });
 
-      const importFileInput = document.getElementById('importFileInput');
-      document.getElementById('importJsonBtn').addEventListener('click', () => importFileInput.click());
-      importFileInput.addEventListener('change', e => {
-        const file = e.target.files && e.target.files[0];
+      document.getElementById('expandToggleBtn').addEventListener('click', () => {
+        state.prefs.expanded = !state.prefs.expanded;
+        saveState();
+        applyPreferences();
+      });
+
+      const settingsModal = document.getElementById('settingsModal');
+      document.getElementById('settingsOpenBtn').addEventListener('click', () => settingsModal.classList.add('is-open'));
+      document.getElementById('settingsCloseBtn').addEventListener('click', () => settingsModal.classList.remove('is-open'));
+
+      document.querySelectorAll('#themeRow .chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.prefs.theme = btn.dataset.themeVal;
+          saveState();
+          applyPreferences();
+        });
+      });
+
+      document.querySelectorAll('#accentRow .swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          state.prefs.accent = sw.dataset.accentVal;
+          saveState();
+          applyPreferences();
+        });
+      });
+
+      // Email Sync Buttons
+      document.getElementById('emailSignInBtn').addEventListener('click', async () => {
+        const email = document.getElementById('syncEmailInput').value.trim();
+        const password = document.getElementById('syncPasswordInput').value;
+        if (!email || !password) {
+          showToast('Enter both email and password');
+          return;
+        }
+        if (!cloudSync.auth) {
+          showToast('Add Firebase config to enable live email sync');
+          updateSyncUI('Firebase is not initialized on this page yet. Use JSON Backup or attach your Firebase config.');
+          return;
+        }
+        try {
+          await cloudSync.auth.signInWithEmailAndPassword(email, password);
+          await pushAllToCloud();
+        } catch (err) {
+          showToast(err.message || 'Sign in failed');
+        }
+      });
+
+      document.getElementById('emailSignUpBtn').addEventListener('click', async () => {
+        const email = document.getElementById('syncEmailInput').value.trim();
+        const password = document.getElementById('syncPasswordInput').value;
+        if (!email || password.length < 6) {
+          showToast('Enter a valid email and 6+ character password');
+          return;
+        }
+        if (!cloudSync.auth) {
+          showToast('Add Firebase config to enable live email sync');
+          updateSyncUI('Firebase is not initialized on this page yet. Use JSON Backup or attach your Firebase config.');
+          return;
+        }
+        try {
+          await cloudSync.auth.createUserWithEmailAndPassword(email, password);
+          await pushAllToCloud();
+        } catch (err) {
+          showToast(err.message || 'Account creation failed');
+        }
+      });
+
+      document.getElementById('manualSyncBtn').addEventListener('click', () => pushAllToCloud());
+
+      document.getElementById('emailSignOutBtn').addEventListener('click', async () => {
+        if (cloudSync.auth) {
+          await cloudSync.auth.signOut();
+          showToast('Signed out');
+        }
+      });
+
+      // JSON Export & Import
+      document.getElementById('exportJsonBtn').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `fieldpulse_backup_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Backup exported');
+      });
+
+      document.getElementById('importJsonInput').addEventListener('change', e => {
+        const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
           try {
             const parsed = JSON.parse(String(reader.result));
-            if (Array.isArray(parsed.tasks)) state.tasks = parsed.tasks.map(t => normalizeItem(t, 'task'));
-            if (Array.isArray(parsed.notes)) state.notes = parsed.notes.map(n => normalizeItem(n, 'note'));
+            const tRes = mergeItemsById(state.tasks, parsed.tasks || [], 'task');
+            const nRes = mergeItemsById(state.notes, parsed.notes || [], 'note');
+            state.tasks = tRes.list;
+            state.notes = nRes.list;
             saveState();
             render();
-            showToast('Backup restored');
-            settingsModal.classList.remove('open');
-          } catch (err) {
-            console.error(err);
+            showToast(`Imported (${tRes.added} tasks, ${nRes.added} notes)`);
+          } catch (_) {
             showToast('Invalid JSON backup file');
-          } finally {
-            importFileInput.value = '';
           }
         };
         reader.readAsText(file);
+        e.target.value = '';
       });
 
       // Initial Boot
+      initCloudBridge();
       applyPreferences();
       render();
     })();
