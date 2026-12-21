@@ -485,7 +485,7 @@
         </button>
 
         <!-- Expand / Collapse Viewport -->
-        <button id="expandViewportBtn" class="btn-icon hidden sm:inline-flex" title="Toggle Full Desktop Width" aria-label="Toggle Width">
+        <button id="expandViewportBtn" class="btn-icon" title="Switch to Web View" aria-label="Switch to Web View">
           <svg id="expandIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
         </button>
       </div>
@@ -1266,227 +1266,18 @@
       document.body.setAttribute('data-theme', appState.settings.theme || 'indigo');
       document.body.setAttribute('data-surface', appState.settings.surface || 'light');
       const shell = document.getElementById('appShell');
-      if (shell) shell.classList.toggle('expanded', Boolean(appState.settings.expanded));
-    }
-
-    // =====================================================================
-    // SECTION 7: Rich Inputs (Photo, Ink Canvas, Voice Memo, Dictation)
-    // =====================================================================
-    function compressImageFile(file, maxDim = 900, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Could not read file'));
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Invalid image file'));
-          img.onload = () => {
-            let { width, height } = img;
-            if (width > maxDim || height > maxDim) {
-              const ratio = Math.min(maxDim / width, maxDim / height);
-              width = Math.round(width * ratio);
-              height = Math.round(height * ratio);
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, width, height);
-            resolve({
-              id: uid('att'),
-              type: 'image',
-              name: file.name || 'photo.jpg',
-              dataUrl: canvas.toDataURL('image/jpeg', quality)
-            });
-          };
-          img.src = e.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function openInkCanvasModal(onSave) {
-      let strokeColor = '#0f172a';
-      let isDrawing = false;
-
-      openCustomModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-base">Ink / Scribble Pad</h3>
-          <button id="inkCloseBtn" class="btn-icon" aria-label="Close">✕</button>
-        </div>
-        <div class="flex items-center gap-2 mb-2.5">
-          ${['#0f172a', '#4f46e5', '#e11d48', '#059669', '#d97706'].map(c =>
-            `<button type="button" class="ink-color-btn w-7 h-7 rounded-full border-2 border-white shadow" data-color="${c}" style="background:${c};"></button>`
-          ).join('')}
-          <button id="inkClearBtn" type="button" class="btn-ghost ml-auto text-xs">Clear</button>
-        </div>
-        <canvas id="inkCanvas"></canvas>
-        <div class="flex justify-end gap-2 mt-3">
-          <button id="inkCancelBtn" type="button" class="btn-ghost">Cancel</button>
-          <button id="inkSaveBtn" type="button" class="btn-primary">Save Drawing</button>
-        </div>
-      `);
-
-      const canvas = document.getElementById('inkCanvas');
-      const rect = canvas.getBoundingClientRect();
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = Math.max(300, Math.floor(rect.width * dpr));
-      canvas.height = Math.max(180, Math.floor(rect.height * dpr));
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, rect.width, rect.height);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.lineWidth = 2.6;
-      ctx.strokeStyle = strokeColor;
-
-      const getPos = (e) => {
-        const r = canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
-      };
-
-      canvas.addEventListener('pointerdown', (e) => {
-        isDrawing = true;
-        canvas.setPointerCapture(e.pointerId);
-        const { x, y } = getPos(e);
-        ctx.beginPath();
-        ctx.moveTo(x, y);
-      });
-      canvas.addEventListener('pointermove', (e) => {
-        if (!isDrawing) return;
-        const { x, y } = getPos(e);
-        ctx.strokeStyle = strokeColor;
-        ctx.lineTo(x, y);
-        ctx.stroke();
-      });
-      const stopDraw = () => { isDrawing = false; ctx.closePath(); };
-      canvas.addEventListener('pointerup', stopDraw);
-      canvas.addEventListener('pointercancel', stopDraw);
-
-      document.querySelectorAll('.ink-color-btn').forEach(btn => {
-        btn.addEventListener('click', () => { strokeColor = btn.dataset.color; });
-      });
-      document.getElementById('inkClearBtn').addEventListener('click', () => {
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, rect.width, rect.height);
-      });
-      const close = () => closeModal(true);
-      document.getElementById('inkCloseBtn').addEventListener('click', close);
-      document.getElementById('inkCancelBtn').addEventListener('click', close);
-      document.getElementById('inkSaveBtn').addEventListener('click', () => {
-        const dataUrl = canvas.toDataURL('image/png');
-        closeModal(true);
-        if (typeof onSave === 'function') {
-          onSave({ id: uid('att'), type: 'image', name: 'ink-sketch.png', dataUrl });
-        }
-      });
-    }
-
-    async function openVoiceMemoModal(onSave) {
-      const supported = Boolean(navigator.mediaDevices && window.MediaRecorder);
-      if (!supported) {
-        showToast('Voice Memo is unavailable on this browser (try Safari iOS 14.3+ or Chrome).', 'error', 4000);
-        return;
+      const isExpanded = Boolean(appState.settings.expanded);
+      if (shell) shell.classList.toggle('expanded', isExpanded);
+      const expandBtn = document.getElementById('expandViewportBtn');
+      const expandIcon = document.getElementById('expandIcon');
+      if (expandBtn) {
+        expandBtn.title = isExpanded ? 'Switch to Mobile View' : 'Switch to Web View';
+        expandBtn.setAttribute('aria-label', expandBtn.title);
       }
-
-      openCustomModal(`
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-base">Voice Memo Recorder</h3>
-          <button id="vmCloseBtn" class="btn-icon" aria-label="Close">✕</button>
-        </div>
-        <div id="vmStatus" class="p-4 rounded-xl text-center text-sm mb-3" style="background: var(--bg-elevated); border: 1px solid var(--border);">
-          Ready to record audio memo
-        </div>
-        <div class="flex items-center justify-center gap-3">
-          <button id="vmStartBtn" type="button" class="btn-primary">Start Recording</button>
-          <button id="vmStopBtn" type="button" class="btn-ghost hidden">Stop &amp; Save</button>
-        </div>
-      `);
-
-      const statusEl = document.getElementById('vmStatus');
-      const startBtn = document.getElementById('vmStartBtn');
-      const stopBtn = document.getElementById('vmStopBtn');
-      let stream = null;
-
-      const cleanup = () => {
-        if (stream) stream.getTracks().forEach(t => t.stop());
-        mediaRecorder = null;
-        recordedChunks = [];
-      };
-
-      document.getElementById('vmCloseBtn').addEventListener('click', () => { cleanup(); closeModal(true); });
-
-      startBtn.addEventListener('click', async () => {
-        try {
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          recordedChunks = [];
-          mediaRecorder = new MediaRecorder(stream);
-          mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
-          mediaRecorder.onstop = () => {
-            const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
-            const reader = new FileReader();
-            reader.onloadend = () => {
-              cleanup();
-              closeModal(true);
-              if (typeof onSave === 'function') {
-                onSave({ id: uid('att'), type: 'audio', name: 'voice-memo.webm', dataUrl: reader.result });
-              }
-            };
-            reader.readAsDataURL(blob);
-          };
-          mediaRecorder.start();
-          startBtn.classList.add('hidden');
-          stopBtn.classList.remove('hidden');
-          statusEl.innerHTML = `<span class="inline-flex items-center gap-2"><span class="recording-dot"></span> Recording…</span>`;
-        } catch (err) {
-          showToast('Microphone access denied or unavailable', 'error');
-          cleanup();
-        }
-      });
-
-      stopBtn.addEventListener('click', () => {
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-          mediaRecorder.stop();
-        }
-      });
-    }
-
-    function toggleDictation(targetInputEl, triggerBtn) {
-      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRec) {
-        showToast('Voice dictation is not supported in this browser.', 'error');
-        return;
-      }
-      if (isDictating && speechRecognition) {
-        speechRecognition.stop();
-        return;
-      }
-      try {
-        speechRecognition = new SpeechRec();
-        speechRecognition.lang = 'en-US';
-        speechRecognition.interimResults = false;
-        speechRecognition.maxAlternatives = 1;
-        isDictating = true;
-        if (triggerBtn) triggerBtn.style.color = '#ef4444';
-        showToast('Listening… speak now', 'info');
-
-        speechRecognition.onresult = (event) => {
-          const transcript = event.results[0][0].transcript;
-          if (targetInputEl) {
-            const sep = targetInputEl.value && !targetInputEl.value.endsWith(' ') ? ' ' : '';
-            targetInputEl.value += sep + transcript;
-            targetInputEl.dispatchEvent(new Event('input', { bubbles: true }));
-          }
-        };
-        speechRecognition.onerror = () => showToast('Dictation error occurred', 'error');
-        speechRecognition.onend = () => {
-          isDictating = false;
-          if (triggerBtn) triggerBtn.style.color = 'var(--text-muted)';
-        };
-        speechRecognition.start();
-      } catch (err) {
-        isDictating = false;
-        showToast('Could not start voice dictation', 'error');
+      if (expandIcon) {
+        expandIcon.innerHTML = isExpanded
+          ? '<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>'
+          : '<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>';
       }
     }
 
@@ -1567,7 +1358,7 @@
     }
 
     function renderTasks() {
-      const active = appState.tasks.filter(t => !t.archived);
+      const active = appState.tasks.filter(t => t && !t.archived);
       const pinned = active.filter(t => t.pinned);
       const others = active.filter(t => !t.pinned);
 
@@ -1630,10 +1421,14 @@
         btn.addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          const task = appState.tasks.find(t => t.id === btn.dataset.archiveTask);
+          const taskId = btn.dataset.archiveTask;
+          const task = appState.tasks.find(t => t.id === taskId);
           if (!task) return;
           task.archived = true;
+          task.pinned = false;
           task.updatedAt = Date.now();
+          const cardEl = btn.closest('[data-task-card]');
+          if (cardEl) cardEl.remove();
           saveState();
           renderAll();
           showToast('Task archived', 'info');
