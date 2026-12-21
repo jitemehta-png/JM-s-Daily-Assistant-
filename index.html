@@ -523,7 +523,8 @@
         <div id="quickParsePreview" class="text-xs flex items-center gap-1.5 min-h-[22px]">
           <span style="color: var(--text-muted);">Try: today, tomorrow, next monday, at 5pm, in 2h</span>
         </div>
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1 flex-wrap">
+          <input id="quickDateInput" type="datetime-local" class="input-base px-2 py-1 text-[11px]" style="width: auto; max-width: 170px;" title="Schedule / Calendar" aria-label="Schedule date and time" />
           <button id="quickPhotoBtn" class="btn-ghost px-2 py-1 text-[11px]" title="Attach Photo">Photo</button>
           <button id="quickInkBtn" class="btn-ghost px-2 py-1 text-[11px]" title="Draw Ink Note">Ink</button>
           <button id="quickVoiceBtn" class="btn-ghost px-2 py-1 text-[11px]" title="Record Voice Memo">Voice</button>
@@ -546,7 +547,6 @@
         <div id="othersSection">
           <div class="flex items-center justify-between mb-2">
             <h2 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Others</h2>
-            <button id="newTaskModalBtn" class="text-xs font-semibold" style="color: var(--accent);">+ Detailed Task</button>
           </div>
           <div id="otherTasksGrid" class="task-grid"></div>
         </div>
@@ -1404,11 +1404,15 @@
           e.stopPropagation();
           const task = appState.tasks.find(t => t.id === btn.dataset.toggleComplete);
           if (!task) return;
-          task.completed = !task.completed;
+          task.completed = true;
+          task.archived = true;
+          task.pinned = false;
           task.updatedAt = Date.now();
+          const cardEl = btn.closest('[data-task-card]');
+          if (cardEl) cardEl.remove();
           saveState();
           renderAll();
-          showToast(task.completed ? 'Task completed' : 'Task reopened', 'success');
+          showToast('Task completed & moved to Archive', 'success');
         });
       });
 
@@ -2259,27 +2263,46 @@
 
       // Quick-Add Bar with live natural-language preview
       const quickInput = document.getElementById('quickAddInput');
+      const quickDateInput = document.getElementById('quickDateInput');
       const quickPreview = document.getElementById('quickParsePreview');
 
       quickInput.addEventListener('input', () => {
         const parsed = parseNaturalDateTime(quickInput.value);
-        if (parsed.dueLabel) {
+        if (quickDateInput && quickDateInput.value) {
+          const dt = new Date(quickDateInput.value);
+          quickPreview.innerHTML = `<span class="badge-pill">📅 ${escapeHTML(formatDateLabel(dt))}</span> <span style="color: var(--text-muted);">Title: ${escapeHTML(parsed.cleanTitle || quickInput.value)}</span>`;
+        } else if (parsed.dueLabel) {
           quickPreview.innerHTML = `<span class="badge-pill">📅 ${escapeHTML(parsed.dueLabel)}</span> <span style="color: var(--text-muted);">Title: ${escapeHTML(parsed.cleanTitle)}</span>`;
         } else {
           quickPreview.innerHTML = `<span style="color: var(--text-muted);">Try: today, tomorrow, next monday, at 5pm, in 2h</span>`;
         }
       });
 
+      if (quickDateInput) {
+        quickDateInput.addEventListener('change', () => {
+          quickInput.dispatchEvent(new Event('input'));
+        });
+      }
+
       const submitQuickAdd = () => {
         const raw = quickInput.value.trim();
         if (!raw) return;
         const parsed = parseNaturalDateTime(raw);
+        let dueISO = parsed.dueISO;
+        let dueLabel = parsed.dueLabel;
+        if (quickDateInput && quickDateInput.value) {
+          const picked = new Date(quickDateInput.value);
+          if (!Number.isNaN(picked.getTime())) {
+            dueISO = picked.toISOString();
+            dueLabel = formatDateLabel(picked);
+          }
+        }
         appState.tasks.unshift({
           id: uid('t'),
           title: parsed.cleanTitle,
           description: '',
-          dueISO: parsed.dueISO,
-          dueLabel: parsed.dueLabel,
+          dueISO,
+          dueLabel,
           pinned: false,
           completed: false,
           archived: false,
@@ -2288,6 +2311,7 @@
           updatedAt: Date.now()
         });
         quickInput.value = '';
+        if (quickDateInput) quickDateInput.value = '';
         quickInput.dispatchEvent(new Event('input'));
         saveState();
         renderAll();
@@ -2398,9 +2422,9 @@
         };
         reader.readAsText(file);
       });
-
-      // Buttons to create detailed task / note
-      document.getElementById('newTaskModalBtn').addEventListener('click', () => openTaskModal(null));
+      // Buttons to create note (detailed task button removed)
+      const newTaskModalBtn = document.getElementById('newTaskModalBtn');
+      if (newTaskModalBtn) newTaskModalBtn.addEventListener('click', () => openTaskModal(null));
       document.getElementById('newNoteBtn').addEventListener('click', () => {
         appState.notes.unshift({
           id: uid('n'),
