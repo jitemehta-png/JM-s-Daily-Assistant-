@@ -2276,6 +2276,17 @@
       /* =====================================================================
          === SECTION 9: GOOGLE SIGN-IN (EMAIL SYNC) & FIRESTORE HOOKS ===
          ===================================================================== */
+
+      window.FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "jm-s-personal-assistant.firebaseapp.com",
+      projectId: "jm-s-personal-assistant",
+      storageBucket: "jm-s-personal-assistant.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+       };
+
+      
       window.mergeRemoteItem = function (local, remote, type) {
         if (!local) return normalizeItem(remote, type);
         if (!remote) return normalizeItem(local, type);
