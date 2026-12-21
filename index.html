@@ -363,6 +363,30 @@
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
     @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes reportHighlightPulse {
+      0%   { box-shadow: 0 0 0 0 var(--accent-ring); border-color: var(--accent); background: var(--accent-soft); }
+      50%  { box-shadow: 0 0 0 6px transparent; border-color: var(--accent); background: var(--accent-soft); }
+      100% { box-shadow: var(--shadow-card); border-color: var(--border); background: var(--bg-surface); }
+    }
+    .report-stat-btn {
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+    }
+    .report-stat-btn:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-ring);
+      transform: translateY(-1px);
+    }
+    .report-stat-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 0 0 2px var(--accent-ring);
+    }
+    .report-highlight {
+      animation: reportHighlightPulse 1.8s ease-out 2;
+    }
     .recording-dot {
       width: 10px;
       height: 10px;
@@ -664,6 +688,8 @@
     let appState = structuredClone(DEFAULT_STATE);
     let activeTab = 'tasks';
     let currentModalState = null; // { type, id, initialSnapshot, dirty, attachments }
+    let activeReportMetric = null; // 'active' | 'pinned' | 'completed' | 'archived' | 'notes' | 'rate'
+    let highlightedReportTaskId = null;
     let photoUploadTarget = 'modal'; // 'modal' | 'quick'
     let mediaRecorder = null;
     let recordedChunks = [];
@@ -1527,9 +1553,14 @@
               ${task.dueLabel ? `<span class="badge-pill">⏰ ${escapeHTML(task.dueLabel)}</span>` : ''}
               ${attCount > 0 ? `<span class="text-[11px] px-2 py-0.5 rounded-full" style="background: var(--bg-elevated); color: var(--text-secondary);">📎 ${attCount}</span>` : ''}
             </div>
-            <button type="button" class="text-[11px] font-medium px-2 py-0.5 rounded-md hover:opacity-80" data-archive-task="${escapeHTML(task.id)}" style="color: var(--text-muted);">
-              Archive
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" class="text-[11px] font-medium px-2 py-0.5 rounded-md hover:opacity-80" data-view-in-reports="${escapeHTML(task.id)}" style="color: var(--accent);">
+                View in Reports
+              </button>
+              <button type="button" class="text-[11px] font-medium px-2 py-0.5 rounded-md hover:opacity-80" data-archive-task="${escapeHTML(task.id)}" style="color: var(--text-muted);">
+                Archive
+              </button>
+            </div>
           </div>
         </article>
       `;
@@ -1609,6 +1640,14 @@
         });
       });
 
+      document.querySelectorAll('[data-view-in-reports]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          viewTaskInReports(btn.dataset.viewInReports);
+        });
+      });
+
       document.querySelectorAll('[data-task-card]').forEach(card => {
         card.addEventListener('click', () => {
           openTaskModal(card.dataset.taskCard);
@@ -1616,9 +1655,52 @@
       });
     }
 
+    function switchTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+      document.getElementById('viewTasks').classList.toggle('hidden', tabName !== 'tasks');
+      document.getElementById('viewNotes').classList.toggle('hidden', tabName !== 'notes');
+      document.getElementById('viewReports').classList.toggle('hidden', tabName !== 'reports');
+      const quickAddSec = document.getElementById('quickAddSection');
+      if (quickAddSec) quickAddSec.classList.toggle('hidden', tabName === 'notes');
+      if (tabName === 'notes') {
+        document.querySelectorAll('[data-note-body]').forEach(autoExpandTextarea);
+      }
+    }
+
+    function viewTaskInReports(taskId) {
+      const task = appState.tasks.find(t => t.id === taskId);
+      if (!task) return;
+
+      if (task.archived) activeReportMetric = 'archived';
+      else if (task.completed) activeReportMetric = 'completed';
+      else if (task.pinned) activeReportMetric = 'pinned';
+      else activeReportMetric = 'active';
+
+      highlightedReportTaskId = task.id;
+      if (currentModalState) closeModal(true);
+      switchTab('reports');
+      renderReportsAndArchive();
+
+      requestAnimationFrame(() => {
+        const el = document.querySelector(`[data-report-item="${CSS.escape(task.id)}"]`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+
+      setTimeout(() => {
+        if (highlightedReportTaskId === task.id) {
+          highlightedReportTaskId = null;
+          document.querySelectorAll('.report-highlight').forEach(node => node.classList.remove('report-highlight'));
+        }
+      }, 3600);
+    }
+
     function renderNotes() {
       const grid = document.getElementById('notesGrid');
-      const activeNotes = appState.notes.filter(n => !n.archived);
+      // Strictly render notes only (never tasks)
+      const activeNotes = appState.notes.filter(n => n && !n.archived && !('completed' in n) && !('dueISO' in n));
 
       if (activeNotes.length === 0) {
         grid.innerHTML = `<div class="surface-card p-6 text-center text-sm" style="color: var(--text-muted);">No notes yet. Click "+ New Note" to create one.</div>`;
@@ -1761,27 +1843,87 @@
       const archCountLabel = document.getElementById('archivedCountLabel');
 
       const activeTasks = appState.tasks.filter(t => !t.archived);
-      const pinnedCount = activeTasks.filter(t => t.pinned).length;
-      const completedCount = activeTasks.filter(t => t.completed).length;
+      const pinnedTasks = activeTasks.filter(t => t.pinned);
+      const completedTasks = activeTasks.filter(t => t.completed);
       const archivedTasks = appState.tasks.filter(t => t.archived);
       const archivedNotes = appState.notes.filter(n => n.archived);
-      const activeNotesCount = appState.notes.filter(n => !n.archived).length;
-      const completionRate = activeTasks.length ? Math.round((completedCount / activeTasks.length) * 100) : 0;
+      const activeNotes = appState.notes.filter(n => !n.archived);
+      const completionRate = activeTasks.length ? Math.round((completedTasks.length / activeTasks.length) * 100) : 0;
+
+      const metricDefs = [
+        { id: 'active',    label: 'Active Tasks', value: activeTasks.length },
+        { id: 'pinned',    label: 'Pinned',       value: pinnedTasks.length },
+        { id: 'completed', label: 'Completed',    value: completedTasks.length },
+        { id: 'archived',  label: 'Archived',     value: archivedTasks.length + archivedNotes.length },
+        { id: 'notes',     label: 'Notes',        value: activeNotes.length },
+        { id: 'rate',      label: 'Rate',         value: completionRate + '%' }
+      ];
+
+      let drillDownHTML = '';
+      if (activeReportMetric) {
+        let heading = '';
+        let listItems = [];
+        if (activeReportMetric === 'active') {
+          heading = 'Active Tasks';
+          listItems = activeTasks;
+        } else if (activeReportMetric === 'pinned') {
+          heading = 'Pinned Tasks';
+          listItems = pinnedTasks;
+        } else if (activeReportMetric === 'completed' || activeReportMetric === 'rate') {
+          heading = activeReportMetric === 'rate' ? 'Completed Tasks (Completion Rate)' : 'Completed Tasks';
+          listItems = completedTasks;
+        } else if (activeReportMetric === 'archived') {
+          heading = 'Archived Tasks & Notes';
+          listItems = archivedTasks;
+        } else if (activeReportMetric === 'notes') {
+          heading = 'Active Notes';
+          listItems = activeNotes;
+        }
+
+        const isNotesMetric = activeReportMetric === 'notes';
+        drillDownHTML = `
+          <div class="surface-card p-3.5 mt-3" id="reportDrillDownPanel">
+            <div class="flex items-center justify-between mb-2.5">
+              <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">${escapeHTML(heading)} (${listItems.length})</h3>
+              <button type="button" id="closeReportDrillDown" class="text-[11px] font-semibold px-2 py-0.5 rounded-md" style="background: var(--bg-elevated); color: var(--text-secondary);">Close</button>
+            </div>
+            ${listItems.length === 0 ? `
+              <p class="text-xs py-2" style="color: var(--text-muted);">No items in this category.</p>
+            ` : `
+              <div class="space-y-2">
+                ${listItems.map(item => {
+                  const isHighlighted = highlightedReportTaskId === item.id;
+                  return isNotesMetric ? `
+                    <button type="button" class="w-full text-left surface-card p-2.5 flex items-center justify-between gap-2 hover:opacity-90 ${isHighlighted ? 'report-highlight' : ''}" data-open-report-note="${escapeHTML(item.id)}">
+                      <span class="text-sm font-semibold truncate">${escapeHTML(item.title || 'Untitled Note')}</span>
+                      <span class="text-[11px] shrink-0" style="color: var(--accent);">Open →</span>
+                    </button>
+                  ` : `
+                    <button type="button" class="w-full text-left surface-card p-2.5 flex items-center justify-between gap-2 hover:opacity-90 ${isHighlighted ? 'report-highlight' : ''}" data-report-item="${escapeHTML(item.id)}" data-open-report-task="${escapeHTML(item.id)}">
+                      <div class="min-w-0">
+                        <div class="text-sm font-semibold truncate ${item.completed ? 'line-through opacity-60' : ''}">${escapeHTML(item.title)}</div>
+                        ${item.dueLabel ? `<div class="text-[11px] mt-0.5" style="color: var(--text-muted);">⏰ ${escapeHTML(item.dueLabel)}</div>` : ''}
+                      </div>
+                      <span class="text-[11px] font-semibold shrink-0" style="color: var(--accent);">Open →</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      }
 
       statsEl.innerHTML = `
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-3">
-          ${[
-            ['Active Tasks', activeTasks.length],
-            ['Pinned', pinnedCount],
-            ['Completed', completedCount],
-            ['Archived', archivedTasks.length + archivedNotes.length],
-            ['Notes', activeNotesCount],
-            ['Rate', completionRate + '%']
-          ].map(([label, value]) => `
-            <div class="surface-card p-3">
-              <div class="text-[11px] font-medium" style="color: var(--text-muted);">${label}</div>
-              <div class="text-xl font-extrabold mt-0.5">${value}</div>
-            </div>
+          ${metricDefs.map(m => `
+            <button type="button" class="surface-card report-stat-btn p-3 ${activeReportMetric === m.id ? 'active' : ''}" data-report-metric="${m.id}">
+              <div class="text-[11px] font-medium flex items-center justify-between" style="color: var(--text-muted);">
+                <span>${m.label}</span>
+                <span class="text-[10px]" style="color: var(--accent);">View</span>
+              </div>
+              <div class="text-xl font-extrabold mt-0.5 underline decoration-dotted underline-offset-4" style="text-decoration-color: var(--border-strong);">${m.value}</div>
+            </button>
           `).join('')}
         </div>
         <div class="surface-card p-3.5">
@@ -1793,7 +1935,38 @@
             <div class="h-full rounded-full transition-all duration-300" style="width:${completionRate}%; background: var(--accent);"></div>
           </div>
         </div>
+        ${drillDownHTML}
       `;
+
+      statsEl.querySelectorAll('[data-report-metric]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const m = btn.dataset.reportMetric;
+          activeReportMetric = activeReportMetric === m ? null : m;
+          highlightedReportTaskId = null;
+          renderReportsAndArchive();
+        });
+      });
+
+      const closeDrill = statsEl.querySelector('#closeReportDrillDown');
+      if (closeDrill) {
+        closeDrill.addEventListener('click', () => {
+          activeReportMetric = null;
+          highlightedReportTaskId = null;
+          renderReportsAndArchive();
+        });
+      }
+
+      statsEl.querySelectorAll('[data-open-report-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openTaskModal(btn.dataset.openReportTask);
+        });
+      });
+
+      statsEl.querySelectorAll('[data-open-report-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          openNoteModal(btn.dataset.openReportNote);
+        });
+      });
 
       const totalArchived = archivedTasks.length + archivedNotes.length;
       archCountLabel.textContent = `${totalArchived} item${totalArchived === 1 ? '' : 's'}`;
@@ -1804,8 +1977,10 @@
       }
 
       const itemsHTML = [
-        ...archivedTasks.map(t => `
-          <div class="surface-card p-3 flex items-center justify-between gap-3">
+        ...archivedTasks.map(t => {
+          const isHighlighted = highlightedReportTaskId === t.id;
+          return `
+          <div class="surface-card p-3 flex items-center justify-between gap-3 ${isHighlighted ? 'report-highlight' : ''}" data-report-item="${escapeHTML(t.id)}">
             <div class="min-w-0">
               <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded" style="background: var(--accent-soft); color: var(--accent-text);">Task</span>
               <div class="text-sm font-semibold truncate mt-1">${escapeHTML(t.title)}</div>
@@ -1815,7 +1990,8 @@
               <button class="btn-ghost text-xs px-2.5 py-1" style="color: var(--danger);" data-delete-task="${escapeHTML(t.id)}">Delete</button>
             </div>
           </div>
-        `),
+        `;
+        }),
         ...archivedNotes.map(n => `
           <div class="surface-card p-3 flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -1832,56 +2008,69 @@
 
       archEl.innerHTML = itemsHTML.join('');
 
-      archEl.querySelectorAll('[data-restore-task]').forEach(b => b.addEventListener('click', () => {
-        const t = appState.tasks.find(x => x.id === b.dataset.restoreTask);
-        if (t) { t.archived = false; saveState(); renderAll(); showToast('Task restored', 'success'); }
-      }));
-      archEl.querySelectorAll('[data-delete-task]').forEach(b => b.addEventListener('click', () => {
-        appState.tasks = appState.tasks.filter(x => x.id !== b.dataset.deleteTask);
-        saveState(); renderAll(); showToast('Task permanently deleted', 'info');
-      }));
-      archEl.querySelectorAll('[data-restore-note]').forEach(b => b.addEventListener('click', () => {
-        const n = appState.notes.find(x => x.id === b.dataset.restoreNote);
-        if (n) { n.archived = false; saveState(); renderAll(); showToast('Note restored', 'success'); }
-      }));
-      archEl.querySelectorAll('[data-delete-note]').forEach(b => b.addEventListener('click', () => {
-        appState.notes = appState.notes.filter(x => x.id !== b.dataset.deleteNote);
-        saveState(); renderAll(); showToast('Note permanently deleted', 'info');
-      }));
-    }
+      archEl.querySelectorAll('[data-restore-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = appState.tasks.find(x => x.id === btn.dataset.restoreTask);
+          if (!t) return;
+          t.archived = false;
+          t.updatedAt = Date.now();
+          saveState();
+          renderAll();
+          showToast('Task restored', 'success');
+        });
+      });
 
-    // Modal Helper & Confirm Dialog (NO native alert/confirm)
-    function openCustomModal(innerHTML) {
-      const root = document.getElementById('modalRoot');
-      root.innerHTML = `<div class="modal-backdrop" id="activeBackdrop"><div class="modal-panel">${innerHTML}</div></div>`;
-      document.getElementById('activeBackdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'activeBackdrop') attemptCloseModal();
+      archEl.querySelectorAll('[data-delete-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.tasks = appState.tasks.filter(x => x.id !== btn.dataset.deleteTask);
+          saveState();
+          renderAll();
+          showToast('Task deleted', 'info');
+        });
+      });
+
+      archEl.querySelectorAll('[data-restore-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const n = appState.notes.find(x => x.id === btn.dataset.restoreNote);
+          if (!n) return;
+          n.archived = false;
+          n.updatedAt = Date.now();
+          saveState();
+          renderAll();
+          showToast('Note restored', 'success');
+        });
+      });
+
+      archEl.querySelectorAll('[data-delete-note]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.notes = appState.notes.filter(x => x.id !== btn.dataset.deleteNote);
+          saveState();
+          renderAll();
+          showToast('Note deleted', 'info');
+        });
       });
     }
 
-    function showUnsavedConfirm(onDiscard) {
+    function openCustomModal(innerHTML) {
       const root = document.getElementById('modalRoot');
-      const wrap = document.createElement('div');
-      wrap.className = 'modal-backdrop';
-      wrap.style.zIndex = '75';
-      wrap.innerHTML = `
-        <div class="modal-panel" style="max-width: 360px;">
-          <h4 class="font-bold text-base mb-1.5">Discard unsaved changes?</h4>
-          <p class="text-xs mb-4" style="color: var(--text-secondary);">You have edits that have not been saved yet.</p>
-          <div class="flex justify-end gap-2">
-            <button id="confirmStayBtn" class="btn-ghost">Keep Editing</button>
-            <button id="confirmDiscardBtn" class="btn-primary" style="background: var(--danger);">Discard</button>
+      root.innerHTML = `
+        <div class="modal-backdrop" id="modalBackdrop">
+          <div class="modal-panel" role="dialog" aria-modal="true">
+            ${innerHTML}
           </div>
         </div>
       `;
-      root.appendChild(wrap);
-      wrap.querySelector('#confirmStayBtn').addEventListener('click', () => wrap.remove());
-      wrap.querySelector('#confirmDiscardBtn').addEventListener('click', () => { wrap.remove(); onDiscard(); });
+      const backdrop = document.getElementById('modalBackdrop');
+      if (backdrop) {
+        backdrop.addEventListener('click', (e) => {
+          if (e.target === backdrop) attemptCloseModal();
+        });
+      }
     }
 
     function closeModal(force = false) {
       if (!force && currentModalState && currentModalState.dirty) {
-        showUnsavedConfirm(() => closeModal(true));
+        attemptCloseModal();
         return;
       }
       document.getElementById('modalRoot').innerHTML = '';
@@ -1889,27 +2078,50 @@
     }
 
     function attemptCloseModal() {
-      closeModal(false);
+      if (!currentModalState || !currentModalState.dirty) {
+        closeModal(true);
+        return;
+      }
+      if (document.getElementById('unsavedConfirmBar')) return;
+      const panel = document.querySelector('#modalRoot .modal-panel');
+      if (!panel) { closeModal(true); return; }
+      const bar = document.createElement('div');
+      bar.id = 'unsavedConfirmBar';
+      bar.className = 'mt-3 p-2.5 rounded-xl flex items-center justify-between gap-2 text-xs';
+      bar.style.cssText = 'background: var(--warning-soft); border: 1px solid var(--border);';
+      bar.innerHTML = `
+        <span class="font-medium">Discard unsaved changes?</span>
+        <div class="flex gap-1.5">
+          <button type="button" id="ucKeep" class="btn-ghost px-2.5 py-1 text-xs">Keep Editing</button>
+          <button type="button" id="ucDiscard" class="btn-primary px-2.5 py-1 text-xs" style="background: var(--danger);">Discard</button>
+        </div>
+      `;
+      panel.appendChild(bar);
+      bar.querySelector('#ucKeep').addEventListener('click', () => bar.remove());
+      bar.querySelector('#ucDiscard').addEventListener('click', () => closeModal(true));
     }
 
     function openTaskModal(taskId = null) {
       const existing = taskId ? appState.tasks.find(t => t.id === taskId) : null;
-      const attachments = existing && Array.isArray(existing.attachments) ? structuredClone(existing.attachments) : [];
-
-      currentModalState = { type: 'task', id: taskId, dirty: false, attachments };
+      currentModalState = {
+        type: 'task',
+        id: taskId,
+        dirty: false,
+        attachments: structuredClone(existing && Array.isArray(existing.attachments) ? existing.attachments : [])
+      };
 
       openCustomModal(`
         <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-base">${existing ? 'Edit Task' : 'New Task'}</h3>
+          <h3 class="font-bold text-base">${existing ? 'Edit Task' : 'New Detailed Task'}</h3>
           <button id="mClose" class="btn-icon" aria-label="Close">✕</button>
         </div>
         <div class="space-y-3">
           <div>
-            <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Title</label>
-            <input id="mTaskTitle" type="text" class="input-base px-3 py-2 text-sm" value="${escapeHTML(existing ? existing.title : '')}" placeholder="Task title…" />
+            <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Task Title</label>
+            <input id="mTaskTitle" type="text" class="input-base px-3 py-2 text-sm font-semibold" value="${escapeHTML(existing ? existing.title : '')}" placeholder="What needs to be done?" />
           </div>
           <div>
-            <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Details</label>
+            <label class="text-xs font-semibold block mb-1" style="color: var(--text-secondary);">Description</label>
             <textarea id="mTaskDesc" class="input-base px-3 py-2 text-sm min-h-[84px]" placeholder="Add context…">${escapeHTML(existing ? existing.description : '')}</textarea>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1930,7 +2142,10 @@
             <button type="button" id="mDictateBtn" class="btn-ghost text-xs">Dictate</button>
           </div>
           <div class="flex items-center justify-between pt-3 border-t" style="border-color: var(--border);">
-            <span class="text-[11px]" style="color: var(--text-muted);">Cmd/Ctrl+Enter to save · Esc to close</span>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px]" style="color: var(--text-muted);">Cmd/Ctrl+Enter to save · Esc to close</span>
+              ${existing ? `<button type="button" id="mViewInReports" class="text-[11px] font-semibold" style="color: var(--accent);">View in Reports →</button>` : ''}
+            </div>
             <div class="flex gap-2">
               <button type="button" id="mCancel" class="btn-ghost">Cancel</button>
               <button type="button" id="mSave" class="btn-primary">Save Task</button>
@@ -2001,6 +2216,10 @@
       document.getElementById('mSave').addEventListener('click', saveTask);
       document.getElementById('mCancel').addEventListener('click', attemptCloseModal);
       document.getElementById('mClose').addEventListener('click', attemptCloseModal);
+      if (existing) {
+        const viewBtn = document.getElementById('mViewInReports');
+        if (viewBtn) viewBtn.addEventListener('click', () => viewTaskInReports(existing.id));
+      }
       document.getElementById('mDictateBtn').addEventListener('click', (e) => toggleDictation(document.getElementById('mTaskDesc'), e.currentTarget));
       document.getElementById('mPhotoBtn').addEventListener('click', () => {
         photoUploadTarget = 'modal';
@@ -2166,14 +2385,7 @@
       // Tab switching
       document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          activeTab = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
-          document.getElementById('viewTasks').classList.toggle('hidden', activeTab !== 'tasks');
-          document.getElementById('viewNotes').classList.toggle('hidden', activeTab !== 'notes');
-          document.getElementById('viewReports').classList.toggle('hidden', activeTab !== 'reports');
-          if (activeTab === 'notes') {
-            document.querySelectorAll('[data-note-body]').forEach(autoExpandTextarea);
-          }
+          switchTab(btn.dataset.tab);
         });
       });
 
