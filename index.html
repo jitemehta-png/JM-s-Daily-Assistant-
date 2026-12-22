@@ -318,6 +318,13 @@
           <button id="btn-clear-task-search" type="button" class="hidden text-slate-400 hover:text-slate-700 absolute right-2.5 top-1/2 -translate-y-1/2 text-sm">&times;</button>
         </div>
 
+        <!-- Scope View Toggle (All / Work / Personal) -->
+        <div class="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button type="button" data-scope-view="all" class="scope-view-btn py-1.5 rounded-lg text-[11px] font-bold btn-accent transition">All</button>
+          <button type="button" data-scope-view="work" class="scope-view-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-500 transition">Work</button>
+          <button type="button" data-scope-view="personal" class="scope-view-btn py-1.5 rounded-lg text-[11px] font-bold text-slate-500 transition">Personal</button>
+        </div>
+
         <!-- Split Card-Grid View: Pinned Tasks -->
         <div id="tasks-pinned-section" class="hidden space-y-2">
           <div class="flex items-center gap-1.5 px-0.5">
@@ -329,20 +336,20 @@
         </div>
 
         <!-- Separated Work & Personal Task Sections -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="tasks-split-container">
-          <!-- Work Tasks -->
-          <div class="space-y-2">
+        <div class="grid grid-cols-1 gap-4" id="tasks-split-container">
+          <!-- Work -->
+          <div id="tasks-work-section" class="space-y-2">
             <div class="flex items-center justify-between px-0.5">
-              <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Work Tasks</h2>
+              <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Work</h2>
               <span id="tasks-work-count" class="text-[10px] font-bold text-slate-400">0 active</span>
             </div>
             <div id="tasks-work-grid" class="card-grid"></div>
           </div>
 
-          <!-- Personal Tasks -->
-          <div class="space-y-2">
+          <!-- Personal -->
+          <div id="tasks-personal-section" class="space-y-2">
             <div class="flex items-center justify-between px-0.5">
-              <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Personal Tasks</h2>
+              <h2 class="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Personal</h2>
               <span id="tasks-personal-count" class="text-[10px] font-bold text-slate-400">0 active</span>
             </div>
             <div id="tasks-personal-grid" class="card-grid"></div>
@@ -617,6 +624,7 @@
         expanded: false,
         activeTab: "tasks",
         taskFilter: "all",
+        scopeView: "all",
         archiveFilter: "all",
         remindersEnabled: false
       };
@@ -635,6 +643,12 @@
         const d = new Date(ts || Date.now());
         return d.toLocaleDateString("en-IN", { weekday: "short", day: "2-digit", month: "short" }) +
           " • " + d.toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" });
+      };
+      const fmtDue = (due) => {
+        if (!due) return "";
+        const d = new Date(due);
+        if (isNaN(d.getTime())) return due;
+        return d.toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
       };
       const fmtTimestamps = (createdAt, updatedAt) => {
         const c = Number(createdAt || updatedAt || Date.now());
@@ -675,8 +689,8 @@
         if (!Array.isArray(state.deletedIds)) state.deletedIds = [];
         const deletedSet = new Set(state.deletedIds.map(String));
 
-        // Run legacy localStorage scan ONLY once so refresh never resurrects deleted/archived items
-        if (!state.migratedLegacyV1) {
+        // Run legacy localStorage scan ONLY once per migration version so old data is recovered without resurrecting deleted items
+        if (!state.migratedLegacyV2) {
           let recovered = 0;
           const taskIds = new Set(state.tasks.map((t) => String(t.id)));
           const noteIds = new Set(state.notes.map((n) => String(n.id)));
@@ -722,7 +736,7 @@
             }
           } catch {}
 
-          state.migratedLegacyV1 = true;
+          state.migratedLegacyV2 = true;
           saveState();
           if (recovered > 0) setTimeout(() => showToast(`Recovered ${recovered} legacy item(s)`), 350);
         }
@@ -1080,8 +1094,10 @@
       function renderTasks() {
         const q = $("task-search").value.trim().toLowerCase();
         const deletedSet = new Set((state.deletedIds || []).map(String));
+        const selectedScope = $("task-scope") ? $("task-scope").value : "all";
         let list = state.tasks.filter((t) => {
           if (!t || t._deleted || t.done || deletedSet.has(String(t.id))) return false;
+          if (selectedScope && (t.scope || "work") !== selectedScope) return false;
           if (q && !(t.title || "").toLowerCase().includes(q) && !(t.details || "").toLowerCase().includes(q)) return false;
           if (state.taskFilter === "overdue") return isOverdue(t);
           if (state.taskFilter === "today") return isToday(t);
@@ -1098,6 +1114,18 @@
         $("tasks-pinned-section").classList.toggle("hidden", pinned.length === 0);
         $("tasks-pinned-count").textContent = `(${pinned.length})`;
         $("tasks-pinned-grid").innerHTML = pinned.map(taskCardHTML).join("");
+
+        const sv = state.scopeView || "all";
+        $("tasks-work-section").classList.toggle("hidden", sv === "personal");
+        $("tasks-personal-section").classList.toggle("hidden", sv === "work");
+        $("tasks-split-container").className = sv === "all" && state.expanded
+          ? "grid grid-cols-1 md:grid-cols-2 gap-4"
+          : "grid grid-cols-1 gap-4";
+
+        document.querySelectorAll(".scope-view-btn").forEach((btn) => {
+          const active = btn.dataset.scopeView === sv;
+          btn.className = "scope-view-btn py-1.5 rounded-lg text-[11px] font-bold transition " + (active ? "btn-accent" : "text-slate-500");
+        });
 
         $("tasks-work-count").textContent = `${work.length} active`;
         $("tasks-work-grid").innerHTML = work.length
@@ -1574,128 +1602,11 @@
         });
       });
 
-      $("task-title").addEventListener("input", () => {
-        const parsed = parseQuickTask($("task-title").value);
-        if (parsed.dueDate) {
-          $("task-due").value = parsed.dueDate;
-          $("smart-parse-hint").textContent = `Auto-reminder: ${fmtDue(parsed.dueDate)}`;
-          $("smart-parse-hint").classList.remove("hidden");
-        } else {
-          $("smart-parse-hint").classList.add("hidden");
-        }
-        if (parsed.priority) $("task-priority").value = parsed.priority;
-      });
-      $("task-title").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); createTaskFromForm(); } });
-      $("btn-add-task").addEventListener("click", createTaskFromForm);
-
-      // Task & Note Search
-      $("task-search").addEventListener("input", () => { $("btn-clear-task-search").classList.toggle("hidden", !$("task-search").value); renderTasks(); });
-      $("btn-clear-task-search").addEventListener("click", () => { $("task-search").value = ""; $("btn-clear-task-search").classList.add("hidden"); renderTasks(); });
-      $("note-search").addEventListener("input", () => { $("btn-clear-note-search").classList.toggle("hidden", !$("note-search").value); renderNotes(); });
-      $("btn-clear-note-search").addEventListener("click", () => { $("note-search").value = ""; $("btn-clear-note-search").classList.add("hidden"); renderNotes(); });
-
-      // Note Composer (Auto-Expand + Auto-Bullet + Cmd/Ctrl+Enter Save)
-      $("note-body").addEventListener("focus", () => setExpandedView(true));
-      $("note-body").addEventListener("input", () => autoExpandTextarea($("note-body"), 380));
-      $("edit-note-body").addEventListener("input", () => autoExpandTextarea($("edit-note-body"), 380));
-      $("edit-task-details").addEventListener("input", () => autoExpandTextarea($("edit-task-details"), 260));
-      attachAutoBullet($("note-body"));
-      attachAutoBullet($("edit-note-body"));
-
-      ["note-title", "note-body"].forEach((id) => {
-        $(id).addEventListener("keydown", (e) => { if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); createNoteFromForm(); } });
-      });
-      $("btn-save-note").addEventListener("click", createNoteFromForm);
-
-      $("btn-meeting-tpl").addEventListener("click", () => {
-        $("note-title").value = $("note-title").value || `Meeting Note — ${new Date().toLocaleDateString("en-IN")}`;
-        $("note-body").value = `Attendees:\n* \n\nDiscussion Points:\n* \n\nAction: `;
-        autoExpandTextarea($("note-body"), 380);
-        $("note-body").focus();
-      });
-
-      // Photo Attachment
-      $("note-photo-input").addEventListener("change", (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        if (file.size > 1.5 * 1024 * 1024) { showToast("Photo too large (max 1.5 MB)"); return; }
-        const reader = new FileReader();
-        reader.onload = () => { draftMedia.push({ type: "image", data: reader.result }); renderDraftMedia(); };
-        reader.readAsDataURL(file);
-        e.target.value = "";
-      });
-
-      // Voice Memo (MediaRecorder)
-      let mediaRecorder = null, voiceChunks = [];
-      $("btn-record-voice").addEventListener("click", async () => {
-        if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          mediaRecorder = new MediaRecorder(stream);
-          voiceChunks = [];
-          mediaRecorder.ondataavailable = (ev) => voiceChunks.push(ev.data);
-          mediaRecorder.onstop = () => {
-            const blob = new Blob(voiceChunks, { type: "audio/webm" });
-            const r = new FileReader();
-            r.onload = () => { draftMedia.push({ type: "audio", data: r.result }); renderDraftMedia(); };
-            r.readAsDataURL(blob);
-            stream.getTracks().forEach((tr) => tr.stop());
-            $("btn-record-voice").textContent = "🎤 Voice";
-          };
-          mediaRecorder.start();
-          $("btn-record-voice").textContent = "⏹ Stop";
-        } catch { showToast("Microphone permission denied"); }
-      });
-
-      // Dictate (Web Speech API)
-      let recog = null, dictating = false;
-      $("btn-dictate-note").addEventListener("click", () => {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) { showToast("Dictation not supported in this browser"); return; }
-        if (dictating && recog) { recog.stop(); return; }
-        recog = new SR();
-        recog.lang = "en-IN"; recog.interimResults = false; recog.continuous = false;
-        recog.onstart = () => { dictating = true; $("btn-dictate-note").textContent = "⏹ Stop"; };
-        recog.onresult = (ev) => {
-          const txt = ev.results?.[0]?.[0]?.transcript || "";
-          if (txt) {
-            $("note-body").value += ($("note-body").value ? " " : "") + txt;
-            autoExpandTextarea($("note-body"), 380);
-          }
-        };
-        recog.onerror = (ev) => showToast(`Dictation error: ${ev.error}`);
-        recog.onend = () => { dictating = false; $("btn-dictate-note").textContent = "🎙 Dictate"; };
-        recog.start();
-      });
-
-      // Ink Pad (Touch & Apple Pencil friendly Pointer Events)
-      const canvas = $("ink-canvas"), ctx = canvas.getContext("2d");
-      let inkTool = "pen", drawing = false, inkHistory = [];
-      const saveInkSnap = () => { inkHistory.push(canvas.toDataURL()); if (inkHistory.length > 20) inkHistory.shift(); };
-      const getPos = (e) => {
-        const r = canvas.getBoundingClientRect();
-        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
-      };
-      canvas.addEventListener("pointerdown", (e) => {
-        e.preventDefault(); saveInkSnap(); drawing = true;
-        const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
-      });
-      canvas.addEventListener("pointermove", (e) => {
-        if (!drawing) return; e.preventDefault();
-        const p = getPos(e);
-        ctx.lineCap = "round"; ctx.lineJoin = "round";
-        if (inkTool === "eraser") { ctx.globalCompositeOperation = "destination-out"; ctx.lineWidth = 18; }
-        else if (inkTool === "highlighter") { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = "rgba(250,204,21,0.45)"; ctx.lineWidth = 14; }
-        else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = $("ink-color").value; ctx.lineWidth = 2.5; }
-        ctx.lineTo(p.x, p.y); ctx.stroke();
-      });
-      canvas.addEventListener("pointerup", () => { drawing = false; });
-      canvas.addEventListener("pointerleave", () => { drawing = false; });
-
-      document.querySelectorAll(".ink-tool").forEach((btn) => {
+      document.querySelectorAll(".scope-view-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          inkTool = btn.dataset.tool;
-          document.querySelectorAll(".ink-tool").forEach((x) => x.className = "ink-tool px-2.5 py-1 rounded-lg text-[11px] font-bold " + (x === btn ? "btn-accent" : "bg-slate-100"));
+          state.scopeView = btn.dataset.scopeView;
+          saveState();
+          renderTasks();
         });
       });
       $("btn-open-ink").addEventListener("click", () => { ctx.clearRect(0, 0, canvas.width, canvas.height); inkHistory = []; $("modal-ink").classList.remove("hidden"); });
