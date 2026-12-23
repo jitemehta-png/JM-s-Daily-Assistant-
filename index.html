@@ -1609,6 +1609,153 @@
           renderTasks();
         });
       });
+
+      // Task Composer & Smart Parse
+      $("task-title").addEventListener("input", () => {
+        const parsed = parseQuickTask($("task-title").value);
+        if (parsed.dueDate) {
+          $("task-due").value = parsed.dueDate;
+          $("smart-parse-hint").textContent = `Auto-reminder: ${fmtDue(parsed.dueDate)}`;
+          $("smart-parse-hint").classList.remove("hidden");
+        } else {
+          $("smart-parse-hint").classList.add("hidden");
+        }
+        if (parsed.priority) $("task-priority").value = parsed.priority;
+      });
+      $("task-title").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { e.preventDefault(); createTaskFromForm(); }
+      });
+      $("btn-add-task").addEventListener("click", createTaskFromForm);
+
+      // Task & Note Search
+      $("task-search").addEventListener("input", () => {
+        $("btn-clear-task-search").classList.toggle("hidden", !$("task-search").value);
+        renderTasks();
+      });
+      $("btn-clear-task-search").addEventListener("click", () => {
+        $("task-search").value = "";
+        $("btn-clear-task-search").classList.add("hidden");
+        renderTasks();
+      });
+      $("note-search").addEventListener("input", () => {
+        $("btn-clear-note-search").classList.toggle("hidden", !$("note-search").value);
+        renderNotes();
+      });
+      $("btn-clear-note-search").addEventListener("click", () => {
+        $("note-search").value = "";
+        $("btn-clear-note-search").classList.add("hidden");
+        renderNotes();
+      });
+
+      // Note Composer (Auto-Expand + Auto-Bullet + Cmd/Ctrl+Enter Save)
+      $("note-body").addEventListener("focus", () => setExpandedView(true));
+      $("note-body").addEventListener("input", () => autoExpandTextarea($("note-body"), 380));
+      $("edit-note-body").addEventListener("input", () => autoExpandTextarea($("edit-note-body"), 380));
+      $("edit-task-details").addEventListener("input", () => autoExpandTextarea($("edit-task-details"), 260));
+      attachAutoBullet($("note-body"));
+      attachAutoBullet($("edit-note-body"));
+
+      ["note-title", "note-body"].forEach((id) => {
+        $(id).addEventListener("keydown", (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === "Enter") { e.preventDefault(); createNoteFromForm(); }
+        });
+      });
+      $("btn-save-note").addEventListener("click", createNoteFromForm);
+
+      $("btn-meeting-tpl").addEventListener("click", () => {
+        $("note-title").value = $("note-title").value || `Meeting Note — ${new Date().toLocaleDateString("en-IN")}`;
+        $("note-body").value = `Attendees:\n* \n\nDiscussion Points:\n* \n\nAction: `;
+        autoExpandTextarea($("note-body"), 380);
+        $("note-body").focus();
+      });
+
+      // Photo Attachment
+      $("note-photo-input").addEventListener("change", (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (file.size > 1.5 * 1024 * 1024) { showToast("Photo too large (max 1.5 MB)"); return; }
+        const reader = new FileReader();
+        reader.onload = () => { draftMedia.push({ type: "image", data: reader.result }); renderDraftMedia(); };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      // Voice Memo (MediaRecorder)
+      let mediaRecorder = null, voiceChunks = [];
+      $("btn-record-voice").addEventListener("click", async () => {
+        if (mediaRecorder && mediaRecorder.state === "recording") { mediaRecorder.stop(); return; }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          mediaRecorder = new MediaRecorder(stream);
+          voiceChunks = [];
+          mediaRecorder.ondataavailable = (ev) => voiceChunks.push(ev.data);
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(voiceChunks, { type: "audio/webm" });
+            const r = new FileReader();
+            r.onload = () => { draftMedia.push({ type: "audio", data: r.result }); renderDraftMedia(); };
+            r.readAsDataURL(blob);
+            stream.getTracks().forEach((tr) => tr.stop());
+            $("btn-record-voice").textContent = "🎤 Voice";
+          };
+          mediaRecorder.start();
+          $("btn-record-voice").textContent = "⏹ Stop";
+        } catch { showToast("Microphone permission denied"); }
+      });
+
+      // Dictate (Web Speech API)
+      let recog = null, dictating = false;
+      $("btn-dictate-note").addEventListener("click", () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { showToast("Dictation not supported in this browser"); return; }
+        if (dictating && recog) { recog.stop(); return; }
+        recog = new SR();
+        recog.lang = "en-IN";
+        recog.interimResults = false;
+        recog.continuous = false;
+        recog.onstart = () => { dictating = true; $("btn-dictate-note").textContent = "⏹ Stop"; };
+        recog.onresult = (ev) => {
+          const txt = ev.results?.[0]?.[0]?.transcript || "";
+          if (txt) {
+            $("note-body").value += ($("note-body").value ? " " : "") + txt;
+            autoExpandTextarea($("note-body"), 380);
+          }
+        };
+        recog.onerror = (ev) => showToast(`Dictation error: ${ev.error}`);
+        recog.onend = () => { dictating = false; $("btn-dictate-note").textContent = "🎙 Dictate"; };
+        recog.start();
+      });
+
+      // Ink Pad (Touch & Apple Pencil friendly Pointer Events)
+      const canvas = $("ink-canvas"), ctx = canvas.getContext("2d");
+      let inkTool = "pen", drawing = false, inkHistory = [];
+      const saveInkSnap = () => { inkHistory.push(canvas.toDataURL()); if (inkHistory.length > 20) inkHistory.shift(); };
+      const getPos = (e) => {
+        const r = canvas.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * (canvas.width / r.width), y: (e.clientY - r.top) * (canvas.height / r.height) };
+      };
+      canvas.addEventListener("pointerdown", (e) => {
+        e.preventDefault(); saveInkSnap(); drawing = true;
+        const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y);
+      });
+      canvas.addEventListener("pointermove", (e) => {
+        if (!drawing) return; e.preventDefault();
+        const p = getPos(e);
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        if (inkTool === "eraser") { ctx.globalCompositeOperation = "destination-out"; ctx.lineWidth = 18; }
+        else if (inkTool === "highlighter") { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = "rgba(250,204,21,0.45)"; ctx.lineWidth = 14; }
+        else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = $("ink-color").value; ctx.lineWidth = 2.5; }
+        ctx.lineTo(p.x, p.y); ctx.stroke();
+      });
+      canvas.addEventListener("pointerup", () => { drawing = false; });
+      canvas.addEventListener("pointerleave", () => { drawing = false; });
+
+      document.querySelectorAll(".ink-tool").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          inkTool = btn.dataset.tool;
+          document.querySelectorAll(".ink-tool").forEach((x) => x.className = "ink-tool px-2.5 py-1 rounded-lg text-[11px] font-bold " + (x === btn ? "btn-accent" : "bg-slate-100"));
+        });
+      });
+
       $("btn-open-ink").addEventListener("click", () => { ctx.clearRect(0, 0, canvas.width, canvas.height); inkHistory = []; $("modal-ink").classList.remove("hidden"); });
       $("btn-close-ink").addEventListener("click", () => $("modal-ink").classList.add("hidden"));
       $("btn-ink-clear").addEventListener("click", () => { saveInkSnap(); ctx.clearRect(0, 0, canvas.width, canvas.height); });
